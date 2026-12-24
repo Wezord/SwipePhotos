@@ -1,6 +1,6 @@
 # Fiche design : proposition
 
-24 décembre 2026. Version 3, après les critiques v1 et v2 et le test à l'aveugle de l'agent candide.
+24 décembre 2026. Version 4, après les critiques v1 et v2 et le test à l'aveugle de l'agent candide.
 
 **But du projet :** libérer de la place sur le téléphone. Photos d'abord ; les vidéos sont proposées ensuite.
 
@@ -22,6 +22,7 @@ L'étude marketing place la peur de se tromper parmi les principales plaintes. L
 | Question | « Voulez-vous être averti quand une photo ressemble à celles-ci ? » | L'application demande avant de conclure |
 | Lot de suggestions | Un lien « Les voir », jamais un écran imposé. Validation possible après avoir tout fait défiler | Gagner du temps sans valider à l'aveugle |
 | Relecture | Photos entières, petite croix dans le coin. Toucher la photo l'agrandit, toucher la croix la garde | Dernier filet avant la suppression. Le bouton « Supprimer » n'apparaît qu'après avoir tout fait défiler |
+| Avertissement iCloud, iPhone seulement | « Ces photos partiront aussi de vos autres appareils », avant la première suppression | L'application écrit « si vous utilisez Photos iCloud ». L'étape s'affiche une fois, et « Revoir la liste » ramène à la relecture |
 | Bilan | Place mise à la corbeille, puis aide pour la vider | La place n'est pas libérée tant que la corbeille est pleine |
 | Vidéos | Proposées après la première place libérée | Les photos d'abord, une fois que tout fonctionne |
 | Vos photos | Compteur de place, rappel de la liste en attente, les plus lourdes d'abord, tri par mois | Une galerie de 5 000 photos se trie par morceaux |
@@ -38,7 +39,7 @@ Le compteur a trois cases : **à vérifier**, **dans la corbeille**, **libérés
 
 **Tailles :** toujours « environ », tant que le poids annoncé par l'iPhone n'est pas vérifié (critique v2, C3).
 
-La maquette joue la version Android. Règles tirées de l'architecture, version 2.
+La maquette joue la version Android, ou iPhone si on l'ouvre sur un iPhone. Un bouton en bas de « Vos photos » permet de passer de l'une à l'autre. Règles tirées de l'architecture, version 2.
 
 ## 4. Rendre l'apprentissage visible
 
@@ -50,7 +51,8 @@ La maquette joue la version Android. Règles tirées de l'architecture, version 
 
 6. **Jamais suggérées :** les captures de moins de 30 jours (seuil à tester) et les images où un code QR est visible. L'application dit pourquoi elle s'abstient.
 7. **Composition, règle de l'ingénieur :** sur 8 photos, 2 au hasard et 5 suggestions au plus, jamais plus de 3 d'affilée. Le reste va des plus récentes aux plus anciennes. Le lot, ouvert à la demande, échappe à cette règle.
-8. **« Les plus lourdes d'abord »** reste un choix de la personne, avec la même part de hasard.
+8. **Tri d'un mois :** les 2 photos au hasard sur 8 sont tirées dans le mois en cours.
+9. **« Les plus lourdes d'abord »** reste un choix de la personne, avec la même part de hasard.
 
 **Maquette simplifiée :** une photo sur quatre est tirée au hasard et signalée à l'écran, avec 3 suggestions d'affilée au plus. Le plafond de 5 sur 8 n'y est pas appliqué.
 
@@ -83,7 +85,6 @@ Le bleu remplace le vert habituel : le couple rouge et vert se distingue mal en 
 
 ## 7. Pas encore dans la maquette
 
-- **Avertissement iCloud** avant la première suppression sur iPhone : décrit à l'écran de relecture, pas encore dessiné comme étape. Obligatoire avant tout essai sur une vraie galerie.
 - **Durée de corbeille :** la maquette n'en donne plus. Afficher 30 jours sur iPhone, et la date donnée par le système sur Android.
 - **Tri des vidéos :** seule la proposition est dessinée.
 - **Fin de session :** le rappel existe dans « Vos photos », pas encore de notification.
@@ -133,7 +134,7 @@ Le bleu remplace le vert habituel : le couple rouge et vert se distingue mal en 
 
 ## 9. Ce qui a été vérifié
 
-Version 3 : parcours complet joué automatiquement dans Chrome, écran de 360 px de large (et 393 px en version 2), au doigt simulé et par les boutons. **Pas encore testé sur un vrai téléphone ni par une personne.**
+Version 4 : parcours Android et iPhone joués automatiquement dans Chrome, écran de 360 px de large (et 393 px en version 2), au doigt simulé et par les boutons. **Pas encore testé sur un vrai téléphone ni par une personne.**
 
 ## Sources
 
