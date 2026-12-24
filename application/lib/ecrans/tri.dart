@@ -22,6 +22,7 @@ class EcranTri extends StatefulWidget {
 }
 
 class _EcranTriState extends State<EcranTri> {
+  /// Les cartes déjà choisies, le temps de leur animation.
   final _enVol = <({Photo photo, Offset depart, bool supprimer})>[];
   bool _questionOuverte = false;
 
