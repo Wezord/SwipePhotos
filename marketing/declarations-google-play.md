@@ -1,6 +1,6 @@
 # Déclarations Google Play : réponses préparées
 
-**Brouillon du 24 décembre 2026. Rien n'est envoyé.** D'après le code de la version 0.2.1, `securite/rapport-securite.md` et les pages d'aide de Google. **À refaire sur la version distribuée :** la 0.3.0 n'était pas encore dans le dépôt.
+**Brouillon du 24 décembre 2026. Rien n'est envoyé.** D'après le code de la version 0.3.0 (branche `ingenieur`, d8734a0), `securite/rapport-securite.md` (versions précédentes) et les pages d'aide de Google. **À relire sur l'APK distribué.**
 
 ## 1. Sécurité des données
 
@@ -11,6 +11,8 @@
 | Demande de suppression | Sans objet | Nous ne détenons rien |
 
 **Preuves :** l'autorisation Internet est retirée du manifeste ; un test automatique le vérifie ; `securite/verifier_apk.sh` le contrôle sur l'APK ; aucune bibliothèque de publicité ou de mesure dans `pubspec.yaml`.
+
+**Ce que l'application garde sur l'appareil ne change pas la réponse :** les choix, les habitudes, la présence d'un code sur une capture (oui ou non, jamais son contenu), les photos semblables triées ensemble et la réponse sur l'ajout des vidéos ne sont jamais envoyés.
 
 **La réponse devient fausse** si l'on ajoute l'accès à Internet, une mesure d'usage, un rapport de plantage envoyé, une publicité ou un partage de données vers une autre application.
 
@@ -28,7 +30,7 @@ Je n'ai pas pu lire les questions exactes de la Play Console ni leurs limites de
 
 > *English:* The app manages the user's entire gallery: it shows each photo to keep or delete, groups similar shots and tracks trashed items. The photo picker requires choosing photos in advance, which is the very task the app performs.
 
-### Réponse courte, vidéos (seulement si la 0.3.0 demande `READ_MEDIA_VIDEO`)
+### Réponse courte, vidéos (la 0.3.0 demande `READ_MEDIA_VIDEO`)
 
 > Les vidéos occupent beaucoup de place. L'application les présente toutes pour que la personne garde ou supprime chacune. Le sélecteur oblige à les choisir d'avance.
 
@@ -43,6 +45,8 @@ Je n'ai pas pu lire les questions exactes de la Play Console ni leurs limites de
 > 2. Retrouver des photos semblables demande de les comparer entre elles.
 > 3. L'application vérifie qu'une photo est toujours là et n'a pas changé juste avant de demander sa suppression.
 > 4. Elle montre les photos à la corbeille pour permettre de les reprendre.
+>
+> **Vidéos.** L'application lit leurs informations, dont la durée, et les présente une par une. Elle n'analyse pas leurs images. Elle n'en lit aucune avant que la personne ait touché « Ajouter mes vidéos ». Si l'accès à toutes les photos est déjà accordé, Android accorde les vidéos sans rien afficher : c'est donc cet écran de l'application qui recueille l'accord.
 >
 > **Accès limité.** La personne peut ne partager que certaines photos ; le tri fonctionne alors sur celles-ci. En cas de refus, l'application explique pourquoi elle a besoin des photos et ouvre les réglages.
 >
@@ -69,9 +73,13 @@ La console peut afficher d'autres questions. Répondre d'après l'application, p
 
 ## 4. À corriger dans l'application avant un test fermé
 
-1. **Afficher la politique de confidentialité dans l'application.** Google exige un lien ou le texte [4]. Sans accès à Internet, le plus simple est d'inclure le texte. Je n'en ai pas trouvé dans la 0.2.1.
-2. **Prévenir au sujet de Google Photos** avant la première suppression. Je n'ai pas trouvé cet avertissement dans la 0.2.1.
-3. **Refaire le contrôle de sécurité** sur l'APK de la 0.3.0. Le script actuel refusera `READ_MEDIA_VIDEO` tant qu'il n'est pas adapté.
+1. **Refaire le contrôle de sécurité** sur l'APK de la 0.3.0. Le script accepte maintenant `READ_MEDIA_VIDEO`.
+2. **Ajouter à l'écran « Confidentialité »** le paragraphe sur l'accord pour les vidéos (`politique-confidentialite.md`, deuxième partie).
+3. **Préciser deux phrases de cet écran**, puis de la politique :
+   - le partage de certaines photos seulement n'existe qu'à partir d'Android 14 ;
+   - « Tout oublier » laisse aussi les groupes de photos semblables et la réponse sur les vidéos.
+
+Déjà présents dans le code de la 0.3.0 : la politique dans l'application, exigée par Google [4], et l'avertissement sur Google Photos avant la première suppression.
 
 ## Sources
 
