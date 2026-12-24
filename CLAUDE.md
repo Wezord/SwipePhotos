@@ -29,6 +29,10 @@ Rien n'est supprimé sans relecture ni confirmation du téléphone.
 | `marketing/etude-marketing.md` | Concurrents (3), positionnement (5), demandes au produit (6), prix (7), lancement (8), mesures (9) |
 | `marketing/inspirations.md` | Idées reprises d'applications connues (2, 3), effets sur le produit (4), nom (8) |
 | `marketing/fiche-store.md` | Ébauche de la fiche Google Play, nom provisoire |
+| `marketing/beta-testeurs.md` | **Brouillon** : message de recrutement (1), questionnaire (2), seuils (3) |
+| `marketing/politique-confidentialite.md` | **Brouillon** de la politique de confidentialité |
+| `marketing/declarations-google-play.md` | **Brouillon** : sécurité des données (1), accès aux photos (2), à corriger avant le test (4) |
+| `marketing/publier-test-google-play.md` | **Brouillon** : frais, étapes, ce que seul le porteur du projet peut faire (2) |
 | `critique/critique-application-v1.md` | Sûreté du prototype : défauts, corrections vérifiées, avis |
 | `critique/critique-v3-marche.md` | Marketing face au marché : critiques par gravité (2), faits à corriger (3) |
 | `critique/test-public-simule.md` | Maquette v4 essayée par six profils simulés : défauts par gravité |
