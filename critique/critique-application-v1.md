@@ -110,3 +110,16 @@ Ce qui tient :
 - L'avertissement Google Photos s'affiche avant la demande, pour les photos puis pour les vidéos, tant qu'aucune suppression n'a abouti (lu).
 
 Fusion avec `main` : aucun conflit.
+
+### Vérification de la version 0.3.1
+
+Différences de `d8734a0` à `36efeea`, lues ; tous les cas précédents et trois nouveaux rejoués (`verifications/surete_application_v031.dart`). **Avis : à poster.** Les trois points sont réglés, sans nouveau défaut trouvé. Aucun conflit avec `main`.
+
+- **Rafale de 14** (rejoué) : le second groupe ne montre que les 2 photos restantes, avec ou sans suppression définitive. Les choix s'enregistrent.
+- **Photo reprise de la corbeille** (rejoué) : elle revient parmi les gardées, y compris après une relance, et compte de nouveau comme copie restante.
+- **Dernière copie** (rejoué) : la protection tient dans tous les cas, avec 520 photos en deux demandes.
+- **Choix sans photo ignoré** (lu) : aucune perte cachée trouvée. Partout où une photo sort de `_photos`, son choix est retiré aussi et elle est suivie dans la corbeille. Les photos hors de vue gardent leur choix à part.
+- **Lecture ratée au démarrage** (rejoué) : les photos concernées restent suivies comme à la corbeille, les autres choix sont intacts, et tout se remet en place à l'ouverture suivante.
+- **« Lecture impossible »** (rejoué) : le rappel survit à la fermeture et s'efface après une lecture réussie. Il est affiché aussi avant la suppression définitive (lu).
+
+Reste à essayer sur un vrai téléphone : vraies vidéos, et suppression avec Google Photos actif, en commençant par une seule photo sans importance.
