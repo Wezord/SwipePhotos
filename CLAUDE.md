@@ -19,6 +19,9 @@ Rien n'est supprimé sans relecture ni confirmation du téléphone.
 |---|---|
 | `README.md` | Présentation et liens vers les documents |
 | `application/` | **Prototype** Android en Flutter ; carte du code et règles de sûreté dans `application/README.md` |
+| `securite/rapport-securite.md` | Défauts (1), risques supposés (2), points contrôlés (3), contrôle avant distribution (4) |
+| `securite/signature.md` | Créer, déclarer et sauvegarder la clé de publication, hors du dépôt |
+| `securite/verifier_apk.sh` | Contrôle d'un APK avant distribution : autorisations, réglages, signature |
 | `ingenieur/architecture.md` | Contraintes des systèmes (2), technologie (3), structure (4), apprentissage (5), étapes (6) |
 | `ingenieur/simulation/` | Simulations de l'apprentissage et des doublons, sur données synthétiques |
 | `design/fiche-design.md` | Parcours (2), calcul de la place (3), suggestions (4), identité visuelle (5), règles de développement (6), à reprendre par l'ingénieur (9) |
