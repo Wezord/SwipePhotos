@@ -26,7 +26,8 @@ class EcranHabitudes extends StatelessWidget {
             'L’application compte vos choix par type de photo, sur ce '
             'téléphone seulement. Elle ne reconnaît que les captures '
             'd’écran pour l’instant. Écarter une photo, c’est la mettre dans '
-            'la liste à supprimer.',
+            'la liste à supprimer. Les choix faits dans un groupe de photos '
+            'semblables ne comptent pas.',
           ),
           for (final type in TypePhoto.values)
             if (type.suggerable) _type(context, type),

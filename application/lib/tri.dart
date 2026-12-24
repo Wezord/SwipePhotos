@@ -1075,7 +1075,10 @@ class Tri extends ChangeNotifier {
         // Chaque lot est relu juste avant sa demande : la confirmation du lot
         // précédent a pu durer, et une photo changer entre-temps.
         final prevues = demandees.skip(i).take(tailleLot).toList();
-        await _peserTout(prevues);
+        // Un poids qui tarde manquera au total, sans retenir la demande.
+        await _peserTout(
+          prevues,
+        ).timeout(_attentePoids, onTimeout: () => false);
         final avant = await _lieux(prevues);
         final lot = [
           for (final p in prevues)

@@ -140,6 +140,25 @@ void main() {
     });
   });
 
+  test('des poids qui ne viennent pas ne retiennent pas une suppression', () {
+    fakeAsync((temps) {
+      ouvrir();
+      galerieVideos.poidsRapides = false;
+      for (final p in galerieVideos.contenu) {
+        galerieVideos.peseeLente[p.id] = Completer<void>();
+      }
+      tri.demarrer();
+      temps.elapse(const Duration(seconds: 20));
+      tri.choisir(tri.courante!, supprimer: true);
+      Bilan? bilan;
+      tri.supprimer(tri.liste).then((b) => bilan = b);
+      temps.elapse(const Duration(milliseconds: 2100));
+      expect((bilan?.nombre, bilan?.octets), (1, 0));
+      expect(tri.corbeille, hasLength(1));
+      temps.elapse(const Duration(seconds: 20));
+    });
+  });
+
   test('les poids donnés par le système évitent de tout peser', () async {
     for (final p in galerieVideos.contenu) {
       galerieVideos.peseeLente[p.id] = Completer<void>();
