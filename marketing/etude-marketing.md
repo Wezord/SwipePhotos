@@ -1,6 +1,6 @@
 # Étude marketing : attentes du public et lancement
 
-24 décembre 2026. Version 2, révisée après la critique (réponses en section 10) et après deux décisions du porteur du projet : le but est de **libérer de la place** ; la première version trie les **photos seulement**, les vidéos viendront ensuite, au choix de l'utilisateur. Auteur : rôle marketing.
+24 décembre 2026. Version 3, révisée après deux relectures du critique (réponses en section 10) et après deux décisions du porteur du projet : le but est de **libérer de la place** ; la première version trie les **photos seulement**, les vidéos viendront ensuite, au choix de l'utilisateur. Auteur : rôle marketing.
 
 **Comment lire ce document.** « Constaté » renvoie à une source numérotée, listée à la fin. « Supposé » est mon interprétation, à vérifier. Les fiches des magasins n'affichent que 3 ou 4 avis chacune : les citations illustrent des plaintes, elles n'en mesurent pas la fréquence.
 
@@ -94,6 +94,8 @@ D'après leurs pages publiques seulement. **Je n'ai pas utilisé ces application
 
 **La différence, en une capture d'écran :** une photo avec « Vous avez supprimé 9 captures d'écran sur 10 », et l'écran « Vos habitudes » avec un interrupteur par type. Le design l'a déjà dessiné. C'est aussi l'argument que je propose à l'ingénieur face à la règle d'Apple sur les applications trop semblables ; rien ne garantit qu'il suffise.
 
+**Limite :** cette différence sera souvent invisible pendant la première session. Selon le critique, 8 à 10 choix d'un même type demandent environ 40 à 50 swipes si les captures font 20 % de la galerie. La fiche des stores doit donc la montrer en image, et l'application annoncer tôt qu'elle est en train d'apprendre.
+
 **Conditions d'entrée, à respecter sans en faire le slogan :** relecture avant suppression, annulation, ni publicité ni minuterie, photos analysées sur le téléphone.
 
 ### Cible : un téléphone qui se remplit
@@ -103,15 +105,15 @@ D'après leurs pages publiques seulement. **Je n'ai pas utilisé ces application
 | | Version 1 : photos | Version suivante : vidéos |
 |---|---|---|
 | Ce que l'on promet | « Allégez votre galerie de photos » | « Faites de la place, photos et vidéos » |
-| Ce que l'on affiche | Nombre de photos et taille estimée à la corbeille | Idem, vidéos triées par taille |
+| Ce que l'on affiche | Nombre de photos et « environ » leur taille à la corbeille | Idem, vidéos triées par taille |
 | Ce que l'on explique | La place revient quand la corbeille du téléphone est vidée | Idem |
-| Accès aux vidéos | Aucun | L'utilisateur choisit de les ajouter |
+| Vidéos | Non triées. Sur Android, l'autorisation du téléphone pourrait quand même les inclure : à vérifier, puis à expliquer | L'utilisateur choisit de les ajouter |
 
 **Limite à assumer.** Une vidéo pèse en général bien plus qu'une photo. Une personne dont le téléphone est plein de vidéos sera déçue par la version 1. Il faut donc :
 
 - écrire « photos » dans le titre et la première capture de la fiche ;
 - garder la version 1 pour la bêta, et attendre les vidéos avant une promotion large sur le thème de la place ;
-- proposer d'abord ce qui pèse le plus parmi les photos dont la suppression est probable.
+- garder l'ordre du paquet, des photos récentes aux plus anciennes avec au moins un quart de photos au hasard ; le poids sert seulement à classer les suggestions déjà jugées probables.
 
 **À ne pas dire :** « la première qui apprend » (faux), « la seule qui explique » (non vérifié), un nombre de Go promis d'avance, « libérés » avant que la corbeille du téléphone soit vidée, ou « nettoie votre téléphone » tant que les vidéos manquent.
 
@@ -124,6 +126,8 @@ D'après leurs pages publiques seulement. **Je n'ai pas utilisé ces application
 - Swipe fluide, annulation immédiate, écran de relecture avant suppression.
 - Première photo à trier en moins de 30 secondes, sans compte ni écran de paiement (seuil supposé).
 - Suggestions accompagnées d'une raison lisible, et refusables en un geste.
+- Première suggestion après **8 choix du même type**, sous forme de question. Les choix validés en lot ne comptent pas au début, et « Passer » ne compte jamais.
+- Captures récentes (moins de 30 jours, seuil à tester) et, si la détection est simple, celles avec un QR code : jamais suggérées. Un billet de train proposé à la suppression ferait perdre la confiance.
 - Écran « Vos habitudes » : ce qui a été appris, modifiable type par type.
 - Favoris jamais proposés à la suppression. Prudence par défaut sur les visages, ce qui demande un signal que l'architecture n'a pas encore.
 - Dans un groupe de photos semblables, toujours garder au moins une copie.
@@ -143,7 +147,7 @@ D'après leurs pages publiques seulement. **Je n'ai pas utilisé ces application
 
 | Offre | Contenu | Prix |
 |---|---|---|
-| Gratuit | Swipe illimité, **suggestions et apprentissage sans quota**, les plus lourdes d'abord, lots proposés pendant le tri, groupes de photos semblables rencontrés dans le paquet, « Vos habitudes », relecture, annulation | 0 € |
+| Gratuit | Swipe illimité, **suggestions et apprentissage sans quota**, lots de suggestions à la demande pendant le tri, groupes de photos semblables rencontrés dans le paquet, « Vos habitudes », relecture, annulation | 0 € |
 | Outils, une seule fois | Lancer un tri sur **toute** la galerie : par type, par période, tous les groupes semblables d'un coup, rangement en albums | **9,99 €** (hypothèse) |
 
 **Vidéos, quand elles arriveront :** je propose de garder leur swipe gratuit. Faire payer ce qui libère le plus de place contredirait la promesse. Leur tri par taille sur toute la galerie rejoindrait les outils payants. À revoir après la bêta.
@@ -193,7 +197,7 @@ L'achat intégré et sa restauration ne sont pas encore dans le plan de l'ingén
 **L'apprentissage sert-il à quelque chose ?** C'est la question qui décide du positionnement. L'ancien seuil (70 % de suggestions acceptées) est retiré : dans la simulation, des règles simples l'atteignent presque sans rien apprendre.
 
 - Mélanger dans le même paquet trois sources, sans le dire pendant l'essai : hasard, règles seules, règles + apprentissage. Prévenir les testeurs au départ que l'essai compare plusieurs méthodes.
-- Critère : l'écart d'acceptation entre les deux dernières. Je propose **au moins 10 points** (supposé), avec assez de décisions pour que cet écart dépasse la marge d'erreur.
+- Critère, commun avec l'ingénieur : l'apprentissage doit battre les règles seules, avec une **borne basse à 95 % au-dessus de zéro**. Prévoir **30 personnes**. L'ancien seuil de 10 points est retiré : le gain simulé est de 5 à 6 points, il aurait donc été manqué même avec un apprentissage qui fonctionne.
 - Contrôle : chaque testeur revoit à froid un échantillon des photos écartées, pour repérer les validations par habitude.
 - **Si l'écart n'est pas là, l'apprentissage ne doit pas être l'argument de vente.** Les raisons affichées et les habitudes modifiables restent valables avec de simples comptages.
 
@@ -204,7 +208,7 @@ L'achat intégré et sa restauration ne sont pas encore dans le plan de l'ingén
 | Le geste accroche-t-il ? | Part des testeurs qui trient 50 photos le premier jour | 50 % |
 | Revient-on ? | Retour au 7e jour | 20 % |
 | Fait-il des dégâts ? | Suggestions acceptées puis reprises **à la relecture** | Moins de 2 % |
-| Libère-t-on de la place ? | Taille des photos mises à la corbeille, et part des testeurs qui la vident | À observer, sans seuil |
+| Libère-t-on de la place ? | Taille approximative des photos mises à la corbeille, et part des testeurs qui la vident | À observer, sans seuil |
 | Comprend-on ce qui est appris ? | Testeurs capables de dire ce que l'application a retenu | 7 sur 10 |
 
 Des testeurs volontaires reviennent plus que le public : ces chiffres seront optimistes. Une photo récupérée dans la corbeille du téléphone échappe à la mesure.
@@ -233,6 +237,8 @@ Des testeurs volontaires reviennent plus que le public : ces chiffres seront opt
 - comparer des photos semblables protège contre la perte de toutes les copies (B1) ; une protection ne se vend pas.
 
 Reste payant le fait de lancer ces outils sur toute la galerie d'un coup.
+
+**Deuxième relecture.** Le critique accepte cette réponse sur B4. J'adopte ses recommandations C1 (critère commun, 30 personnes), C2 (première suggestion, lots, ordre des photos, « Passer »), C3 (tailles « environ ») et C4 (captures encore utiles).
 
 **Encore ouvert :** projet personnel ou revenu, et le test de Flic et EASY, que je ne peux pas faire sans iPhone.
 
