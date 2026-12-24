@@ -1,36 +1,29 @@
 # Déclarations Google Play : réponses préparées
 
-**Brouillon du 24 décembre 2026. Rien n'est envoyé.** D'après le code de la version 0.3.3 (`main`, f291c37), `securite/rapport-securite.md` et les pages d'aide de Google. **À relire sur l'APK distribué.**
+**Brouillon du 24 décembre 2026. Rien n'est envoyé.** D'après le code de la branche `ingenieur` (cf5c195, après la 0.3.3), `securite/rapport-securite.md` et les pages d'aide de Google. **À relire sur l'APK distribué.**
 
 ## 1. Sécurité des données
 
 | Question | Réponse proposée | Pourquoi |
 |---|---|---|
-| L'application collecte-t-elle ou partage-t-elle des données ? | **Non, sous réserve de la question ouverte ci-dessous** | Google appelle « collecte » l'envoi de données hors de l'appareil, bibliothèques comprises. Un traitement uniquement sur l'appareil n'est pas à déclarer [1] |
+| L'application collecte-t-elle ou partage-t-elle des données ? | **Non** | Google appelle « collecte » l'envoi de données hors de l'appareil, bibliothèques comprises. Un traitement uniquement sur l'appareil n'est pas à déclarer [1] |
 | Chiffrement pendant l'envoi | Sans objet | Aucun envoi |
 | Demande de suppression | Sans objet | Nous ne détenons rien |
 
-**Preuves :** l'autorisation Internet est retirée du manifeste ; un test automatique le vérifie ; `securite/verifier_apk.sh` le contrôle sur l'APK ; aucune bibliothèque de publicité ou de mesure dans `pubspec.yaml`.
+**Preuves :** l'autorisation Internet est retirée du manifeste ; un test automatique le vérifie ; `securite/verifier_apk.sh` le contrôle sur l'APK ; aucune bibliothèque de publicité ou de mesure dans `pubspec.yaml` ; l'application et son lecteur vidéo ne transmettent aucune mesure.
 
 **Ce que l'application garde sur l'appareil ne change pas la réponse :** les choix, les habitudes, la présence d'un code sur une capture (oui ou non, jamais son contenu), les photos semblables triées ensemble, les vidéos impossibles à lire et la réponse sur l'ajout des vidéos ne sont jamais envoyés.
 
-### Question ouverte : les mesures du lecteur vidéo
+### Les mesures du lecteur vidéo, coupées
 
-**À trancher avant d'envoyer le formulaire.** Je n'ai trouvé aucune page de Google qui traite ce cas.
+Par défaut, le lecteur Media3 remet à Android des mesures de lecture, que Google peut recueillir selon un réglage du téléphone [5]. L'application lui cache maintenant ce service (`SansMesures.kt`) : le lecteur n'ouvre plus de session de mesure.
 
-- **Le fait.** Le lecteur Media3 transmet à Android des mesures de lecture : durée, dimensions, format et langue de la vidéo, erreurs, images perdues. D'après sa documentation, Google peut les recueillir si la personne partage les données d'utilisation et de diagnostic de son téléphone [5]. Dans le code lu, ni l'image ni le nom de la vidéo n'en font partie.
-- **Pour « Non ».** L'application remet ces mesures au système, sur l'appareil. L'envoi éventuel vient d'Android, selon un réglage du téléphone, et nous ne recevons rien.
-- **Pour « Oui ».** Google compte aussi ce que les bibliothèques envoient hors de l'appareil depuis l'application, et range les performances de l'application dans « Diagnostics » [1]. La page ne prévoit pas d'exception pour un envoi fait par Android.
+- **À écrire :** « L'application et son lecteur ne transmettent aucune mesure. »
+- **À ne pas écrire :** « Android n'enregistre rien. » Le système garde ses propres traces, par exemple l'usage du son par une application.
 
-**À décider, avant le test fermé :**
+**Pourquoi « Non » reste juste :** Google vise les données envoyées hors de l'appareil **depuis l'application**, bibliothèques comprises [1]. Ni l'application ni son lecteur n'en envoient. Les traces qu'Android crée lui-même ne viennent pas d'eux. C'est ma lecture : la page de Google ne parle pas des traces du système.
 
-| Choix | Effet |
-|---|---|
-| **1. Couper les mesures (recommandé)** | La question disparaît et « Non » reste simple à défendre. `video_player` n'a pas de réglage pour cela. Il faut une copie locale de sa partie Android, avec `setUsePlatformDiagnostics(false)` aux deux endroits où le lecteur est créé. Cette copie sera à suivre à chaque mise à jour. Non essayé |
-| 2. Les garder et répondre « Non » | Rien à développer, mais seulement avec une réponse écrite de l'assistance Google Play |
-| 3. Les garder et déclarer « Diagnostics » | Prudent, mais la fiche annoncerait une collecte alors que nous ne recevons rien |
-
-Sans le choix 1 ni réponse de Google, prendre le choix 3. Si les mesures sont coupées, retirer le paragraphe qui en parle, dans l'écran « Confidentialité » et dans la politique.
+**À chaque mise à jour de `video_player`**, refaire le contrôle décrit dans `application/README.md`. Si les mesures reviennent, cette réponse est à revoir.
 
 **La réponse devient fausse** si l'on ajoute l'accès à Internet, une mesure d'usage, un rapport de plantage envoyé, une publicité ou un partage de données vers une autre application.
 
@@ -91,10 +84,10 @@ La console peut afficher d'autres questions. Répondre d'après l'application, p
 
 ## 4. À corriger dans l'application avant un test fermé
 
-1. **Régler les mesures du lecteur vidéo** : choix 1 recommandé (section 1).
-2. **Contrôler l'APK distribué** avec `securite/verifier_apk.sh`, une fois signé avec la clé définitive.
+1. **Contrôler l'APK distribué** avec `securite/verifier_apk.sh`, une fois signé avec la clé définitive.
+2. **Vérifier que le lecteur ne transmet pas de mesures** dans cet APK (section 1).
 
-Déjà présents dans le code de la 0.3.3 : la politique dans l'application, exigée par Google [4], et l'avertissement sur Google Photos avant la première suppression.
+Déjà présents dans le code : la politique dans l'application, exigée par Google [4], et l'avertissement sur Google Photos avant la première suppression.
 
 ## Sources
 

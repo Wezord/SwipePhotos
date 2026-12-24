@@ -60,7 +60,7 @@ Google prévoit d'étendre à tous les pays, en 2027, la vérification des déve
 
 ## 6. Recommandation
 
-1. Contrôler l'APK de la version envoyée. La question ouverte de `declarations-google-play.md`, section 1, est à trancher avant un test fermé, pas avant l'envoi à des proches.
+1. Contrôler l'APK de la version envoyée.
 2. Créer la clé définitive, puis envoyer l'APK à 3 à 5 proches. Cela ne coûte rien et n'engage à rien.
 3. Payer les 25 $ seulement si ce premier essai ne montre aucune photo perdue et si l'affichage du nom est accepté.
 
