@@ -101,7 +101,7 @@ function Test-Fichier([string]$Fichier) {
         ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
     $attendues = @('READ_EXTERNAL_STORAGE', 'READ_MEDIA_IMAGES', 'READ_MEDIA_VIDEO', 'READ_MEDIA_VISUAL_USER_SELECTED' |
         ForEach-Object { "android.permission.$_" }) +
-        'io.github.wezord.swipe_photos.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+        'io.github.wezord.photolege.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
     $ecart = Compare-Object $attendues $demandees
     if ($ecart) { Stop-Ici "autorisations inattendues ou manquantes : $($ecart.InputObject)" }
     Write-Host 'OK : photos et vidéos seulement, pas d''accès à Internet'

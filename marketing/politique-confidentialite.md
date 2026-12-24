@@ -4,7 +4,7 @@
 > Chaque **[À CONFIRMER]** dépend du code de cette version : le vérifier, puis retirer la mention et cet encadré.
 > Nom **provisoire** : Photolège, marque non vérifiée (`inspirations.md`, section 8).
 > À compléter hors du dépôt public, par le porteur du projet : [DÉVELOPPEUR, tel qu'affiché sur Google Play], [E-MAIL DE CONTACT], [DATE].
-> **Référence : l'écran « Confidentialité » de l'application** (`application/lib/ecrans/confidentialite.dart`). Ici, c'est l'inverse : l'écran devra reprendre ce texte. Les parties « Google Play et les tests », « Vos droits et contact » et « Changements » n'existent que sur la page web.
+> **Référence : l'écran « Confidentialité » de l'application** (`application/lib/langues/francais.dart`). Ici, c'est l'inverse : l'écran devra reprendre ce texte. Les parties « Google Play et les tests », « Vos droits et contact » et « Changements » n'existent que sur la page web.
 
 **Photolège**, éditée par [DÉVELOPPEUR]. En vigueur le [DATE].
 
@@ -28,7 +28,7 @@ Elle ne demande pas la position enregistrée dans vos photos.
 
 ## Ce qu’elle garde sur votre téléphone
 
-Vos choix, avec l’identifiant, la date et les dimensions de chaque photo ou vidéo ; ce qu’elle a retenu de vos habitudes ; les photos semblables que vous avez triées ensemble ; la liste de ce qu’elle a mis à la corbeille ; les vidéos qu’elle n’a pas pu lire ; votre réponse sur l’ajout des vidéos.
+Vos choix, avec l’identifiant, la date et les dimensions de chaque photo ou vidéo ; ce qu’elle a retenu de vos habitudes ; les photos semblables que vous avez triées ensemble ; la liste de ce qu’elle a mis à la corbeille ; les vidéos qu’elle n’a pas pu lire ; votre réponse sur l’ajout des vidéos ; la langue choisie.
 
 Des aperçus temporaires, effacés à l’ouverture de l’application et après une suppression définitive.
 
@@ -59,7 +59,7 @@ Nous recevons seulement des statistiques sur les publicités affichées et les r
 
 Quand une photo ou une vidéo a disparu du téléphone depuis 90 jours, ses choix ne permettent plus de l’identifier. Si l’application l’a mise à la corbeille, comptez environ cinq mois après ce moment. Le nettoyage se fait à l’ouverture de l’application. Restent des totaux et l’heure approximative des suppressions. Avec un accès limité à certaines photos, ce délai ne court pas.
 
-« Tout oublier », dans « Vos habitudes », efface ce que l’application a appris. Restent vos choix, les photos semblables que vous avez triées ensemble, la liste de la corbeille, les vidéos impossibles à lire, l’heure approximative des suppressions et votre réponse sur l’ajout des vidéos.
+« Tout oublier », dans « Vos habitudes », efface ce que l’application a appris. Restent vos choix, les photos semblables que vous avez triées ensemble, la liste de la corbeille, les vidéos impossibles à lire, l’heure approximative des suppressions, votre réponse sur l’ajout des vidéos et la langue choisie.
 
 Pour effacer tout ce que l’application garde, désinstallez-la ou effacez ses données dans les réglages d’Android. Vos photos et vos vidéos ne sont pas touchées. Cela n’efface pas les données déjà reçues par Google, conservées selon [ses propres règles](https://policies.google.com/privacy).
 

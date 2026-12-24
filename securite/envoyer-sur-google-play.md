@@ -6,8 +6,8 @@
 
 | Élément | Aujourd'hui | Ensuite |
 |---|---|---|
-| Identifiant | `io.github.wezord.swipe_photos` | **Ne change plus jamais.** Il est visible dans l'adresse de la fiche et contient votre pseudonyme GitHub. Pour un autre, le dire avant le premier envoi |
-| Numéro de version | `0.3.4+5002` dans `application/pubspec.yaml` | Le nombre après `+` doit augmenter à chaque envoi. Un numéro envoyé ne se réutilise pas. Le texte avant `+` est libre |
+| Identifiant | `io.github.wezord.photolege` | **Ne change plus jamais.** Il est visible dans l'adresse de la fiche et contient votre pseudonyme GitHub. Pour un autre, le dire avant le premier envoi |
+| Numéro de version | `0.3.5+5003` dans `application/pubspec.yaml` | Le nombre après `+` doit augmenter à chaque envoi. Un numéro envoyé ne se réutilise pas. Le texte avant `+` est libre |
 | Clé | À créer, étape 2 | C'est la clé d'envoi. Avec la signature gérée par Google, elle peut être remplacée si elle est perdue |
 
 Le nom affiché, l'icône et les textes restent modifiables.
@@ -57,8 +57,8 @@ S'il affiche « ARRÊT », ne rien envoyer : la raison est écrite à côté. Sa
 2. Pour la signature, laisser Google créer la clé de l'application. C'est le choix conseillé : la vôtre reste remplaçable. En contrepartie, un APK reçu hors de Google Play ne pourra pas être mis à jour par Google Play.
 3. Déposer `app-release.aab`.
 
-**Sur votre téléphone**, la version d'essai actuelle devra être désinstallée avant d'installer celle de Google Play. Vos choix et vos habitudes seront perdus, pas vos photos. Vérifier d'abord la corbeille et la liste à supprimer.
+**Sur votre téléphone**, les versions d'essai jusqu'à la 0.3.4 ont un autre identifiant : celle de Google Play s'installera **à côté**, sans reprendre vos choix ni vos habitudes. Terminer d'abord la liste à supprimer et vérifier la corbeille dans l'ancienne, puis la désinstaller pour ne pas garder deux « Photolège ». Vos photos ne sont pas touchées. Une version d'essai plus récente porte le même identifiant : il faudra la désinstaller avant, si sa signature est différente.
 
 ## 5. Pour chaque nouvelle version
 
-Augmenter le nombre après `+` dans `application/pubspec.yaml` (5003, 5004…), puis refaire les étapes 3 et 4. La clé reste la même.
+Augmenter le nombre après `+` dans `application/pubspec.yaml` (5004, 5005…), puis refaire les étapes 3 et 4. La clé reste la même.

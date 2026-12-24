@@ -17,7 +17,7 @@ fun valeurCle(nom: String): String =
     requireNotNull(cle.getProperty(nom)) { "$nom manque dans key.properties" }
 
 android {
-    namespace = "io.github.wezord.swipe_photos"
+    namespace = "io.github.wezord.photolege"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -28,7 +28,7 @@ android {
 
     defaultConfig {
         // DÉFINITIF dès le premier envoi sur Google Play : ne plus jamais le changer.
-        applicationId = "io.github.wezord.swipe_photos"
+        applicationId = "io.github.wezord.photolege"
         minSdk = 30 // Première version avec la corbeille du système.
         targetSdk = 36 // Android 16, exigé par Google Play.
         // Le nombre après « + » dans pubspec.yaml, le même pour tous les fichiers :
