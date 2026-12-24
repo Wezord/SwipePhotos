@@ -60,3 +60,24 @@ Corriger 1 à 4 avant de confier une vraie galerie à l'application. Les défaut
 
 La sortie des choix vers un nouveau téléphone est exclue par `dataExtractionRules`. Je n'ai pas relancé les tests Flutter : mémoire de l'ordinateur trop juste pendant que l'émulateur tourne. Google Photos reste à essayer.
 Script : `verifications/surete_application_v011.dart`.
+
+## Relecture des différences, version 0.2.0
+
+Lu : les différences de `77c8586` à `106b46c`, logique et écrans. Rejoué : la logique, avec une fausse galerie (`verifications/surete_application_v020.dart`). Pas essayé : un téléphone, les vraies demandes d'Android, la ressemblance sur de vraies photos.
+
+**Avis : bon pour `main`. Aucun défaut assez grave pour déconseiller l'installation.** Aucun cas trouvé où une photo part sans choix, relecture et confirmation du téléphone.
+
+Ce qui tient, rejoué :
+
+- 260 groupes de trois, 520 photos à supprimer, donc deux demandes. Les photos gardées disparaissent pendant la première : la seconde retient 10 copies. Ensuite, « Supprimer définitivement » met de côté une copie de chacun des 250 autres groupes, même après une relance. Aucun groupe perdu.
+- Même protection après « Tout oublier » et une relance.
+- N1 est corrigé : mémoire pleine puis rechargement, la photo gardée le reste. Le cas des deux doigts l'est aussi (lu).
+
+Restent quatre points, du plus au moins utile à corriger :
+
+1. **« Supprimer les N » prend la place exacte de « Supprimer »** (lu). Quand un groupe suit une photo seule, le bouton rouge du bas à gauche passe d'une photo à douze au plus. La pause n'est que de 250 ms : en appuyant vite, on marque un groupe à peine vu. Aucune copie n'est alors protégée, car le choix compte comme volontaire. L'annulation et la relecture rattrapent l'erreur. Correction : ignorer ce bouton environ une seconde à l'arrivée d'un groupe, ou le déplacer.
+2. **La protection dépend de l'ordre** (rejoué). Copie et photo gardée dans la même demande : une est retenue. Copie d'abord, photo gardée dans une demande suivante : les deux partent à la corbeille sans avertissement. Le choix est volontaire et réversible, mais la corbeille du téléphone se vide seule. Correction : le signaler dans la relecture.
+3. **Après « Tout oublier », une dernière copie peut être suggérée** (rejoué). Il faut une copie effacée définitivement et l'autre pas encore triée. La règle du projet dit jamais. Correction : garder les moments des suppressions définitives, sans identifiant.
+4. **Le texte de « Tout oublier » est inexact** (lu). Il promet que la liste ne change pas, mais les choix sur les photos hors de vue (accès partiel, carte SD retirée) sont effacés. Elles seront seulement à retrier.
+
+Fusion : un seul conflit avec `main`, dans `.gitignore`, ajouté des deux côtés. Garder toutes les lignes des deux versions : celles d'`ingenieur` empêchent de publier la clé de signature.
