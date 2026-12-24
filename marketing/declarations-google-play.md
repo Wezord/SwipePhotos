@@ -1,6 +1,6 @@
 # Déclarations Google Play : réponses préparées
 
-**Brouillon du 24 décembre 2026. Rien n'est envoyé.** D'après le code de la version 0.3.1 (branche `ingenieur`, 36efeea), `securite/rapport-securite.md` et les pages d'aide de Google. **À relire sur l'APK distribué.**
+**Brouillon du 24 décembre 2026. Rien n'est envoyé.** D'après le code de la version 0.3.3 (`main`, f291c37), `securite/rapport-securite.md` et les pages d'aide de Google. **À relire sur l'APK distribué.**
 
 ## 1. Sécurité des données
 
@@ -22,7 +22,15 @@
 - **Pour « Non ».** L'application remet ces mesures au système, sur l'appareil. L'envoi éventuel vient d'Android, selon un réglage du téléphone, et nous ne recevons rien.
 - **Pour « Oui ».** Google compte aussi ce que les bibliothèques envoient hors de l'appareil depuis l'application, et range les performances de l'application dans « Diagnostics » [1]. La page ne prévoit pas d'exception pour un envoi fait par Android.
 
-**Proposition :** poser la question à l'assistance Google Play. Sans réponse claire, deux solutions : couper ces mesures, ce que Media3 permet mais pas `video_player` aujourd'hui, ou déclarer « Diagnostics » comme donnée collectée. La politique de confidentialité mentionne déjà ces mesures.
+**À décider, avant le test fermé :**
+
+| Choix | Effet |
+|---|---|
+| **1. Couper les mesures (recommandé)** | La question disparaît et « Non » reste simple à défendre. `video_player` n'a pas de réglage pour cela. Il faut une copie locale de sa partie Android, avec `setUsePlatformDiagnostics(false)` aux deux endroits où le lecteur est créé. Cette copie sera à suivre à chaque mise à jour. Non essayé |
+| 2. Les garder et répondre « Non » | Rien à développer, mais seulement avec une réponse écrite de l'assistance Google Play |
+| 3. Les garder et déclarer « Diagnostics » | Prudent, mais la fiche annoncerait une collecte alors que nous ne recevons rien |
+
+Sans le choix 1 ni réponse de Google, prendre le choix 3. Si les mesures sont coupées, retirer le paragraphe qui en parle, dans l'écran « Confidentialité » et dans la politique.
 
 **La réponse devient fausse** si l'on ajoute l'accès à Internet, une mesure d'usage, un rapport de plantage envoyé, une publicité ou un partage de données vers une autre application.
 
@@ -83,10 +91,10 @@ La console peut afficher d'autres questions. Répondre d'après l'application, p
 
 ## 4. À corriger dans l'application avant un test fermé
 
-1. **Trancher la question ouverte** sur les mesures du lecteur vidéo (section 1).
+1. **Régler les mesures du lecteur vidéo** : choix 1 recommandé (section 1).
 2. **Contrôler l'APK distribué** avec `securite/verifier_apk.sh`, une fois signé avec la clé définitive.
 
-Déjà présents dans le code de la 0.3.1 : la politique dans l'application, exigée par Google [4], et l'avertissement sur Google Photos avant la première suppression.
+Déjà présents dans le code de la 0.3.3 : la politique dans l'application, exigée par Google [4], et l'avertissement sur Google Photos avant la première suppression.
 
 ## Sources
 

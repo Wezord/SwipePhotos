@@ -2,9 +2,9 @@
 
 *Ébauche de fiche pour Google Play, d'après la version 0.3.3. Nom recommandé, marque à vérifier : voir `inspirations.md`, section 8.*
 
-**Description courte :** Triez vos photos d'un geste. L'appli apprend quelles captures vous écartez.
+**Description courte :** Triez vos photos d'un geste. L'appli apprend de vos captures d'écran.
 
-*Longueurs vérifiées le 24 décembre 2026 : titre 28 caractères sur 30, description courte 75 sur 80, description environ 2700 sur 4 000 ([limites de Google](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en)).*
+*Longueurs vérifiées le 24 décembre 2026 : titre 28 caractères sur 30, description courte 69 sur 80, description environ 2700 sur 4 000 ([limites de Google](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en)).*
 
 ---
 

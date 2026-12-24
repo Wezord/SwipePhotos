@@ -1,10 +1,11 @@
 # Politique de confidentialité
 
-> **BROUILLON, non publié et non relu par un juriste.** D'après le code de la version 0.3.1 (branche `ingenieur`, 36efeea). À relire sur l'APK distribué, puis retirer cet encadré.
-> À compléter : [NOM DE L'APPLICATION], [DÉVELOPPEUR, tel qu'affiché sur Google Play], [E-MAIL DE CONTACT], [DATE].
+> **BROUILLON, non publié et non relu par un juriste.** D'après le code de la version 0.3.3 (`main`, f291c37). À relire sur l'APK distribué, puis retirer cet encadré.
+> Nom **provisoire** : Photolège, marque non vérifiée (`inspirations.md`, section 8).
+> À compléter hors du dépôt public, par le porteur du projet : [DÉVELOPPEUR, tel qu'affiché sur Google Play], [E-MAIL DE CONTACT], [DATE].
 > **Référence : l'écran « Confidentialité » de l'application** (`application/lib/ecrans/confidentialite.dart`). Les six premières parties en reprennent le texte mot pour mot. Les trois dernières n'existent que sur la page web.
 
-**[NOM DE L'APPLICATION]**, éditée par [DÉVELOPPEUR]. En vigueur le [DATE].
+**Photolège**, éditée par [DÉVELOPPEUR]. En vigueur le [DATE].
 
 ## En bref
 
