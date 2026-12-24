@@ -9,7 +9,7 @@ Rien n'est supprimé sans relecture ni confirmation du téléphone.
 ## Décisions prises
 
 - But : libérer de la place sur le téléphone.
-- Photos seulement d'abord, vidéos ensuite. Android d'abord, iPhone ensuite.
+- Photos d'abord ; vidéos en option, incluses depuis la version 0.3.0. Android d'abord, iPhone ensuite.
 - Flutter, sans serveur ni compte : les photos ne quittent pas le téléphone.
 - Aucun achat intégré avant la bêta.
 
@@ -18,12 +18,12 @@ Rien n'est supprimé sans relecture ni confirmation du téléphone.
 | Chemin | Contenu |
 |---|---|
 | `README.md` | Présentation et liens vers les documents |
-| `application/` | **Prototype** Android en Flutter ; carte du code et règles de sûreté dans `application/README.md` |
-| `securite/rapport-securite.md` | Défauts (1), risques supposés (2), points contrôlés (3), contrôle avant distribution (4) |
+| `application/` | **Prototype** Android en Flutter, version 0.3.1, photos et vidéos ; carte du code et règles de sûreté dans `application/README.md` |
+| `securite/rapport-securite.md` | Défauts (1), risques supposés (2), points contrôlés (3), contrôle avant distribution (4), vidéos (5) |
 | `securite/signature.md` | Créer, déclarer et sauvegarder la clé de publication, hors du dépôt |
 | `securite/verifier_apk.sh` | Contrôle d'un APK avant distribution : autorisations, réglages, signature |
 | `ingenieur/architecture.md` | Contraintes des systèmes (2), technologie (3), structure (4), apprentissage (5), étapes (6) |
-| `ingenieur/simulation/` | Simulations de l'apprentissage et des doublons, sur données synthétiques |
+| `ingenieur/simulation/` | Simulations de l'apprentissage et des doublons sur données synthétiques, mesures du flou et de la ressemblance |
 | `design/fiche-design.md` | Parcours (2), calcul de la place (3), suggestions (4), identité visuelle (5), vidéos (5 bis), règles de développement (6), à reprendre par l'ingénieur (9) |
 | `design/maquette/` | Maquette `index.html`, images et leurs crédits |
 | `marketing/etude-marketing.md` | Concurrents (3), positionnement (5), demandes au produit (6), prix (7), lancement (8), mesures (9) |
@@ -36,14 +36,11 @@ Rien n'est supprimé sans relecture ni confirmation du téléphone.
 | `critique/critique-application-v1.md` | Sûreté du prototype : défauts, corrections vérifiées, avis |
 | `critique/critique-v3-marche.md` | Marketing face au marché : critiques par gravité (2), faits à corriger (3) |
 | `critique/test-public-simule.md` | Maquette v4 essayée par six profils simulés : défauts par gravité |
-| `critique/critique-v2.md` | Points techniques à régler avant les suggestions (2) |
-| `critique/critique-v1.md` | Première critique, historique |
+| `critique/critique-v2.md` | Points techniques à régler avant les suggestions (2) ; `critique-v1.md` : historique |
 | `critique/verifications/` | Scripts qui contrôlent les simulations, les données des stores et la sûreté du prototype |
-| `candide/retour-candide.md` | Retour d'un regard neuf sur la maquette |
-| `candide/retour-fiche-store.md` | Regard neuf sur la fiche de store |
-| `candide/retour-essais-maquette.md` | Maquette essayée par quatre personnes simulées : corrections par importance |
+| `candide/` | Regard neuf sur la maquette (`retour-candide.md`), la fiche de store (`retour-fiche-store.md`) et essais simulés (`retour-essais-maquette.md`) |
 
-Les numéros renvoient aux sections `## N.` des documents. Le développement du prototype continue sur la branche `ingenieur`.
+Les numéros renvoient aux sections `## N.` des documents. État : version 0.3.1 dans `main`, relue par le critique, pas encore validée sur un vrai téléphone. Le développement continue sur la branche `ingenieur`.
 
 ## Économiser les tokens
 
