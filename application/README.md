@@ -21,10 +21,13 @@ Photos seulement. Glisser à gauche met la photo dans une liste ; rien ne bouge 
 
 1. Un choix est enregistré quand le doigt se lève, avant l'animation.
 2. Seules les photos montrées dans la relecture peuvent partir.
-3. Juste avant la demande, chaque photo est relue : absente, sans fichier ou modifiée, elle est laissée de côté.
+3. Juste avant la demande, chaque photo est relue : absente, illisible ou modifiée depuis, elle est laissée de côté.
 4. Une photo est annoncée « à la corbeille » si le système l'a acceptée **et** si elle a quitté la galerie.
-5. Le bouton « Supprimer » n'apparaît qu'après avoir fait défiler toute la liste.
+5. Le bouton « Supprimer » n'apparaît qu'après avoir fait défiler toute la liste, et une photo sans aperçu affiché ne part pas.
 6. « Supprimer définitivement » ne touche que des photos déjà à la corbeille, et lui seul compte comme place libérée.
+7. Chaque demande est notée avant d'être faite. Après une fermeture brutale, le démarrage compare avec le téléphone.
+8. Une photo revenue de la corbeille est gardée. Une photo introuvable reste suivie 60 jours.
+9. Si l'enregistrement échoue, l'application prévient et ne supprime rien.
 
 ## Lancer
 

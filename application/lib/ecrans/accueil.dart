@@ -110,3 +110,32 @@ class EcranErreur extends StatelessWidget {
     ],
   );
 }
+
+/// Prévient que les choix ne sont plus enregistrés, sinon n'affiche rien.
+class AlertePanne extends StatelessWidget {
+  const AlertePanne(this.tri, {super.key});
+  final Tri tri;
+
+  @override
+  Widget build(BuildContext context) => !tri.memoireEnPanne
+      ? const SizedBox.shrink()
+      : Semantics(
+          liveRegion: true,
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              const Text(
+                'Vos derniers choix ne sont pas enregistrés. Le téléphone est '
+                'peut-être plein.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              TextButton(
+                onPressed: tri.reessayer,
+                child: const Text('Réessayer'),
+              ),
+            ],
+          ),
+        );
+}

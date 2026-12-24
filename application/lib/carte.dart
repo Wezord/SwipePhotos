@@ -54,6 +54,7 @@ class _CarteState extends State<Carte> with SingleTickerProviderStateMixin {
       );
   Offset _position = Offset.zero;
   Offset _depart = Offset.zero;
+  bool _deuxDoigts = false;
 
   @override
   void dispose() {
@@ -73,12 +74,28 @@ class _CarteState extends State<Carte> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) => GestureDetector(
     onTap: () => agrandir(context, widget.galerie, widget.photo),
-    onPanStart: (_) => _retour.stop(),
-    onPanUpdate: (d) =>
-        setState(() => _position += Offset(d.delta.dx, d.delta.dy * .35)),
-    onPanCancel: _revenir,
-    onPanEnd: (d) {
-      final sens = sensDuGeste(_position.dx, d.velocity.pixelsPerSecond.dx);
+    // Deux doigts écartés, c'est vouloir agrandir, jamais choisir.
+    onScaleStart: (d) {
+      _retour.stop();
+      _deuxDoigts = d.pointerCount > 1;
+    },
+    onScaleUpdate: (d) {
+      if (d.pointerCount > 1) _deuxDoigts = true;
+      if (_deuxDoigts) {
+        if (_position != Offset.zero) setState(() => _position = Offset.zero);
+        return;
+      }
+      setState(
+        () => _position += Offset(
+          d.focalPointDelta.dx,
+          d.focalPointDelta.dy * .35,
+        ),
+      );
+    },
+    onScaleEnd: (d) {
+      final sens = _deuxDoigts
+          ? 0
+          : sensDuGeste(_position.dx, d.velocity.pixelsPerSecond.dx);
       final depart = _position;
       _revenir(); // sans effet visible si la carte est remplacée
       if (sens != 0) {

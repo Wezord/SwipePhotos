@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui';
@@ -13,14 +14,34 @@ import 'package:swipe_photos/tri.dart';
 
 final maintenant = DateTime(2026, 6, 1);
 
-Photo photo(int i, {int largeur = 400, TypePhoto type = TypePhoto.autre}) =>
-    Photo(
-      id: '$i',
-      date: DateTime(2026, 1, 28, 12).subtract(Duration(hours: i)),
-      largeur: largeur,
-      hauteur: 300,
-      type: type,
-    );
+/// Une image PNG d'un pixel.
+final pixel = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9'
+  'awAAAABJRU5ErkJggg==',
+);
+
+/// Laisse le temps de décoder les images, ce que l'horloge des tests ne fait pas.
+Future<void> images(WidgetTester t) async {
+  await t.pumpAndSettle();
+  await t.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 60)),
+  );
+  await t.pumpAndSettle();
+}
+
+Photo photo(
+  int i, {
+  int largeur = 400,
+  TypePhoto type = TypePhoto.autre,
+  int modifiee = 0,
+}) => Photo(
+  id: '$i',
+  date: DateTime(2026, 1, 28, 12).subtract(Duration(hours: i)),
+  largeur: largeur,
+  hauteur: 300,
+  type: type,
+  modifiee: modifiee,
+);
 
 class FausseGalerie implements Galerie {
   FausseGalerie(this.contenu);
@@ -30,6 +51,9 @@ class FausseGalerie implements Galerie {
   bool accepte = true;
   bool plante = false;
   bool verificationPlante = false;
+  bool illisible = false;
+  Uint8List? apercu = pixel;
+  Completer<void>? fermeture;
   Set<String> recalcitrantes = {};
   Set<String> orphelines = {};
   Completer<void>? attente;
@@ -54,20 +78,25 @@ class FausseGalerie implements Galerie {
   @override
   Future<int> poids(Photo photo) async => 2000000;
   @override
-  Future<Uint8List?> miniature(Photo photo, int cotePx) async => null;
+  Future<Uint8List?> miniature(Photo photo, int cotePx) async => apercu;
   @override
-  Future<bool> intacte(Photo photo) async =>
-      !orphelines.contains(photo.id) &&
-      contenu.any((p) => p.empreinte == photo.empreinte);
-  @override
-  Future<bool> partie(Photo photo) async {
-    if (verificationPlante) throw StateError('vérification');
-    return !contenu.any((p) => p.id == photo.id);
+  Future<Lieu> lieu(Photo photo) async {
+    if (illisible || orphelines.contains(photo.id)) return Lieu.inconnu;
+    if (verificationPlante && demandes.isNotEmpty) throw StateError('lecture');
+    if (corbeille.any((p) => p.empreinte == photo.empreinte)) {
+      return Lieu.corbeille;
+    }
+    final vue = contenu.where((p) => p.id == photo.id).firstOrNull;
+    if (vue == null) return Lieu.absente;
+    return vue.empreinte == photo.empreinte && vue.modifiee == photo.modifiee
+        ? Lieu.galerie
+        : Lieu.changee;
   }
 
   @override
   Future<Set<String>> mettreALaCorbeille(List<Photo> lot) async {
     demandes.add(ids(lot));
+    if (demandes.length > 1) await fermeture?.future;
     if (plante) throw StateError('panne');
     if (!accepte) return {};
     final demandees = ids(lot).toSet();
@@ -82,10 +111,6 @@ class FausseGalerie implements Galerie {
     ];
     return demandees;
   }
-
-  @override
-  Future<bool> dansLaCorbeille(Photo photo) async =>
-      corbeille.any((p) => p.empreinte == photo.empreinte);
 
   @override
   Future<Set<String>> restaurer(List<Photo> lot) async {
@@ -107,15 +132,24 @@ class FausseGalerie implements Galerie {
 class FausseMemoire implements Memoire {
   Map<String, bool> choix = {};
   Object? habitudes;
+  bool pleine = false;
   Object? corbeille;
   @override
   Future<Object?> lireCorbeille() async => corbeille;
   @override
-  Future<void> ecrireCorbeille(Object c) async => corbeille = c;
+  Future<void> ecrireCorbeille(Object c) async {
+    if (pleine) throw StateError('mémoire pleine');
+    corbeille = jsonDecode(jsonEncode(c));
+  }
+
   @override
   Future<Map<String, bool>> lire() async => {...choix};
   @override
-  Future<void> ecrire(Map<String, bool> c) async => choix = c;
+  Future<void> ecrire(Map<String, bool> c) async {
+    if (pleine) throw StateError('mémoire pleine');
+    choix = c;
+  }
+
   @override
   Future<Object?> lireHabitudes() async => habitudes;
   @override
@@ -366,6 +400,160 @@ void main() {
     expect(mois, [...mois]..sort((a, b) => b - a));
   });
 
+  group('défauts trouvés à la relecture', () {
+    test('1. fermée pendant une suppression, rien n’est oublié', () async {
+      await preparer(Tri.tailleLot + 1);
+      while (tri.courante != null) {
+        swipe(true);
+      }
+      galerie.fermeture = Completer(); // la 2e demande ne répond jamais
+      unawaited(toutSupprimer());
+      await pumpEventQueue(times: 2000);
+      expect(galerie.demandes, hasLength(2));
+      final suivant = nouveau();
+      await suivant.demarrer();
+      expect(suivant.corbeille, hasLength(Tri.tailleLot));
+      // Demande interrompue : on ne sait pas, donc à retrier.
+      expect((suivant.liste.length, suivant.restantes), (0, 1));
+    });
+
+    test('1. fermée pendant la première demande déjà acceptée', () async {
+      await preparer(2);
+      final a = swipe(true);
+      await pumpEventQueue();
+      final p = galerie.contenu.firstWhere((p) => p.id == a);
+      memoire.corbeille = {
+        'liberes': 0,
+        'photos': <Object>[],
+        'enCours': [p.versJson()],
+      };
+      galerie
+        ..contenu = [...galerie.contenu.where((p) => p.id != a)]
+        ..corbeille = [p];
+      final suivant = nouveau();
+      await suivant.demarrer();
+      expect(ids(suivant.corbeille), [a]);
+    });
+
+    test('2. restaurée hors de l’application, elle est gardée', () async {
+      await preparer(3);
+      final a = swipe(true);
+      await toutSupprimer();
+      // Un vieux « à supprimer » resté en mémoire ne doit pas revenir.
+      memoire.choix[galerie.corbeille.single.empreinte] = true;
+      await galerie.restaurer(galerie.corbeille);
+      final suivant = nouveau();
+      await suivant.demarrer();
+      expect(ids(suivant.liste), isNot(contains(a)));
+      expect(suivant.corbeille, isEmpty);
+      expect(suivant.restantes, 2);
+    });
+
+    test('3. une vérification ratée ne vide pas la corbeille', () async {
+      await preparer(2);
+      final a = swipe(true);
+      await toutSupprimer();
+      galerie.illisible = true;
+      final rate = nouveau();
+      await rate.demarrer();
+      expect(ids(rate.corbeille), [a]);
+      // Introuvable un moment (carte SD), puis de retour.
+      final sauvees = galerie.corbeille;
+      galerie
+        ..illisible = false
+        ..corbeille = [];
+      final sans = nouveau();
+      await sans.demarrer();
+      expect(sans.corbeille, isEmpty);
+      await pumpEventQueue();
+      galerie.corbeille = sauvees;
+      final avec = nouveau();
+      await avec.demarrer();
+      expect(ids(avec.corbeille), [a]);
+    });
+
+    test(
+      '4. mémoire pleine : prévenir, ne rien supprimer, réessayer',
+      () async {
+        await preparer(2);
+        swipe(true);
+        await pumpEventQueue();
+        memoire.pleine = true;
+        tri.changer(tri.liste.single, supprimer: false);
+        await pumpEventQueue();
+        expect(tri.memoireEnPanne, isTrue);
+        swipe(true);
+        final bilan = await toutSupprimer();
+        expect((bilan.memoireEnPanne, bilan.nombre), (true, 0));
+        expect(galerie.demandes, isEmpty);
+        memoire.pleine = false;
+        expect(await tri.reessayer(), isTrue);
+        final suivant = nouveau();
+        await suivant.demarrer();
+        expect(suivant.liste, hasLength(1));
+      },
+    );
+
+    test('5. une photo retouchée entre-temps ne part pas', () async {
+      await preparer(1);
+      swipe(true);
+      galerie.contenu = [photo(0, modifiee: 5)];
+      expect((await toutSupprimer()).introuvables, 1);
+      expect(galerie.demandes, isEmpty);
+    });
+
+    testWidgets('6. sans aperçu affiché, une photo ne part pas', (t) async {
+      await preparer(2);
+      swipe(true);
+      galerie.apercu = null;
+      telephone(t);
+      await t.pumpWidget(Application(tri));
+      await images(t);
+      await t.tap(find.text('Vérifier'));
+      await images(t);
+      expect(find.textContaining('pas encore affichées'), findsOneWidget);
+      await t.tap(find.text('Supprimer'), warnIfMissed: false);
+      await t.pumpAndSettle();
+      expect(galerie.demandes, isEmpty);
+    });
+
+    testWidgets('7. deux appuis rapides ne marquent qu’une photo', (t) async {
+      await preparer(4);
+      telephone(t);
+      await t.pumpWidget(Application(tri));
+      await images(t);
+      await t.tap(find.text('Supprimer'));
+      await t.pump(const Duration(milliseconds: 80));
+      await t.tap(find.text('Supprimer'));
+      await t.pumpAndSettle();
+      expect(tri.liste, hasLength(1));
+      await t.tap(find.text('Supprimer'));
+      await t.pumpAndSettle();
+      expect(tri.liste, hasLength(2));
+    });
+
+    testWidgets('écarter deux doigts ne choisit rien', (t) async {
+      await preparer(2);
+      telephone(t);
+      await t.pumpWidget(Application(tri));
+      await images(t);
+      final c = t.getCenter(find.byType(Carte));
+      final un = await t.startGesture(c - const Offset(20, 0), pointer: 1);
+      final deux = await t.startGesture(c + const Offset(20, 0), pointer: 2);
+      for (var i = 0; i < 6; i++) {
+        await un.moveBy(const Offset(-25, 0));
+        await deux.moveBy(const Offset(5, 0));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      await deux.up();
+      await un.moveBy(const Offset(-60, 0));
+      await un.up();
+      await t.pumpAndSettle();
+      expect(tri.liste, isEmpty);
+      expect(tri.restantes, 2);
+    });
+  });
+
   group('corbeille', () {
     test(
       'la place n’est libérée qu’après une suppression définitive',
@@ -511,7 +699,7 @@ void main() {
     await t.pumpAndSettle();
     expect(ids(tri.liste), [a]);
     await t.tap(find.text('Vérifier'));
-    await t.pumpAndSettle();
+    await images(t);
     expect(find.text('1 photo à supprimer'), findsOneWidget);
     expect(galerie.contenu, hasLength(3));
     await t.tap(find.textContaining('Supprimer 1 photo'));
@@ -529,12 +717,12 @@ void main() {
     await t.pumpWidget(Application(tri));
     await t.pumpAndSettle();
     await t.tap(find.text('Vérifier et supprimer'));
-    await t.pumpAndSettle();
+    await images(t);
     expect(find.textContaining('Supprimer 20 photos'), findsNothing);
     for (var i = 0; i < 30; i++) {
       if (find.text('Voir la suite').evaluate().isEmpty) break;
       await t.tap(find.text('Voir la suite'));
-      await t.pumpAndSettle();
+      await images(t);
     }
     expect(galerie.demandes, isEmpty);
     await t.tap(find.textContaining('Supprimer 20 photos'));
@@ -557,7 +745,7 @@ void main() {
     await t.tap(find.text('Passer'));
     await t.pump(const Duration(milliseconds: 60));
     await t.tap(find.text('Vérifier'));
-    await t.pumpAndSettle();
+    await images(t);
     expect(ids(tri.liste), [a]);
     expect(find.text('1 photo à supprimer'), findsOneWidget);
   });
@@ -573,7 +761,7 @@ void main() {
     await t.tap(find.text('Supprimer'));
     await t.pumpAndSettle();
     await t.tap(find.text('Vérifier'));
-    await t.pumpAndSettle();
+    await images(t);
     await t.binding.handlePopRoute(); // de la relecture au tri
     await t.pumpAndSettle();
     expect(find.byType(Carte), findsOneWidget);

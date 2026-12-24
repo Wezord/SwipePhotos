@@ -14,6 +14,7 @@ class Photo {
     required this.hauteur,
     this.type = TypePhoto.autre,
     this.favori = false,
+    this.modifiee = 0,
   });
 
   final String id;
@@ -22,6 +23,11 @@ class Photo {
   final int hauteur;
   final TypePhoto type;
   final bool favori;
+
+  /// Dernière modification du fichier, en secondes. Hors de l'empreinte, mais
+  /// comparée juste avant une suppression : une retouche peut garder la date de
+  /// prise de vue et les dimensions.
+  final int modifiee;
 
   double get proportions =>
       largeur > 0 && hauteur > 0 ? largeur / hauteur : 3 / 4;
@@ -62,6 +68,21 @@ class Photo {
       '$id|${date.millisecondsSinceEpoch}|${largeur}x$hauteur';
 }
 
+/// Où est une photo, d'après le système.
+enum Lieu {
+  galerie,
+
+  /// Dans la galerie, mais plus la même que celle montrée.
+  changee,
+  corbeille,
+
+  /// Introuvable : effacée, ou bien hors d'accès (carte SD, accès partiel).
+  absente,
+
+  /// La lecture a échoué. Ne permet de conclure à rien.
+  inconnu,
+}
+
 enum Acces { refuse, partiel, complet }
 
 /// Tout accès à la galerie passe par ici, pour pouvoir tester sans téléphone
@@ -77,14 +98,7 @@ abstract class Galerie {
   Future<int> poids(Photo photo);
   Future<Uint8List?> miniature(Photo photo, int cotePx);
 
-  /// Vrai si la photo est toujours là, lisible, et n'a pas changé.
-  Future<bool> intacte(Photo photo);
-
-  /// Vrai si la photo n'est plus dans la galerie, corbeille mise à part.
-  Future<bool> partie(Photo photo);
-
-  /// Vrai si la photo attend dans la corbeille du téléphone.
-  Future<bool> dansLaCorbeille(Photo photo);
+  Future<Lieu> lieu(Photo photo);
 
   /// Remet dans la galerie des photos de la corbeille, avec confirmation.
   Future<Set<String>> restaurer(List<Photo> lot);
@@ -169,6 +183,7 @@ class GalerieTelephone implements Galerie {
     hauteur: e.orientatedHeight,
     type: typeDepuisDossier(e.relativePath),
     favori: e.isFavorite,
+    modifiee: e.modifiedDateSecond ?? 0,
   );
 
   @override
@@ -205,25 +220,40 @@ class GalerieTelephone implements Galerie {
   }
 
   @override
-  Future<bool> intacte(Photo photo) async =>
-      (await _relire(photo))?.isTrashed == false;
-
-  @override
-  Future<bool> dansLaCorbeille(Photo photo) async =>
-      (await _relire(photo))?.isTrashed ?? false;
-
-  /// Nul si le fichier manque ou si la photo a changé : une seule entrée sans
-  /// fichier ferait échouer toute une demande.
-  Future<AssetEntity?> _relire(Photo photo) async {
-    final entite = await AssetEntity.fromId(photo.id);
-    return entite != null && _photo(entite).empreinte == photo.empreinte
-        ? entite
-        : null;
+  Future<Lieu> lieu(Photo photo) async {
+    final AssetEntity? entite;
+    try {
+      entite = await _relire(photo);
+    } on Object catch (e) {
+      // Notamment une entrée sans fichier, qui ferait échouer toute une demande.
+      debugPrint('Photo illisible : $e');
+      return Lieu.inconnu;
+    }
+    if (entite == null) return Lieu.absente;
+    final trouvee = _photo(entite);
+    if (entite.isTrashed) {
+      return trouvee.empreinte == photo.empreinte
+          ? Lieu.corbeille
+          : Lieu.absente;
+    }
+    return trouvee.empreinte == photo.empreinte &&
+            trouvee.modifiee == photo.modifiee
+        ? Lieu.galerie
+        : Lieu.changee;
   }
+
+  /// Relit la photo dans la base du système. Lève une exception si la lecture
+  /// échoue, contrairement à `AssetEntity.fromId` qui la cache.
+  Future<AssetEntity?> _relire(Photo photo) => AssetEntity(
+    id: photo.id,
+    typeInt: AssetType.image.index,
+    width: photo.largeur,
+    height: photo.hauteur,
+  ).obtainForNewProperties();
 
   Future<List<AssetEntity>> _enCorbeille(List<Photo> lot) async => [
     for (final photo in lot)
-      if (await _relire(photo) case final entite? when entite.isTrashed) entite,
+      if (await lieu(photo) == Lieu.corbeille) ?await _relire(photo),
   ];
 
   @override
@@ -247,10 +277,6 @@ class GalerieTelephone implements Galerie {
       for (final e in entites) e.id,
     ])).toSet();
   }
-
-  @override
-  Future<bool> partie(Photo photo) async =>
-      !await PhotoManager.plugin.assetExistsWithId(photo.id);
 
   @override
   Future<Set<String>> mettreALaCorbeille(List<Photo> lot) async {

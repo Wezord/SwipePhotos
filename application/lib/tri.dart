@@ -17,6 +17,7 @@ class Bilan {
     this.introuvables = 0,
     this.incertaines = 0,
     this.erreur = false,
+    this.memoireEnPanne = false,
   });
 
   /// Mises à la corbeille, vérifié dans la galerie.
@@ -33,6 +34,9 @@ class Bilan {
   final int incertaines;
 
   final bool erreur;
+
+  /// Rien n'a été demandé au système, faute de pouvoir enregistrer.
+  final bool memoireEnPanne;
 }
 
 /// Une photo du paquet et la raison de sa place.
@@ -81,6 +85,24 @@ class Tri extends ChangeNotifier {
 
   /// Photos mises à la corbeille par l'application et qui y sont encore.
   final _corbeille = <Photo>[];
+
+  /// Photos de la corbeille introuvables en ce moment. Gardées à part et
+  /// revérifiées à chaque démarrage : une carte SD retirée ou un accès réduit
+  /// ne doivent pas les faire oublier.
+  final _horsDeVue = <Photo>[];
+
+  /// Quand chaque photo (par empreinte) est partie à la corbeille.
+  final _parties = <String, DateTime>{};
+
+  /// Android vide sa corbeille après 30 jours ; on oublie bien après.
+  static const _oubli = Duration(days: 60);
+
+  /// Demande en cours, écrite avant d'appeler le système. Si l'application est
+  /// fermée entre-temps, le démarrage suivant regarde ce qui est parti.
+  var _enCours = <Photo>[];
+
+  /// Le dernier enregistrement a échoué, souvent faute de place.
+  bool memoireEnPanne = false;
   List<Photo> get corbeille => List.unmodifiable(_corbeille);
 
   /// Place rendue par des suppressions définitives confirmées.
@@ -222,7 +244,6 @@ class Tri extends ChangeNotifier {
       await _ecriture;
       final enregistres = await memoire.lire();
       _habitudes = Apprentissage.depuisJson(await memoire.lireHabitudes());
-      await _lireCorbeille();
       partiel = acces == Acces.partiel;
       _photos
         ..clear()
@@ -238,6 +259,7 @@ class Tri extends ChangeNotifier {
           _choix[photo.id] = supprimer;
         }
       });
+      await _lireCorbeille();
       _reste = [
         for (final p in photos)
           if (!_choix.containsKey(p.id)) p,
@@ -245,6 +267,7 @@ class Tri extends ChangeNotifier {
       _paquet.clear();
       _historique.clear();
       _completer();
+      _enregistrer();
       etat = Etat.pret;
       _peser([...liste, ..._paquet.map((p) => p.photo)]);
     } on Object catch (e) {
@@ -256,27 +279,56 @@ class Tri extends ChangeNotifier {
     }
   }
 
+  /// Compare ce qui avait été envoyé à la corbeille avec le téléphone.
   Future<void> _lireCorbeille() async {
     final json = await memoire.lireCorbeille();
     final lues = <Photo>[];
+    final enCours = <String>{};
     if (json is Map) {
       if (json['liberes'] case final int octets) octetsLiberes = octets;
-      if (json['photos'] case final List liste) {
-        for (final entree in liste) {
-          final photo = Photo.depuisJson(entree);
-          if (photo == null) continue;
-          lues.add(photo);
-          if (entree case {'octets': final int octets}) {
-            _poids[photo.id] = octets;
+      for (final cle in ['photos', 'enCours']) {
+        if (json[cle] case final List liste) {
+          for (final entree in liste) {
+            final photo = Photo.depuisJson(entree);
+            if (photo == null || lues.any((p) => p.id == photo.id)) continue;
+            lues.add(photo);
+            if (cle == 'enCours') enCours.add(photo.empreinte);
+            if (entree case {'octets': final int octets}) {
+              _poids[photo.id] = octets;
+            }
+            _parties[photo.empreinte] = switch (entree) {
+              {'partie': final int ms} => DateTime.fromMillisecondsSinceEpoch(
+                ms,
+              ),
+              _ => _horloge(),
+            };
           }
         }
       }
     }
-    // Le système vide sa corbeille tout seul, et l'utilisateur peut le faire.
-    final presentes = await _filtrer(lues, galerie.dansLaCorbeille);
-    _corbeille
-      ..clear()
-      ..addAll(presentes);
+    _corbeille.clear();
+    _horsDeVue.clear();
+    final lieux = await _lieux(lues);
+    for (final photo in lues) {
+      // Un ancien « à supprimer » ne doit pas survivre au passage par la
+      // corbeille.
+      _choix.remove(photo.id);
+      _ailleurs.remove(photo.empreinte);
+      switch (lieux[photo]!) {
+        case Lieu.corbeille || Lieu.inconnu:
+          _corbeille.add(photo);
+        case Lieu.galerie || Lieu.changee:
+          // Revenue dans la galerie : elle a été reprise, donc gardée. Si la
+          // demande avait été interrompue, impossible de savoir : à retrier.
+          if (!enCours.contains(photo.empreinte) &&
+              _photos.containsKey(photo.id)) {
+            _choix[photo.id] = false;
+          }
+        case Lieu.absente:
+          final depuis = _horloge().difference(_parties[photo.empreinte]!);
+          if (depuis < _oubli) _horsDeVue.add(photo);
+      }
+    }
   }
 
   // Tri.
@@ -347,55 +399,95 @@ class Tri extends ChangeNotifier {
   /// [relues] qui sont encore à supprimer.
   ///
   /// Une photo n'est comptée comme supprimée que si le système l'a acceptée ET
-  /// qu'elle a disparu de la galerie.
+  /// qu'elle a quitté la galerie.
   Future<Bilan> supprimer(List<Photo> relues) async {
     if (occupe) return const Bilan(erreur: true);
     occupe = true;
     notifyListeners();
     final demandees = relues.where(aSupprimer).toList();
-    final parties = <Photo>[];
-    var introuvables = 0, incertaines = 0;
-    var erreur = false;
+    var nombre = 0, octets = 0, introuvables = 0, incertaines = 0;
+    var erreur = false, enPanne = false;
     try {
-      final intactes = await _filtrer(demandees, galerie.intacte);
+      final avant = await _lieux(demandees);
+      final intactes = [
+        for (final p in demandees)
+          if (avant[p] == Lieu.galerie) p,
+      ];
       introuvables = demandees.length - intactes.length;
       await _peserTout(intactes);
       for (var i = 0; i < intactes.length; i += tailleLot) {
         final lot = intactes.skip(i).take(tailleLot).toList();
-        final ids = await galerie.mettreALaCorbeille(lot);
-        if (ids.isEmpty) break; // refus : on n'insiste pas avec la suite
-        final acceptees = lot.where((p) => ids.contains(p.id)).toList();
-        final confirmees = await _filtrer(acceptees, galerie.partie);
-        incertaines += acceptees.length - confirmees.length;
-        for (final photo in confirmees) {
-          parties.add(photo);
-          _choix.remove(photo.id);
-          _corbeille.add(photo);
+        _enCours = lot;
+        for (final p in lot) {
+          _parties[p.empreinte] = _horloge();
         }
+        if (!await _enregistrerMaintenant()) {
+          _enCours = [];
+          enPanne = true;
+          break;
+        }
+        var ids = <String>{};
+        try {
+          ids = await galerie.mettreALaCorbeille(lot);
+        } on Object catch (e) {
+          debugPrint('Suppression interrompue : $e');
+          erreur = true;
+        }
+        // Après une panne, seule la galerie dit ce qui est parti.
+        final acceptees = erreur
+            ? lot
+            : lot.where((p) => ids.contains(p.id)).toList();
+        final apres = await _lieux(acceptees);
+        for (final photo in acceptees) {
+          switch (apres[photo]!) {
+            case Lieu.corbeille || Lieu.absente:
+              nombre++;
+              octets += _poids[photo.id] ?? 0;
+              _choix.remove(photo.id);
+              _corbeille.add(photo);
+            case Lieu.inconnu:
+              // Le système a accepté : on la suit comme partie, et le prochain
+              // démarrage revérifiera.
+              incertaines++;
+              _choix.remove(photo.id);
+              _corbeille.add(photo);
+            case Lieu.galerie || Lieu.changee:
+              // Toujours là : elle reste dans la liste.
+              if (!erreur) incertaines++;
+          }
+        }
+        _enCours = [];
+        await _enregistrerMaintenant();
+        if (ids.isEmpty) break; // refus : on n'insiste pas avec la suite
       }
     } on Object catch (e) {
       debugPrint('Suppression interrompue : $e');
       erreur = true;
     }
     // Une photo partie à la corbeille ne peut plus être « annulée » ici.
-    if (parties.isNotEmpty || incertaines > 0) _historique.clear();
+    if (nombre > 0 || incertaines > 0) _historique.clear();
+    await _enregistrerMaintenant();
     occupe = false;
-    _enregistrer();
     notifyListeners();
+    // Montre la version actuelle des photos qui ont changé.
+    if (introuvables > 0) await _charger(galerie.acces);
     return Bilan(
-      nombre: parties.length,
-      octets: poidsDe(parties),
-      restees: demandees.length - parties.length - introuvables - incertaines,
+      nombre: nombre,
+      octets: octets,
+      restees: demandees.length - nombre - introuvables - incertaines,
       introuvables: introuvables,
       incertaines: incertaines,
       erreur: erreur,
+      memoireEnPanne: enPanne,
     );
   }
 
   /// Remet [photos] dans la galerie. Rend le nombre de photos retrouvées.
   Future<int> restaurer(
     List<Photo> photos,
-  ) => _surLaCorbeille(photos, galerie.restaurer, galerie.intacte, (photo) {
+  ) => _surLaCorbeille(photos, galerie.restaurer, {Lieu.galerie, Lieu.changee}, (
+    photo,
+  ) {
     // Une photo reprise est une photo gardée, et l'application en tient compte.
     _photos[photo.id] = photo;
     _choix[photo.id] = false;
@@ -406,14 +498,14 @@ class Tri extends ChangeNotifier {
   Future<int> effacer(List<Photo> vues) => _surLaCorbeille(
     vues,
     galerie.effacer,
-    (p) async => !await galerie.dansLaCorbeille(p) && await galerie.partie(p),
+    {Lieu.absente},
     (photo) => octetsLiberes += _poids[photo.id] ?? 0,
   );
 
   Future<int> _surLaCorbeille(
     List<Photo> photos,
     Future<Set<String>> Function(List<Photo>) demander,
-    Future<bool> Function(Photo) verifier,
+    Set<Lieu> attendus,
     void Function(Photo) appliquer,
   ) async {
     if (occupe) return 0;
@@ -426,48 +518,44 @@ class Tri extends ChangeNotifier {
         final lot = demandees.skip(i).take(tailleLot).toList();
         final ids = await demander(lot);
         if (ids.isEmpty) break;
-        final faites = await _filtrer(
+        final lieux = await _lieux(
           lot.where((p) => ids.contains(p.id)).toList(),
-          verifier,
         );
-        for (final photo in faites) {
-          _corbeille.remove(photo);
-          appliquer(photo);
+        for (final e in lieux.entries) {
+          if (!attendus.contains(e.value)) continue;
+          _corbeille.remove(e.key);
+          appliquer(e.key);
           nombre++;
         }
+        await _enregistrerMaintenant();
       }
     } on Object catch (e) {
       debugPrint('Corbeille : $e');
     }
     occupe = false;
-    _enregistrer();
     notifyListeners();
     return nombre;
   }
 
-  /// Quelques vérifications à la fois. Un échec compte comme un non.
-  Future<List<Photo>> _filtrer(
-    List<Photo> photos,
-    Future<bool> Function(Photo) garder,
-  ) async {
-    Future<bool> sur(Photo p) async {
+  /// Quelques vérifications à la fois. Une lecture ratée rend [Lieu.inconnu].
+  Future<Map<Photo, Lieu>> _lieux(List<Photo> photos) async {
+    Future<Lieu> lire(Photo p) async {
       try {
-        return await garder(p);
+        return await galerie.lieu(p);
       } on Object catch (e) {
         debugPrint('Vérification impossible : $e');
-        return false;
+        return Lieu.inconnu;
       }
     }
 
-    final retenues = <Photo>[];
+    final lieux = <Photo, Lieu>{};
     for (var i = 0; i < photos.length; i += 16) {
       final groupe = photos.skip(i).take(16).toList();
-      final reponses = await Future.wait(groupe.map(sur));
-      for (final (j, oui) in reponses.indexed) {
-        if (oui) retenues.add(groupe[j]);
-      }
+      lieux.addAll(
+        Map.fromIterables(groupe, await Future.wait(groupe.map(lire))),
+      );
     }
-    return retenues;
+    return lieux;
   }
 
   // Poids et mémoire.
@@ -491,28 +579,48 @@ class Tri extends ChangeNotifier {
   Future<void> _ecriture = Future.value();
   bool _ecritureDemandee = false;
 
+  /// Réessaie après un échec. Rend vrai si tout est enregistré.
+  Future<bool> reessayer() => _enregistrerMaintenant();
+
+  Future<bool> _enregistrerMaintenant() async {
+    _enregistrer();
+    await _ecriture;
+    return !memoireEnPanne;
+  }
+
   /// Une seule écriture à la fois ; les demandes rapprochées sont regroupées.
   void _enregistrer() {
     if (_ecritureDemandee) return;
     _ecritureDemandee = true;
     _ecriture = _ecriture.then((_) async {
       _ecritureDemandee = false;
+      final avant = memoireEnPanne;
       try {
+        Map<String, Object> entree(Photo p) => {
+          ...p.versJson(),
+          'octets': _poids[p.id] ?? 0,
+          'partie':
+              (_parties[p.empreinte] ?? _horloge()).millisecondsSinceEpoch,
+        };
+        // La corbeille d'abord : au démarrage, elle l'emporte sur les choix.
+        await memoire.ecrireCorbeille({
+          'liberes': octetsLiberes,
+          'photos': [
+            for (final p in [..._corbeille, ..._horsDeVue]) entree(p),
+          ],
+          'enCours': [for (final p in _enCours) entree(p)],
+        });
         await memoire.ecrire({
           ..._ailleurs,
           for (final c in _choix.entries) _photos[c.key]!.empreinte: c.value,
         });
         await memoire.ecrireHabitudes(_habitudes.versJson());
-        await memoire.ecrireCorbeille({
-          'liberes': octetsLiberes,
-          'photos': [
-            for (final p in _corbeille)
-              {...p.versJson(), 'octets': _poids[p.id] ?? 0},
-          ],
-        });
+        memoireEnPanne = false;
       } on Object catch (e) {
         debugPrint('Choix non enregistrés : $e');
+        memoireEnPanne = true;
       }
+      if (avant != memoireEnPanne) notifyListeners();
     });
   }
 }

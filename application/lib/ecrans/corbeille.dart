@@ -9,9 +9,19 @@ import '../tri.dart';
 ///
 /// « Supprimer définitivement » est tout en bas, après toutes les photos :
 /// il faut les avoir vues, et le bouton est loin de « Reprendre ».
-class EcranCorbeille extends StatelessWidget {
+class EcranCorbeille extends StatefulWidget {
   const EcranCorbeille(this.tri, {super.key});
   final Tri tri;
+
+  @override
+  State<EcranCorbeille> createState() => _EcranCorbeilleState();
+}
+
+class _EcranCorbeilleState extends State<EcranCorbeille> {
+  /// Seules les photos dont l'aperçu a été affiché peuvent être effacées.
+  final _affichees = <String>{};
+
+  Tri get tri => widget.tri;
 
   Future<void> _reprendre(BuildContext context, List<Photo> lot) async {
     final messages = ScaffoldMessenger.of(context);
@@ -48,6 +58,7 @@ class EcranCorbeille extends StatelessWidget {
     builder: (context, _) {
       final contenu = tri.corbeille;
       final n = contenu.length;
+      final vues = contenu.where((p) => _affichees.contains(p.id)).toList();
       final libre = !tri.occupe;
       return PopScope(
         canPop: libre,
@@ -96,6 +107,9 @@ class EcranCorbeille extends StatelessWidget {
                     galerie: tri.galerie,
                     photo: contenu[i],
                     active: libre,
+                    quandAffichee: () {
+                      if (_affichees.add(contenu[i].id)) setState(() {});
+                    },
                     icone: const Icon(Icons.undo),
                     action: 'Reprendre la photo du ${jour(contenu[i].date)}',
                     quandTouchee: () => _reprendre(context, [contenu[i]]),
@@ -109,7 +123,7 @@ class EcranCorbeille extends StatelessWidget {
                     children: [
                       Text(
                         'Pour rendre la place tout de suite, environ '
-                        '${poids(tri.poidsDe(contenu))}. Vous ne pourrez plus '
+                        '${poids(tri.poidsDe(vues))}. Vous ne pourrez plus '
                         'récupérer ces photos.',
                       ),
                       const SizedBox(height: 12),
@@ -120,10 +134,12 @@ class EcranCorbeille extends StatelessWidget {
                             context,
                           ).colorScheme.onSurface,
                         ),
-                        onPressed: libre
-                            ? () => _effacer(context, contenu)
+                        onPressed: libre && vues.isNotEmpty
+                            ? () => _effacer(context, vues)
                             : null,
-                        child: Text('Supprimer définitivement ${photos(n)}'),
+                        child: Text(
+                          'Supprimer définitivement ${photos(vues.length)}',
+                        ),
                       ),
                     ],
                   ),

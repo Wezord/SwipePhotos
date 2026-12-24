@@ -22,6 +22,7 @@ class CasePhoto extends StatelessWidget {
     required this.quandTouchee,
     this.active = true,
     this.entouree = false,
+    this.quandAffichee,
   });
 
   final Galerie galerie;
@@ -31,6 +32,7 @@ class CasePhoto extends StatelessWidget {
   final VoidCallback quandTouchee;
   final bool active;
   final bool entouree;
+  final VoidCallback? quandAffichee;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -50,7 +52,12 @@ class CasePhoto extends StatelessWidget {
             onTap: active ? () => agrandir(context, galerie, photo) : null,
             child: Padding(
               padding: const EdgeInsets.all(6),
-              child: ImagePhoto(galerie, photo, cote: 512),
+              child: ImagePhoto(
+                galerie,
+                photo,
+                cote: 512,
+                quandAffichee: quandAffichee,
+              ),
             ),
           ),
         ),

@@ -26,6 +26,9 @@ class _EcranRelectureState extends State<EcranRelecture> {
   final _defilement = ScrollController();
   bool _toutVu = false;
 
+  /// Seules les photos dont l'aperçu a été affiché peuvent partir.
+  final _affichees = <String>{};
+
   Tri get tri => widget.tri;
 
   @override
@@ -49,7 +52,9 @@ class _EcranRelectureState extends State<EcranRelecture> {
   }
 
   Future<void> _supprimer() async {
-    final bilan = await tri.supprimer(_photos);
+    final bilan = await tri.supprimer(
+      _photos.where((p) => _affichees.contains(p.id)).toList(),
+    );
     if (!mounted) return;
     if (bilan.nombre > 0 || bilan.incertaines > 0) {
       await Navigator.of(context).pushReplacement(
@@ -57,7 +62,10 @@ class _EcranRelectureState extends State<EcranRelecture> {
       );
       return;
     }
-    final message = bilan.erreur
+    final message = bilan.memoireEnPanne
+        ? 'Rien n’a été supprimé : l’application n’arrive pas à enregistrer. '
+              'Libérez un peu de place, puis réessayez.'
+        : bilan.erreur
         ? 'La suppression n’a pas marché. Votre liste est intacte.'
         : bilan.restees > 0
         ? 'Rien n’a été supprimé. Votre liste est intacte.'
@@ -73,7 +81,11 @@ class _EcranRelectureState extends State<EcranRelecture> {
     listenable: tri,
     builder: (context, _) {
       // Seulement les photos montrées ici : on ne supprime que ce qui a été relu.
-      final liste = _photos.where(tri.aSupprimer).toList();
+      final cochees = _photos.where(tri.aSupprimer).toList();
+      final liste = _toutVu
+          ? cochees.where((p) => _affichees.contains(p.id)).toList()
+          : cochees;
+      final cachees = cochees.length - liste.length;
       final n = liste.length;
       final textes = Theme.of(context).textTheme;
       return PopScope(
@@ -143,6 +155,13 @@ class _EcranRelectureState extends State<EcranRelecture> {
                           : 'Supprimer',
                     ),
                   ),
+                  AlertePanne(tri),
+                  if (cachees > 0)
+                    Text(
+                      '${photos(cachees)} pas encore affichées : elles ne '
+                      'seront pas supprimées. Remontez pour les voir.',
+                      textAlign: TextAlign.center,
+                    ),
                   Text(
                     _toutVu
                         ? 'Elles iront dans la corbeille du téléphone. Vous '
@@ -172,6 +191,9 @@ class _EcranRelectureState extends State<EcranRelecture> {
       action: supprimer
           ? 'Garder la photo du $date'
           : 'Supprimer finalement la photo du $date',
+      quandAffichee: () {
+        if (_affichees.add(photo.id)) setState(() {});
+      },
       quandTouchee: () => tri.changer(photo, supprimer: !supprimer),
     );
   }

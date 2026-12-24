@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,11 +25,26 @@ class _EcranTriState extends State<EcranTri> {
   final _enVol = <({Photo photo, Offset depart, bool supprimer})>[];
   bool _questionOuverte = false;
 
+  /// Un deuxième appui trop rapide viserait la photo suivante, à peine vue.
+  Timer? _pause;
+
+  @override
+  void dispose() {
+    _pause?.cancel();
+    super.dispose();
+  }
+
+  void _bouton(Photo photo, {required bool supprimer}) {
+    if (_pause?.isActive ?? false) return;
+    _choisir(photo, Offset.zero, supprimer: supprimer);
+  }
+
   Tri get tri => widget.tri;
 
   void _choisir(Photo photo, Offset depart, {required bool supprimer}) {
     if (!tri.choisir(photo, supprimer: supprimer)) return;
     HapticFeedback.selectionClick();
+    _pause = Timer(const Duration(milliseconds: 250), () {});
     if (!MediaQuery.disableAnimationsOf(context)) {
       setState(
         () => _enVol.add((photo: photo, depart: depart, supprimer: supprimer)),
@@ -189,6 +206,7 @@ class _EcranTriState extends State<EcranTri> {
                 ),
               ),
             ),
+            AlertePanne(tri),
             if (raison != null)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -237,8 +255,7 @@ class _EcranTriState extends State<EcranTri> {
                   Expanded(
                     child: FilledButton.icon(
                       style: boutonCouleur(rouge),
-                      onPressed: () =>
-                          _choisir(photo, Offset.zero, supprimer: true),
+                      onPressed: () => _bouton(photo, supprimer: true),
                       icon: const Marque(croix: true, couleur: Colors.white),
                       label: const Text('Supprimer'),
                     ),
@@ -246,8 +263,7 @@ class _EcranTriState extends State<EcranTri> {
                   Expanded(
                     child: FilledButton.icon(
                       style: boutonCouleur(bleu),
-                      onPressed: () =>
-                          _choisir(photo, Offset.zero, supprimer: false),
+                      onPressed: () => _bouton(photo, supprimer: false),
                       icon: const Marque(croix: false, couleur: Colors.white),
                       label: const Text('Garder'),
                     ),

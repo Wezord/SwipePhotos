@@ -6,11 +6,20 @@ import 'galerie.dart';
 
 /// Affiche une photo entière, à la taille demandée en pixels.
 class ImagePhoto extends StatefulWidget {
-  const ImagePhoto(this.galerie, this.photo, {super.key, required this.cote});
+  const ImagePhoto(
+    this.galerie,
+    this.photo, {
+    super.key,
+    required this.cote,
+    this.quandAffichee,
+  });
 
   final Galerie galerie;
   final Photo photo;
   final int cote;
+
+  /// Appelé quand l'image est vraiment à l'écran, jamais pour un aperçu raté.
+  final VoidCallback? quandAffichee;
 
   @override
   State<ImagePhoto> createState() => _ImagePhotoState();
@@ -42,6 +51,14 @@ class _ImagePhotoState extends State<ImagePhoto> {
           fit: BoxFit.contain,
           gaplessPlayback: true,
           excludeFromSemantics: true,
+          frameBuilder: (_, image, cadre, _) {
+            if (cadre != null && widget.quandAffichee != null) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) widget.quandAffichee!();
+              });
+            }
+            return image;
+          },
           errorBuilder: (_, _, _) => _illisible(fond),
         );
       }
