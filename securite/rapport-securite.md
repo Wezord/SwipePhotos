@@ -53,12 +53,25 @@ Contrôle du 24 décembre 2026 : commit `d8734a0`, différences depuis `0519d45`
 - **Vidéos sans accord** : jamais lues, y compris si Android a déjà donné l'accès.
 - **Texte de confidentialité** : celui de l'APK est celui du commit. Il correspond au code, sauf les points ci-dessous.
 
-**Vidéo abîmée** : d'après le code, une erreur à l'ouverture ou en cours de lecture affiche « Lecture impossible », et l'attente à l'ouverture s'arrête après 20 secondes. L'ingénieur l'a essayé sur émulateur avec un fichier abîmé ; ce contrôle ne l'a pas refait. Aucun test automatique ne couvre le lecteur.
+**Vidéo abîmée** : d'après le code, une erreur à l'ouverture ou en cours de lecture affiche « Lecture impossible », et l'attente à l'ouverture s'arrête après 20 secondes. L'ingénieur l'a essayé sur émulateur avec un fichier abîmé ; ce contrôle ne l'a pas refait. Depuis la 0.3.2, 11 tests automatiques couvrent le lecteur (section 6).
 
-**À corriger avant une distribution publique, gravité basse**
+**Défauts de texte, gravité basse, corrigés depuis (section 6)**
 
 | Défaut | Correction proposée |
 |---|---|
 | Media3 transmet à Android des mesures techniques de lecture. Google peut les recueillir si la personne partage ses données d'utilisation et de diagnostic. « N'envoie aucune donnée, ni à nous ni à d'autres » est donc trop absolu. Ni l'image ni le nom de la vidéo ne semblent concernés (supposé). | Le dire dans la politique et les déclarations Google Play. `video_player` ne propose pas de réglage pour le couper. |
 | « 90 jours » après la disparition est trop court pour une photo passée par la corbeille : l'application la suit 60 jours après sa mise à la corbeille, puis compte 90 jours. Le délai n'avance qu'à l'ouverture de l'application. | Écrire « environ cinq mois après la mise à la corbeille », ou compter depuis la disparition. |
-| « Vous pouvez n'en partager que certaines » n'est vrai qu'à partir d'Android 14. | Correction déjà en cours chez l'ingénieur. |
+| « Vous pouvez n'en partager que certaines » n'est vrai qu'à partir d'Android 14. | Préciser la version d'Android. |
+
+## 6. Version 0.3.2
+
+Contrôle du 24 décembre 2026 : commit `a66798d`, différences depuis `36efeea`, et APK arm64 livré. **Aucun point bloquant pour un essai.** Les 162 tests passent. Rien n'a été essayé sur un téléphone pendant ce contrôle.
+
+- **Autorisations de l'APK** : inchangées depuis la 0.3.0, sans Internet. Aucun nouveau composant. Seule la signature de test échoue, comme attendu.
+- **Nouveau code Android** (`MainActivity.kt`) : deux lectures de la base des médias, le poids des fichiers et la date d'effacement de la corbeille. Aucune écriture ni suppression. Le canal est interne à l'application, et les colonnes lues sont fixes. Une erreur ne renvoie aucun détail.
+- **Étendue de la lecture** : la seconde renvoie l'identifiant et la date de toutes les photos, ou vidéos, de la corbeille visibles par l'application, pas seulement des siennes. Rien n'en est enregistré.
+- **Lecteur** : 11 tests automatiques. Une vidéo prête après que l'on a quitté l'application ne se lance plus toute seule, et un lecteur impossible à créer n'attend plus sans fin. Ces tests utilisent un faux lecteur : la lecture réelle reste à essayer sur un téléphone.
+- **Dépendances** : aucune nouvelle dans l'application. `fake_async` ne sert qu'aux tests.
+- **Texte de confidentialité** : les trois défauts de la section 5 sont corrigés.
+
+**Toujours ouvert** : la vraie clé de signature, à créer avant toute distribution (`signature.md`).
