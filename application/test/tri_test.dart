@@ -494,6 +494,52 @@ void main() {
       },
     );
 
+    for (final (nom, recharger) in <(String, Future<void> Function())>[
+      (
+        'une autre photo a changé',
+        () async {
+          galerie.contenu = [
+            for (final p in galerie.contenu)
+              p.id == tri.liste.last.id
+                  ? photo(int.parse(p.id), modifiee: 5)
+                  : p,
+          ];
+          await toutSupprimer();
+        },
+      ),
+      ('« Choisir d’autres photos »', () => tri.choisirPhotos()),
+    ]) {
+      test('4. mémoire pleine, une photo gardée le reste : $nom', () async {
+        await preparer(4);
+        final gardee = swipe(true);
+        swipe(true);
+        final corbeille = swipe(true);
+        await tri.supprimer([tri.liste.firstWhere((p) => p.id == corbeille)]);
+        await pumpEventQueue();
+        expect(memoire.choix.values.where((s) => s), hasLength(2));
+
+        memoire.pleine = true;
+        tri.changer(
+          tri.liste.firstWhere((p) => p.id == gardee),
+          supprimer: false,
+        );
+        await pumpEventQueue();
+        await recharger();
+        // Même si la place n'est pas revenue pendant le rechargement.
+        await tri.choisirPhotos();
+        expect(ids(tri.liste), isNot(contains(gardee)));
+        expect(ids(tri.corbeille), [corbeille]);
+
+        memoire.pleine = false;
+        await tri.reessayer();
+        await toutSupprimer();
+        expect(ids(galerie.contenu), contains(gardee));
+        final suivant = nouveau();
+        await suivant.demarrer();
+        expect(ids(suivant.liste), isNot(contains(gardee)));
+      });
+    }
+
     test('5. une photo retouchée entre-temps ne part pas', () async {
       await preparer(1);
       swipe(true);
@@ -530,6 +576,34 @@ void main() {
       await t.tap(find.text('Supprimer'));
       await t.pumpAndSettle();
       expect(tri.liste, hasLength(2));
+    });
+
+    testWidgets('le doigt qui reste après un zoom ne choisit rien', (t) async {
+      await preparer(2);
+      telephone(t);
+      await t.pumpWidget(Application(tri));
+      await images(t);
+      final c = t.getCenter(find.byType(Carte));
+      final un = await t.startGesture(c - const Offset(20, 0), pointer: 1);
+      final deux = await t.startGesture(c + const Offset(20, 0), pointer: 2);
+      Future<void> glisser(double dx) async {
+        for (var i = 0; i < 6; i++) {
+          await un.moveBy(Offset(dx, 0));
+          await t.pump(const Duration(milliseconds: 16));
+        }
+      }
+
+      await glisser(-20);
+      await deux.up();
+      await t.pump(const Duration(milliseconds: 50));
+      await glisser(-40);
+      await un.up();
+      await t.pumpAndSettle();
+      expect(tri.liste, isEmpty);
+
+      await t.drag(find.byType(Carte), const Offset(-250, 0));
+      await t.pumpAndSettle();
+      expect(tri.liste, hasLength(1), reason: 'un seul doigt choisit encore');
     });
 
     testWidgets('écarter deux doigts ne choisit rien', (t) async {

@@ -242,8 +242,16 @@ class Tri extends ChangeNotifier {
       }
       final photos = await galerie.photos();
       await _ecriture;
-      final enregistres = await memoire.lire();
-      _habitudes = Apprentissage.depuisJson(await memoire.lireHabitudes());
+      // La mémoire du téléphone n'est lue qu'à l'ouverture. Ensuite, les choix
+      // en cours font foi : si le téléphone est plein, elle garde d'anciens
+      // choix, et une photo gardée redeviendrait « à supprimer ».
+      final enregistres = _memoireLue ? _choixAEcrire() : await memoire.lire();
+      final corbeille = _memoireLue
+          ? _corbeilleAEcrire()
+          : await memoire.lireCorbeille();
+      if (!_memoireLue) {
+        _habitudes = Apprentissage.depuisJson(await memoire.lireHabitudes());
+      }
       partiel = acces == Acces.partiel;
       _photos
         ..clear()
@@ -259,7 +267,8 @@ class Tri extends ChangeNotifier {
           _choix[photo.id] = supprimer;
         }
       });
-      await _lireCorbeille();
+      await _lireCorbeille(corbeille);
+      _memoireLue = true;
       _reste = [
         for (final p in photos)
           if (!_choix.containsKey(p.id)) p,
@@ -280,8 +289,7 @@ class Tri extends ChangeNotifier {
   }
 
   /// Compare ce qui avait été envoyé à la corbeille avec le téléphone.
-  Future<void> _lireCorbeille() async {
-    final json = await memoire.lireCorbeille();
+  Future<void> _lireCorbeille(Object? json) async {
     final lues = <Photo>[];
     final enCours = <String>{};
     if (json is Map) {
@@ -576,6 +584,28 @@ class Tri extends ChangeNotifier {
     return inconnues.isNotEmpty;
   }
 
+  bool _memoireLue = false;
+
+  Map<String, bool> _choixAEcrire() => {
+    ..._ailleurs,
+    for (final c in _choix.entries) _photos[c.key]!.empreinte: c.value,
+  };
+
+  Map<String, Object> _corbeilleAEcrire() {
+    Map<String, Object> entree(Photo p) => {
+      ...p.versJson(),
+      'octets': _poids[p.id] ?? 0,
+      'partie': (_parties[p.empreinte] ?? _horloge()).millisecondsSinceEpoch,
+    };
+    return {
+      'liberes': octetsLiberes,
+      'photos': [
+        for (final p in [..._corbeille, ..._horsDeVue]) entree(p),
+      ],
+      'enCours': [for (final p in _enCours) entree(p)],
+    };
+  }
+
   Future<void> _ecriture = Future.value();
   bool _ecritureDemandee = false;
 
@@ -596,24 +626,9 @@ class Tri extends ChangeNotifier {
       _ecritureDemandee = false;
       final avant = memoireEnPanne;
       try {
-        Map<String, Object> entree(Photo p) => {
-          ...p.versJson(),
-          'octets': _poids[p.id] ?? 0,
-          'partie':
-              (_parties[p.empreinte] ?? _horloge()).millisecondsSinceEpoch,
-        };
         // La corbeille d'abord : au démarrage, elle l'emporte sur les choix.
-        await memoire.ecrireCorbeille({
-          'liberes': octetsLiberes,
-          'photos': [
-            for (final p in [..._corbeille, ..._horsDeVue]) entree(p),
-          ],
-          'enCours': [for (final p in _enCours) entree(p)],
-        });
-        await memoire.ecrire({
-          ..._ailleurs,
-          for (final c in _choix.entries) _photos[c.key]!.empreinte: c.value,
-        });
+        await memoire.ecrireCorbeille(_corbeilleAEcrire());
+        await memoire.ecrire(_choixAEcrire());
         await memoire.ecrireHabitudes(_habitudes.versJson());
         memoireEnPanne = false;
       } on Object catch (e) {

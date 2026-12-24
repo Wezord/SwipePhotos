@@ -55,6 +55,7 @@ class _CarteState extends State<Carte> with SingleTickerProviderStateMixin {
   Offset _position = Offset.zero;
   Offset _depart = Offset.zero;
   bool _deuxDoigts = false;
+  var _doigts = 0;
 
   @override
   void dispose() {
@@ -72,15 +73,23 @@ class _CarteState extends State<Carte> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) {
+      _doigts++;
+      // Reste vrai si l'un des doigts se lève : il faut tout relâcher pour que
+      // le geste suivant puisse choisir.
+      _deuxDoigts = _doigts > 1;
+    },
+    onPointerUp: (_) => _doigts--,
+    onPointerCancel: (_) => _doigts--,
+    child: _gestes(context),
+  );
+
+  Widget _gestes(BuildContext context) => GestureDetector(
     onTap: () => agrandir(context, widget.galerie, widget.photo),
     // Deux doigts écartés, c'est vouloir agrandir, jamais choisir.
-    onScaleStart: (d) {
-      _retour.stop();
-      _deuxDoigts = d.pointerCount > 1;
-    },
+    onScaleStart: (_) => _retour.stop(),
     onScaleUpdate: (d) {
-      if (d.pointerCount > 1) _deuxDoigts = true;
       if (_deuxDoigts) {
         if (_position != Offset.zero) setState(() => _position = Offset.zero);
         return;

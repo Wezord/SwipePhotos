@@ -27,7 +27,7 @@ Photos seulement. Glisser à gauche met la photo dans une liste ; rien ne bouge 
 6. « Supprimer définitivement » ne touche que des photos déjà à la corbeille, et lui seul compte comme place libérée.
 7. Chaque demande est notée avant d'être faite. Après une fermeture brutale, le démarrage compare avec le téléphone.
 8. Une photo revenue de la corbeille est gardée. Une photo introuvable reste suivie 60 jours.
-9. Si l'enregistrement échoue, l'application prévient et ne supprime rien.
+9. Si l'enregistrement échoue (téléphone plein), l'application prévient, ne supprime rien et garde les choix en cours : la mémoire n'est lue qu'à l'ouverture.
 
 ## Lancer
 
