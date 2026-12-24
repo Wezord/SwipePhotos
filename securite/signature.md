@@ -2,6 +2,8 @@
 
 La clé prouve que chaque mise à jour vient bien de nous. Elle se crée une seule fois. **Ni la clé ni ses mots de passe ne vont dans le dépôt, un message ou une capture d'écran.**
 
+**Sous Windows, suivre plutôt `envoyer-sur-google-play.md`** : un script fait les étapes 1 et 2. Ne pas faire les deux, cela créerait deux clés.
+
 ## 1. Créer la clé, hors du dépôt
 
 Choisir un dossier privé, puis lancer cette commande. Elle demande le mot de passe au clavier : ne pas l'écrire dans la commande.

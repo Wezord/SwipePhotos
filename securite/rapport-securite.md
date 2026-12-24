@@ -75,3 +75,24 @@ Contrôle du 24 décembre 2026 : commit `a66798d`, différences depuis `36efeea`
 - **Texte de confidentialité** : les trois défauts de la section 5 sont corrigés.
 
 **Toujours ouvert** : la vraie clé de signature, à créer avant toute distribution (`signature.md`).
+
+## 7. Préparation pour Google Play
+
+Contrôle du 24 décembre 2026 : commit `1e57149`, différences depuis `a66798d`. **Aucun point bloquant.** Les 163 tests passent. Essais faits avec une clé jetable, effacée depuis. La vraie clé n'a pas été créée.
+
+**Confirmé**
+- **Mot de passe** : saisi au clavier, masqué. Il n'apparaît ni dans la commande, ni à l'écran, ni dans les fichiers de compilation et journaux Gradle examinés. Il est écrit en clair dans `key.properties` seulement, ignoré par Git.
+- **Clé existante** : refus si une clé est déjà déclarée ou si `publication.jks` existe. Fichier identique après l'essai. Refus aussi dans un dépôt Git.
+- **Clé de test** : la compilation pour Google Play est refusée sans clé et avec la clé de test. Le contrôle final refuse aussi un fichier signé avec elle.
+- **Envoi** : le script n'envoie ni la clé ni l'application. La compilation peut télécharger des outils.
+- **Attente de 2 secondes avant une suppression** (`94e7602`) : elle ne porte que sur la lecture du poids. La vérification de chaque photo et la règle de la dernière copie restent attendues en entier.
+
+**Corrigé pendant ce contrôle**
+- Le contrôle ne voyait que les autorisations `android.permission.*` : celle d'une bibliothèque de publicité serait passée. Il compare maintenant la liste exacte, et refuse la sauvegarde automatique.
+- Flutter pouvait envoyer à Google des statistiques sur son usage : coupé dans le script.
+- Un dossier terminé par `\` donnait une erreur incompréhensible.
+- Marche à suivre : commande à coller telle quelle, sauvegarde expliquée et vérifiée, cas du nouveau PC, et un seul chemin pour créer la clé.
+
+**Limites**
+- `key.properties` est lisible par tout programme du PC, agents compris. Une clé d'envoi volée se remplace si Google gère la signature.
+- La saisie réelle au clavier et le dépôt dans la Play Console n'ont pas été essayés.
