@@ -41,3 +41,24 @@ ANDROID_HOME=... bash securite/verifier_apk.sh chemin/vers/le.apk
 ```
 
 Le script refuse une autorisation en trop, une version de débogage, la sauvegarde automatique et la clé de test. Il refuse donc l'APK 0.1.2, pour sa seule signature.
+
+## 5. Version 0.3.0 : vidéos
+
+Contrôle du 24 décembre 2026 : commit `d8734a0`, différences depuis `0519d45`, et APK arm64 livré. **Aucun point bloquant pour un essai.** Les 140 tests passent. Rien n'a été essayé sur un téléphone pendant ce contrôle.
+
+**Confirmé et bon**
+- **Autorisations de l'APK** : lecture des photos et des vidéos seulement. Ni Internet, ni état du réseau, ni maintien en éveil. `verifier_apk.sh` n'accepte en plus que `READ_MEDIA_VIDEO` : modification correcte. Seule la signature de test échoue.
+- **Composants** : le lecteur n'en ajoute aucun, exposé ou non.
+- **Lecteur** : `video_player` 2.14.1, publié par `flutter.dev`, avec Media3 1.9.2 de Google. Aucune faille connue dans la base OSV pour les 66 paquets Dart et les modules Media3 vérifiés. La vidéo est lue sur place, sans copie.
+- **Vidéos sans accord** : jamais lues, y compris si Android a déjà donné l'accès.
+- **Texte de confidentialité** : celui de l'APK est celui du commit. Il correspond au code, sauf les points ci-dessous.
+
+**Vidéo abîmée** : d'après le code, une erreur à l'ouverture ou en cours de lecture affiche « Lecture impossible », et l'attente à l'ouverture s'arrête après 20 secondes. L'ingénieur l'a essayé sur émulateur avec un fichier abîmé ; ce contrôle ne l'a pas refait. Aucun test automatique ne couvre le lecteur.
+
+**À corriger avant une distribution publique, gravité basse**
+
+| Défaut | Correction proposée |
+|---|---|
+| Media3 transmet à Android des mesures techniques de lecture. Google peut les recueillir si la personne partage ses données d'utilisation et de diagnostic. « N'envoie aucune donnée, ni à nous ni à d'autres » est donc trop absolu. Ni l'image ni le nom de la vidéo ne semblent concernés (supposé). | Le dire dans la politique et les déclarations Google Play. `video_player` ne propose pas de réglage pour le couper. |
+| « 90 jours » après la disparition est trop court pour une photo passée par la corbeille : l'application la suit 60 jours après sa mise à la corbeille, puis compte 90 jours. Le délai n'avance qu'à l'ouverture de l'application. | Écrire « environ cinq mois après la mise à la corbeille », ou compter depuis la disparition. |
+| « Vous pouvez n'en partager que certaines » n'est vrai qu'à partir d'Android 14. | Correction déjà en cours chez l'ingénieur. |
