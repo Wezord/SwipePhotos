@@ -24,7 +24,7 @@ Rien n'est supprimé sans relecture ni confirmation du téléphone.
 | `securite/verifier_apk.sh` | Contrôle d'un APK avant distribution : autorisations, réglages, signature |
 | `ingenieur/architecture.md` | Contraintes des systèmes (2), technologie (3), structure (4), apprentissage (5), étapes (6) |
 | `ingenieur/simulation/` | Simulations de l'apprentissage et des doublons, sur données synthétiques |
-| `design/fiche-design.md` | Parcours (2), calcul de la place (3), suggestions (4), identité visuelle (5), règles de développement (6), à reprendre par l'ingénieur (9) |
+| `design/fiche-design.md` | Parcours (2), calcul de la place (3), suggestions (4), identité visuelle (5), vidéos (5 bis), règles de développement (6), à reprendre par l'ingénieur (9) |
 | `design/maquette/` | Maquette `index.html`, images et leurs crédits |
 | `marketing/etude-marketing.md` | Concurrents (3), positionnement (5), demandes au produit (6), prix (7), lancement (8), mesures (9) |
 | `marketing/inspirations.md` | Idées reprises d'applications connues (2, 3), effets sur le produit (4), nom (8) |
