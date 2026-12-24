@@ -1,10 +1,10 @@
 # Photolège : trier ses photos
 
-*Ébauche de fiche pour Google Play, d'après la version 0.3.3. Nom recommandé, marque à vérifier : voir `inspirations.md`, section 8.*
+*Ébauche pour la **version avec publicité, pas encore développée**. Ne pas l'utiliser pour la version de test sans publicité. Nom recommandé, marque à vérifier : voir `inspirations.md`, section 8.*
 
 **Description courte :** Triez vos photos d'un geste. L'appli apprend de vos captures d'écran.
 
-*Longueurs vérifiées le 24 décembre 2026 : titre 28 caractères sur 30, description courte 69 sur 80, description environ 2700 sur 4 000 ([limites de Google](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en)).*
+*Longueurs vérifiées le 24 décembre 2026 : titre 28 caractères sur 30, description courte 69 sur 80, description environ 3000 sur 4 000 ([limites de Google](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en)).*
 
 ---
 
@@ -29,10 +29,13 @@ Vous revoyez toutes les photos choisies, avec la place qu'elles occupent environ
 **Gardez la bonne parmi les photos semblables**
 Les photos presque identiques prises à la suite s'affichent ensemble. Vous choisissez celles que vous gardez.
 
-**Tout reste sur votre téléphone**
-L'analyse des photos se fait sur l'appareil. Pas de compte, pas de publicité, aucune photo ni vidéo envoyée.
+**Vos photos ne sont pas envoyées**
+L'analyse des photos se fait sur votre téléphone. Vos photos et vos vidéos ne sont transmises ni à nous, ni à la régie publicitaire. Pas de compte.
 
-**Une première version gratuite**
+**Une publicité, à la fin seulement**
+Une annonce s'affiche sur l'écran de fin. Jamais pendant le tri, la relecture ou la suppression. Pour l'afficher, l'application utilise Internet, et Google reçoit des données techniques, comme l'adresse IP. Votre accord est demandé avant toute publicité.
+
+**Gratuit, grâce à cette publicité**
 Le tri, les suggestions et la comparaison des photos semblables sont gratuits, sans limite quotidienne. Des options payantes pourront s'ajouter plus tard.
 
 **Bon à savoir**
@@ -40,6 +43,13 @@ La place est récupérée quand la corbeille du téléphone est vidée. Avec vot
 
 **Crédits**
 Photos d'exemple (CC BY 2.0, modifiées) : Jackson West, nyuhuhuu, cloud2013, UpSticksNGo Crew, Osamu Uchida, Antífama, Daniel Filgueiras, Norbert Seeböck. Licence : creativecommons.org/licenses/by/2.0. Détails : github.com/Wezord/SwipePhotos/blob/main/design/maquette/CREDITS.md
+
+## À confirmer avant d'utiliser cette fiche
+
+- Les photos et vidéos ne sont pas transmises : à vérifier dans le code et sur le trafic réseau.
+- L'annonce n'apparaît que sur l'écran de fin.
+- L'accord est demandé avant toute annonce, et le tri marche après un refus.
+- Dans la Play Console, déclarer « contient des annonces ». Google l'affiche sur la fiche.
 
 ## Images de la fiche
 

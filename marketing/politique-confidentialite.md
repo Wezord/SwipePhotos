@@ -1,15 +1,18 @@
 # Politique de confidentialité
 
-> **BROUILLON, non publié et non relu par un juriste.** D'après le code de la branche `ingenieur` (cf5c195, après la 0.3.3). À relire sur l'APK distribué, puis retirer cet encadré.
+> **BROUILLON pour la version avec publicité, pas encore développée.** Ne pas l'utiliser pour la version de test sans publicité. Non relu par un juriste.
+> Chaque **[À CONFIRMER]** dépend du code de cette version : le vérifier, puis retirer la mention et cet encadré.
 > Nom **provisoire** : Photolège, marque non vérifiée (`inspirations.md`, section 8).
 > À compléter hors du dépôt public, par le porteur du projet : [DÉVELOPPEUR, tel qu'affiché sur Google Play], [E-MAIL DE CONTACT], [DATE].
-> **Référence : l'écran « Confidentialité » de l'application** (`application/lib/ecrans/confidentialite.dart`). Les six premières parties en reprennent le texte mot pour mot. Les trois dernières n'existent que sur la page web.
+> **Référence : l'écran « Confidentialité » de l'application** (`application/lib/ecrans/confidentialite.dart`). Ici, c'est l'inverse : l'écran devra reprendre ce texte. Les parties « Google Play et les tests », « Vos droits et contact » et « Changements » n'existent que sur la page web.
 
 **Photolège**, éditée par [DÉVELOPPEUR]. En vigueur le [DATE].
 
 ## En bref
 
-Vos photos et vos vidéos restent sur votre téléphone. L’application ne demande pas l’accès à Internet. Nous ne recevons aucune image ni aucune information sur vous. Il n’y a ni compte, ni publicité, ni outil de mesure.
+Vos photos et vos vidéos ne sont transmises à personne, ni à nous ni à la régie publicitaire. [À CONFIRMER] Il n’y a pas de compte.
+
+L’application affiche une publicité de Google AdMob, sur l’écran de fin. Pour cela, elle utilise Internet, et Google reçoit des données techniques décrites plus bas. Votre accord est demandé avant toute publicité, et vous pouvez trier même si vous refusez. [À CONFIRMER]
 
 ## Ce que l’application consulte
 
@@ -31,9 +34,26 @@ Des aperçus temporaires, effacés à l’ouverture de l’application et après
 
 Tout cela se trouve dans l’espace privé de l’application, sans être chiffré séparément, et ne part pas dans la sauvegarde automatique d’Android.
 
-## Ce qui est partagé
+## La publicité et les données envoyées à Google
 
-L’application n’envoie rien, ni à nous ni à d’autres.
+Ces données ne servent pas au tri. Google les reçoit pour afficher la publicité, la mesurer et repérer la fraude :
+
+- l’adresse IP, qui peut indiquer votre position approximative ;
+- vos actions dans l’application liées à la publicité, comme l’ouverture de l’application, un appui ou une vidéo publicitaire vue ;
+- des informations techniques, comme les plantages, le temps d’ouverture et l’énergie utilisée ;
+- des identifiants de l’appareil ou de l’application. L’identifiant publicitaire du téléphone n’est pas utilisé. [À CONFIRMER]
+
+**Ce que Google ne reçoit pas de l’application :** vos photos, vos vidéos, leurs aperçus, leurs dates ou dossiers, vos choix, vos habitudes et le contenu des codes repérés. [À CONFIRMER]
+
+**Votre choix.** Une fenêtre vous demande votre accord. Refuser est aussi simple qu’accepter. Si vous refusez, aucune publicité n’est demandée. [À CONFIRMER] Vous pouvez changer d’avis à tout moment dans « Vos photos », « Choix de publicité ». [À CONFIRMER]
+
+**Avant votre réponse,** l’application contacte Google pour savoir si cette fenêtre doit s’afficher. Google reçoit alors au moins votre adresse IP. [À CONFIRMER]
+
+**Quelles publicités ?** Elles ne sont pas choisies d’après vos goûts ou votre activité passée. [À CONFIRMER]
+
+**Qui reçoit ces données ?** Google, et les partenaires publicitaires cités dans la fenêtre d’accord. [À CONFIRMER : liste réduite] Google explique [comment il utilise ces données](https://policies.google.com/technologies/partner-sites). Elles peuvent être traitées hors de l’Union européenne.
+
+Nous recevons seulement des statistiques sur les publicités affichées et les revenus, sans votre nom et sans lien avec vos photos.
 
 ## Durée et effacement
 
@@ -41,7 +61,7 @@ Quand une photo ou une vidéo a disparu du téléphone depuis 90 jours, ses choi
 
 « Tout oublier », dans « Vos habitudes », efface ce que l’application a appris. Restent vos choix, les photos semblables que vous avez triées ensemble, la liste de la corbeille, les vidéos impossibles à lire, l’heure approximative des suppressions et votre réponse sur l’ajout des vidéos.
 
-Pour tout effacer, désinstallez l’application ou effacez ses données dans les réglages d’Android. Vos photos et vos vidéos ne sont pas touchées.
+Pour effacer tout ce que l’application garde, désinstallez-la ou effacez ses données dans les réglages d’Android. Vos photos et vos vidéos ne sont pas touchées. Cela n’efface pas les données déjà reçues par Google, conservées selon [ses propres règles](https://policies.google.com/privacy).
 
 ## Suppression de vos photos et vidéos
 
@@ -55,7 +75,9 @@ Google traite ses propres données quand vous installez une application depuis G
 
 ## Vos droits et contact
 
-L'application ne nous transmet rien : nous n'avons donc pas de données sur votre usage à vous communiquer. Pour les échanges liés au test, vous pouvez demander l'accès, la correction ou l'effacement. Contact : [E-MAIL DE CONTACT].
+Vous pouvez retirer votre accord à la publicité à tout moment, sans perdre le tri. Vous pouvez aussi demander l'accès à vos données, leur correction ou leur effacement, et vous opposer à leur usage. Nous n'avons pas de fichier sur votre usage de l'application ; pour les données reçues par Google, adressez-vous aussi à Google. Contact : [E-MAIL DE CONTACT].
+
+Vous pouvez déposer une plainte auprès de la [CNIL](https://www.cnil.fr/fr/plaintes).
 
 ## Changements
 

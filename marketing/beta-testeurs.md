@@ -19,6 +19,14 @@
 >
 > Intéressé ? [lien d'inscription]
 
+### Si la version testée contient de la publicité
+
+Le message ci-dessus vaut pour la version sans publicité. Pour l'autre, remplacer le paragraphe « Vos photos restent… » par :
+
+> Vos photos ne sont pas envoyées. L'application affiche une publicité sur l'écran de fin : pour cela, elle utilise Internet et Google reçoit des données techniques, comme l'adresse IP. Votre accord est demandé avant toute publicité. Pas de compte, et c'est gratuit.
+
+Ajouter : « Ne touchez pas la publicité pour m'aider : c'est interdit par la régie. »
+
 ### Version courte (proche)
 
 > Tu as Android et trop de photos ? Je teste une application pour les trier d'un geste. Il me faut des testeurs pendant 14 jours : deux séances de tri et 5 minutes de questions. Commence par des photos sans importance, c'est une version d'essai. Ça te dit ?

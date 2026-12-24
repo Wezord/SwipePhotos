@@ -2,7 +2,11 @@
 
 **Note de décision du 24 décembre 2026.** Rien n'est changé dans l'application, la fiche ou la politique. La première version de test reste sans publicité.
 
-## 1. Recommandation
+## Décision du porteur du projet, 24 décembre 2026
+
+**La publicité est retenue**, dans une version à part, avec une seule annonce sur l'écran de fin. La première version de test reste sans publicité. Étapes du compte : `ouvrir-compte-admob.md`. La recommandation ci-dessous date d'avant ce choix.
+
+## 1. Recommandation avant la décision
 
 1. **Tester d'abord, sans publicité ni achat.** Sans utilisateurs, aucun modèle ne rapporte.
 2. **Ensuite, un achat unique d'environ 4,99 €** pour des fonctions en plus. Le tri de base reste gratuit. Cela peut rapporter autant qu'une publicité plein écran, sans envoyer de données à une régie. Le prix est à tester : Sponge, un concurrent, demande 3,49 $ sur Android.

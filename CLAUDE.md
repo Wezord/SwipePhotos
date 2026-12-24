@@ -35,6 +35,7 @@ Rien n'est supprimé sans relecture ni confirmation du téléphone.
 | `marketing/declarations-google-play.md` | **Brouillon** : sécurité des données (1), accès aux photos (2), à corriger avant le test (4) |
 | `marketing/publier-test-google-play.md` | **Brouillon** : frais, étapes, ce que seul le porteur du projet peut faire (2) |
 | `marketing/gagner-de-l-argent.md` | **Note de décision** : publicité, achat unique ou soutien (1, 2), effets (4), déclarations en France (6) |
+| `marketing/ouvrir-compte-admob.md` | **Brouillon** : ce que le porteur du projet fait lui-même pour la publicité, réglages, à décider |
 | `critique/critique-application-v1.md` | Sûreté du prototype : défauts, corrections vérifiées, avis |
 | `critique/critique-v3-marche.md` | Marketing face au marché (2, 3) ; `test-public-simule.md` : maquette v4, six profils simulés |
 | `critique/critique-v2.md` | Points techniques à régler avant les suggestions (2) ; `critique-v1.md` : historique |
