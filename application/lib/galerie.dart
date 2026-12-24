@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-
+import 'package:flutter/services.dart';
 import 'package:photo_manager/photo_manager.dart';
 
 import 'apprentissage.dart';
@@ -124,6 +124,14 @@ abstract class Galerie {
   /// Toutes les photos visibles, de la plus récente à la plus ancienne.
   Future<List<Photo>> photos();
   Future<int> poids(Photo photo);
+
+  /// Les poids connus du système, lus en une fois : ouvrir chaque fichier
+  /// serait lent. Vide ou incomplet si le système ne les donne pas.
+  Future<Map<String, int>> tousLesPoids();
+
+  /// Quand le système effacera chaque photo de sa corbeille. Vide ou incomplet
+  /// s'il ne le dit pas.
+  Future<Map<String, DateTime>> finsDeCorbeille();
   Future<Uint8List?> miniature(Photo photo, int cotePx);
 
   /// Efface les copies réduites gardées par l'application. Sans cela, l'aperçu
@@ -267,6 +275,32 @@ class GalerieTelephone implements Galerie {
   @override
   Future<int> poids(Photo photo) async =>
       await _entites[photo.id]?.fileSize ?? 0;
+
+  static const _canal = MethodChannel('swipe_photos/galerie');
+
+  Future<Map<String, int>> _lireColonne(String nom) async {
+    try {
+      final valeurs = await _canal
+          .invokeMapMethod<int, int>(nom, media.name)
+          .timeout(const Duration(seconds: 3));
+      return {
+        for (final e in (valeurs ?? const {}).entries)
+          if (e.value > 0) '${e.key}': e.value,
+      };
+    } on Object catch (e) {
+      debugPrint('Lecture directe impossible : $e');
+      return {};
+    }
+  }
+
+  @override
+  Future<Map<String, int>> tousLesPoids() => _lireColonne('poids');
+
+  @override
+  Future<Map<String, DateTime>> finsDeCorbeille() async => {
+    for (final e in (await _lireColonne('finsDeCorbeille')).entries)
+      e.key: DateTime.fromMillisecondsSinceEpoch(e.value * 1000),
+  };
 
   /// Les dernières grandes images, pour que la carte du dessous passe dessus
   /// sans clignoter.

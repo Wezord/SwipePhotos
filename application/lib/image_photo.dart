@@ -90,11 +90,14 @@ class _ImagePhotoState extends State<ImagePhoto> {
 
 /// Un triangle de lecture et la durée, sur l'image d'une vidéo.
 class SignesVideo extends StatelessWidget {
-  const SignesVideo(this.duree, {super.key, this.octets});
+  const SignesVideo(this.duree, {super.key, this.octets, this.enHaut = false});
   final Duration duree;
 
   /// Dans une grille, le poids à côté de la durée.
   final int? octets;
+
+  /// Quand un bouton large occupe le bas.
+  final bool enHaut;
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
@@ -115,7 +118,8 @@ class SignesVideo extends StatelessWidget {
           ),
           Positioned(
             left: 8,
-            bottom: 8,
+            top: enHaut ? 8 : null,
+            bottom: enHaut ? null : 8,
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: const Color(0xB30B0C0D),
@@ -148,7 +152,7 @@ void agrandir(BuildContext context, Galerie galerie, Photo photo) {
     MaterialPageRoute<void>(
       fullscreenDialog: true,
       builder: (context) => Scaffold(
-        backgroundColor: const Color(0xFF0B0C0D),
+        backgroundColor: apparence.fondPleinEcran,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           foregroundColor: Colors.white,

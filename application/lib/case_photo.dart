@@ -25,6 +25,7 @@ class CasePhoto extends StatelessWidget {
     this.quandAffichee,
     this.octets,
     this.quandOuverte,
+    this.mot,
   });
 
   final Galerie galerie;
@@ -41,6 +42,15 @@ class CasePhoto extends StatelessWidget {
 
   /// À la place de l'agrandissement, pour une vidéo.
   final VoidCallback? quandOuverte;
+
+  /// Écrit à côté de l'icône.
+  final String? mot;
+
+  static final _style = IconButton.styleFrom(
+    backgroundColor: Colors.white,
+    foregroundColor: const Color(0xFF17181A),
+    minimumSize: const Size(48, 48),
+  );
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -73,24 +83,42 @@ class CasePhoto extends StatelessWidget {
                     cote: 512,
                     quandAffichee: quandAffichee,
                   ),
-                  if (photo.duree case final d?) SignesVideo(d, octets: octets),
+                  if (photo.duree case final d?)
+                    SignesVideo(d, octets: octets, enHaut: mot != null),
                 ],
               ),
             ),
           ),
         ),
         Positioned(
+          left: 2,
           right: 2,
           bottom: 2,
-          child: IconButton(
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: const Color(0xFF17181A),
-              minimumSize: const Size(48, 48),
-            ),
-            tooltip: action,
-            onPressed: active ? quandTouchee : null,
-            icon: icone,
+          // Toute la largeur au besoin, si le texte est très agrandi.
+          child: Align(
+            alignment: Alignment.centerRight,
+            heightFactor: 1,
+            child: switch (mot) {
+              null => IconButton(
+                style: _style,
+                tooltip: action,
+                onPressed: active ? quandTouchee : null,
+                icon: icone,
+              ),
+              final mot => Tooltip(
+                message: action,
+                child: TextButton.icon(
+                  style: _style.copyWith(
+                    padding: const WidgetStatePropertyAll(
+                      EdgeInsets.symmetric(horizontal: 12),
+                    ),
+                  ),
+                  onPressed: active ? quandTouchee : null,
+                  icon: icone,
+                  label: Text(mot),
+                ),
+              ),
+            },
           ),
         ),
       ],

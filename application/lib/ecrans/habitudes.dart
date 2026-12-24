@@ -25,7 +25,8 @@ class EcranHabitudes extends StatelessWidget {
           const Text(
             'L’application compte vos choix par type de photo, sur ce '
             'téléphone seulement. Elle ne reconnaît que les captures '
-            'd’écran pour l’instant.',
+            'd’écran pour l’instant. Écarter une photo, c’est la mettre dans '
+            'la liste à supprimer.',
           ),
           for (final type in TypePhoto.values)
             if (type.suggerable) _type(context, type),
@@ -93,7 +94,7 @@ class EcranHabitudes extends StatelessWidget {
           Text(
             c.total == 0
                 ? 'Aucun choix pour l’instant.'
-                : 'Supprimées : ${c.supprimees}. Gardées : ${c.gardees}.',
+                : 'Écartées : ${c.supprimees}. Gardées : ${c.gardees}.',
           ),
           Text(switch (etat) {
             EtatType.apprend when c.total < Apprentissage.choixMinimum =>

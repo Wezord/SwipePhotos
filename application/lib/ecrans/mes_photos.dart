@@ -14,7 +14,8 @@ import 'relecture.dart';
 import 'videos.dart';
 
 /// Où en est la place : à vérifier, dans la corbeille, libérée. Sert aux photos
-/// et aux vidéos, chacune avec ses propres chiffres.
+/// et aux vidéos, chacune avec ses propres chiffres ; seul le total libéré est
+/// commun.
 class EcranMesPhotos extends StatelessWidget {
   const EcranMesPhotos(this.tri, {super.key});
   final Tri tri;
@@ -30,7 +31,7 @@ class EcranMesPhotos extends StatelessWidget {
           slivers: [
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-              sliver: SliverList.list(children: _lignes(context)),
+              sliver: SliverList.list(children: _lignes(context, gardees)),
             ),
             if (gardees.isNotEmpty) ...[
               SliverPadding(
@@ -75,7 +76,7 @@ class EcranMesPhotos extends StatelessWidget {
     ),
   );
 
-  List<Widget> _lignes(BuildContext context) {
+  List<Widget> _lignes(BuildContext context, List<Photo> gardees) {
     final liste = tri.liste;
     final corbeille = tri.corbeille;
     final nom = tri.media.nom;
@@ -96,9 +97,12 @@ class EcranMesPhotos extends StatelessWidget {
         reste == 0 &&
         liste.isEmpty &&
         tri.media == Media.video &&
-        tri.gardees.isEmpty;
+        gardees.isEmpty;
     return [
-      Text('Vos ${nom}s', style: Theme.of(context).textTheme.headlineLarge),
+      Text(
+        'Vos ${tri.media.noms}',
+        style: Theme.of(context).textTheme.headlineLarge,
+      ),
       const SizedBox(height: 16),
       ligne(
         'À vérifier',
@@ -117,12 +121,8 @@ class EcranMesPhotos extends StatelessWidget {
                   'ou rendre la place',
         () => ouvrir(EcranCorbeille(tri)),
       ),
-      ligne(
-        'Libéré',
-        tri.octetsLiberes == 0
-            ? 'Rien pour l’instant'
-            : 'Environ ${poids(tri.octetsLiberes)}',
-      ),
+      if (AccesVideos.de(context) case final v when v.octetsLiberes > 0)
+        ligne('Place libérée', v.totalLibere),
       const Divider(height: 32),
       if (tri.media == Media.video) ...[
         ligne(

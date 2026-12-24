@@ -163,7 +163,7 @@ class Tri extends ChangeNotifier {
 
   /// Les prochaines à trier, pour un aperçu.
   List<Photo> prochaines(int n) =>
-      [..._paquet.map((p) => p.photo), ..._reste].take(n).toList();
+      _paquet.map((p) => p.photo).followedBy(_reste).take(n).toList();
 
   /// Vidéos que le lecteur n'a pas pu lire : la personne ne les a pas vues.
   /// Par empreinte, et gardé à la fermeture.
@@ -820,6 +820,7 @@ class Tri extends ChangeNotifier {
       final acces = await lireAcces();
       if (acces == Acces.refuse) {
         etat = siRefus;
+        await _lireLiberes();
         return;
       }
       final photos = await galerie.photos();
@@ -875,13 +876,7 @@ class Tri extends ChangeNotifier {
           if (_aVoir(p)) p,
       ];
       if (media == Media.video) {
-        // Tous les poids d'abord : ils décident de l'ordre. Relus à chaque
-        // chargement, car une vidéo a pu être raccourcie.
-        for (final p in photos) {
-          _poids.remove(p.id);
-        }
-        await _peserTout(photos);
-        _reste.sort(_ordrePassage);
+        await _peserLesVideos(photos);
       }
       _paquet.clear();
       _historique.clear();
@@ -897,6 +892,18 @@ class Tri extends ChangeNotifier {
     } finally {
       occupe = false;
       notifyListeners();
+    }
+  }
+
+  /// Sans accès, le total de la place libérée reste juste.
+  Future<void> _lireLiberes() async {
+    if (_memoireLue) return;
+    try {
+      if (await memoire.lireCorbeille() case {'liberes': final int octets}) {
+        octetsLiberes = octets;
+      }
+    } on Object catch (e) {
+      debugPrint('Total illisible : $e');
     }
   }
 
@@ -1269,11 +1276,38 @@ class Tri extends ChangeNotifier {
     if (await _peserTout(photos.toList())) notifyListeners();
   }
 
+  static const _attentePoids = Duration(seconds: 2);
+
+  /// Les poids décident de l'ordre. Relus à chaque chargement, car une vidéo a
+  /// pu être raccourcie. La première vidéo n'attend pas longtemps : si le
+  /// téléphone est lent, les suivantes sont rangées quand tout est pesé.
+  Future<void> _peserLesVideos(List<Photo> videos) async {
+    for (final p in videos) {
+      _poids.remove(p.id);
+    }
+    final connus = await galerie.tousLesPoids();
+    for (final p in videos) {
+      if (connus[p.id] case final octets?) _poids[p.id] = octets;
+    }
+    var aTemps = true;
+    final pesee = _peserTout(videos);
+    await pesee.timeout(_attentePoids, onTimeout: () => aTemps = false);
+    _reste.sort(_ordrePassage);
+    if (aTemps) return;
+    unawaited(
+      pesee.then((_) {
+        // Les vidéos déjà à l'écran ne bougent pas.
+        _reste.sort(_ordrePassage);
+        notifyListeners();
+      }),
+    );
+  }
+
   Future<bool> _peserTout(List<Photo> photos) async {
     final inconnues = photos.where((p) => !_poids.containsKey(p.id)).toList();
     await _parGroupes(inconnues, (p) async {
       try {
-        _poids[p.id] = await galerie.poids(p);
+        _poids[p.id] = await galerie.poids(p).timeout(_delaiAnalyse);
       } on Object catch (e) {
         debugPrint('Poids illisible : $e');
       }

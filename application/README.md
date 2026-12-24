@@ -11,6 +11,7 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 | `lib/codes.dart` | Repère codes QR et codes-barres sur une image. Dans le doute, répond oui |
 | `lib/semblables.dart` | Photos semblables : comparaison, groupe, règle de la dernière copie |
 | `lib/galerie.dart` | Seul accès à la galerie du téléphone (`photo_manager`) |
+| `android/…/MainActivity.kt` | Deux lectures directes, sans rien modifier : poids des vidéos et date d'effacement de la corbeille |
 | `lib/videos.dart` | Ajout des vidéos : quand le proposer, réponse retenue, second `Tri` à part |
 | `lib/lecteur.dart` | Lecteur de vidéo plein écran, son coupé au départ |
 | `lib/memoire.dart` | Choix et habitudes gardés entre deux ouvertures |
@@ -20,6 +21,7 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 | `lib/ecrans/` | Accueil, tri, relecture et bilan, corbeille, vos photos ou vidéos, habitudes, groupe, ajout des vidéos, confidentialité |
 | `test/tri_test.dart` | Sûreté de la suppression et parcours, avec une fausse galerie |
 | `test/videos_test.dart` | Ordre, ajout, refus et protections des vidéos |
+| `test/lecteur_test.dart` | Lecteur : vidéo abîmée, attente de 20 secondes, choix, application quittée |
 | `test/apprentissage_test.dart` | Règles des suggestions |
 | `test/confidentialite_test.dart` | Autorisations, Internet et sauvegarde dans le manifeste |
 
@@ -42,7 +44,8 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 15. 90 jours après la disparition d'une photo, ses choix perdent son identité. Les comptages restent, ainsi que l'heure des suppressions à deux minutes près, pour ne jamais suggérer une dernière copie. « Tout oublier » suit la même règle.
 16. Photos et vidéos ont chacune leur liste, leur corbeille et leur mémoire : une demande ne mélange jamais les deux. Aucune vidéo n'est lue avant « Ajouter mes vidéos », car Android accorde les vidéos sans rien demander à qui a déjà accepté les photos. Aucune suggestion sur les vidéos.
 17. Une vidéo que le lecteur n'a pas pu lire est signalée dans la relecture et dans la corbeille.
-18. Avant la première suppression réussie de photos, puis de vidéos, l'application prévient qu'un service comme Google Photos peut supprimer aussi sa copie.
+18. « Écarté » se dit d'une photo mise dans la liste ; « supprimé », seulement quand le téléphone l'a confirmé.
+19. Avant la première suppression réussie de photos, puis de vidéos, l'application prévient qu'un service comme Google Photos peut supprimer aussi sa copie.
 
 ## Lancer
 
@@ -62,10 +65,11 @@ Tri d'un mois choisi, détection des visages (une capture avec un visage peut do
 
 Avec des images d'exemple : swipe, question puis suggestion, fermeture forcée sans perte, refus de la confirmation, mise à la corbeille, reprise d'une photo, suppression définitive. Un lot de 636 images part en deux demandes (500 puis 136). L'autorisation « photos » seule suffit pour les photos.
 
-Vidéos : accord accordé en silence si les photos le sont déjà, accès partiel avec le choix du téléphone, lecture (aussi depuis la corbeille), fichier abîmé, mise à la corbeille, reprise, suppression définitive, accès retiré, galerie de 1 100 vidéos.
+Vidéos : accord accordé en silence si les photos le sont déjà, accès partiel avec le choix du téléphone, lecture (aussi depuis la corbeille), fichier abîmé, mise à la corbeille, reprise, suppression définitive, accès retiré, galeries de 1 100 et 3 000 petites vidéos. La date d'effacement affichée est celle du système.
 
 ## À vérifier sur un vrai téléphone
 
+- Temps d'ouverture avec beaucoup de vidéos lourdes : au plus deux secondes d'attente pour les poids manquants, après leur lecture d'un coup.
 - Lecture de vraies vidéos : 4K, HDR, longues, avec le son.
 - Android 11 à 15, accès partiel, grande galerie réelle.
 - Noms des dossiers de captures selon les marques.

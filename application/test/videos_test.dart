@@ -1,5 +1,8 @@
+import 'dart:async';
+
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show CustomScrollView;
+import 'package:material_ui/material_ui.dart' show CustomScrollView, Scrollable;
 import 'package:swipe_photos/apparence.dart';
 import 'package:swipe_photos/apprentissage.dart';
 import 'package:swipe_photos/carte.dart';
@@ -98,6 +101,165 @@ void main() {
     await tri.demarrer();
     expect(tri.courante!.id, 'v1');
     expect(tri.restantes, 5);
+  });
+
+  test('une galerie lente ne retient pas la première vidéo', () {
+    fakeAsync((temps) {
+      ouvrir(); // avec cette horloge
+      // Le système ne donne aucun poids, et v2 et v3 ne répondent pas.
+      galerieVideos.poidsRapides = false;
+      final lente = Completer<void>();
+      galerieVideos.peseeLente.addAll({'v2': lente, 'v3': lente});
+      tri.demarrer();
+      temps.elapse(const Duration(milliseconds: 1900));
+      expect(tri.etat, Etat.demarrage);
+      temps.elapse(const Duration(milliseconds: 200));
+      expect(tri.etat, Etat.pret);
+      // La plus lourde connue s'affiche, avec la suivante dessous.
+      expect(ids(tri.prochaines(3).take(2)), ['v1', 'v4']);
+      expect(tri.poidsConnu(tri.courante!), 90000000);
+      // Une fois tout pesé, seules les vidéos pas encore à l'écran bougent.
+      lente.complete();
+      temps.flushMicrotasks();
+      expect(ids(tri.prochaines(5)), ['v1', 'v4', 'v3', 'v0', 'v2']);
+    });
+  });
+
+  test('une vidéo qui ne se laisse jamais peser ne bloque pas la suite', () {
+    fakeAsync((temps) {
+      ouvrir(); // avec cette horloge
+      galerieVideos.poidsRapides = false;
+      // Pesées par groupes de 16 : v19 attend le premier groupe.
+      galerieVideos.contenu = [for (var i = 0; i < 20; i++) video(i)];
+      galerieVideos.lourdes['v19'] = 800000000;
+      galerieVideos.peseeLente['v0'] = Completer<void>();
+      tri.demarrer();
+      temps.elapse(const Duration(seconds: 20));
+      expect(ids(tri.prochaines(4)), ['v3', 'v1', 'v19', 'v4']);
+      expect(tri.prochaines(20).last.id, 'v0');
+    });
+  });
+
+  test('les poids donnés par le système évitent de tout peser', () async {
+    for (final p in galerieVideos.contenu) {
+      galerieVideos.peseeLente[p.id] = Completer<void>();
+    }
+    await tri.demarrer();
+    expect(ids(tri.prochaines(5)), ['v3', 'v1', 'v4', 'v0', 'v2']);
+  });
+
+  test('le total libéré survit à un accès retiré', () async {
+    await tri.demarrer();
+    tri.choisir(tri.courante!, supprimer: true);
+    await tri.supprimer(tri.liste);
+    await tri.effacer(tri.corbeille);
+    await pumpEventQueue();
+    galerieVideos.droit = Acces.refuse;
+    ouvrir();
+    await tri.demarrer();
+    expect(tri.octetsLiberes, 700000000);
+  });
+
+  testWidgets('place libérée : cette fois, puis un seul total', (t) async {
+    telephone(t);
+    memoireVideos.reponse = true;
+    ouvrir();
+    await premiereSession();
+    await tri.demarrer();
+    tri.choisir(tri.courante!, supprimer: true);
+    await tri.supprimer(tri.liste);
+    await t.pumpWidget(application(photos, tri));
+    await images(t);
+    await t.tap(find.byTooltip('Vos photos'));
+    await images(t);
+    expect(find.textContaining('ibéré'), findsNothing); // rien à zéro
+
+    Future<void> effacer() async {
+      await t.tap(find.text('Dans la corbeille'));
+      await images(t);
+      await t.ensureVisible(find.textContaining('Supprimer définitivement'));
+      await images(t);
+      await t.tap(find.textContaining('Supprimer définitivement'));
+      await images(t);
+    }
+
+    await effacer();
+    // La première fois, le total répéterait le même nombre.
+    expect(
+      find.text('Environ 2,0\u00a0Mo libérés cette fois.'),
+      findsOneWidget,
+    );
+    await t.pageBack();
+    await images(t);
+    expect(find.text('Environ 2,0\u00a0Mo libérés en tout'), findsOneWidget);
+    // Laisse partir le premier message.
+    await t.pump(const Duration(seconds: 9));
+    await images(t);
+    await t.tap(find.text('Vos vidéos'));
+    await images(t);
+    expect(find.text('Environ 2,0\u00a0Mo libérés en tout'), findsOneWidget);
+    await effacer();
+    const total =
+        'Environ 702,0\u00a0Mo libérés en tout, photos et vidéos ensemble';
+    expect(
+      find.text('Environ 700,0\u00a0Mo libérés cette fois.\n$total.'),
+      findsOneWidget,
+    );
+    await t.pageBack();
+    await images(t);
+    expect(find.text(total), findsOneWidget);
+  });
+
+  testWidgets('la corbeille dit quand tout s’efface, et on peut la laisser', (
+    t,
+  ) async {
+    telephone(t);
+    memoireVideos.reponse = true;
+    ouvrir();
+    await photos.demarrer();
+    await tri.demarrer();
+    tri.choisir(tri.courante!, supprimer: true);
+    tri.choisir(tri.courante!, supprimer: true);
+    await tri.supprimer(tri.liste);
+    await t.pumpWidget(application(photos, tri));
+    await images(t);
+    await t.tap(find.byTooltip('Vos photos'));
+    await images(t);
+    await t.tap(find.text('Vos vidéos'));
+    await images(t);
+
+    Future<void> attendre(Map<String, DateTime> fins, String texte) async {
+      galerieVideos.fins = fins;
+      await t.tap(find.text('Dans la corbeille'));
+      await images(t);
+      expect(find.textContaining(texte), findsOneWidget);
+      expect(find.text('Reprendre'), findsNWidgets(2));
+      await t.scrollUntilVisible(
+        find.text('Laisser dans la corbeille'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await images(t);
+      await t.tap(find.text('Laisser dans la corbeille'));
+      await images(t);
+      expect(find.text('Dans la corbeille'), findsOneWidget);
+    }
+
+    final debut = DateTime(2100, 1, 23, 8), fin = DateTime(2100, 1, 25);
+    const environ = 'en général au bout de 30 jours';
+    await attendre({}, environ);
+    await attendre({'v3': debut}, environ); // une date manque
+    await attendre({'v3': debut, 'v1': DateTime(2020)}, environ); // dépassée
+    await attendre({
+      'v3': debut,
+      'v1': debut,
+    }, 'vers le 23 janvier 2100. Pour en sauver une, touchez « Reprendre »');
+    await attendre({
+      'v3': fin,
+      'v1': debut,
+    }, 'entre le 23 janvier 2100 et le 25 janvier 2100 environ');
+    expect(galerieVideos.effacees, isEmpty);
+    expect(tri.corbeille, hasLength(2));
   });
 
   test('jamais de suggestion ni de question sur les vidéos', () async {
@@ -264,7 +426,7 @@ void main() {
     await t.tap(find.byTooltip('Vos vidéos'));
     await images(t);
     expect(find.text('Vidéos gardées'), findsOneWidget);
-    await t.drag(find.text('Libéré'), const Offset(0, -500));
+    await t.drag(find.text('Dans la corbeille'), const Offset(0, -500));
     await images(t);
     await t.tap(
       find.byTooltip('Supprimer finalement la vidéo du 28 janvier 2026'),
