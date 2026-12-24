@@ -59,7 +59,7 @@ Contrôle du 24 décembre 2026 : commit `d8734a0`, différences depuis `0519d45`
 
 | Défaut | Correction proposée |
 |---|---|
-| Media3 transmet à Android des mesures techniques de lecture. Google peut les recueillir si la personne partage ses données d'utilisation et de diagnostic. « N'envoie aucune donnée, ni à nous ni à d'autres » est donc trop absolu. Ni l'image ni le nom de la vidéo ne semblent concernés (supposé). | Le dire dans la politique et les déclarations Google Play. `video_player` ne propose pas de réglage pour le couper. |
+| Media3 transmet à Android des mesures techniques de lecture. Google peut les recueillir si la personne partage ses données d'utilisation et de diagnostic. « N'envoie aucune donnée, ni à nous ni à d'autres » est donc trop absolu. Ni l'image ni le nom de la vidéo ne semblent concernés (supposé). | Le dire dans la politique et les déclarations Google Play. Coupé depuis : section 8. |
 | « 90 jours » après la disparition est trop court pour une photo passée par la corbeille : l'application la suit 60 jours après sa mise à la corbeille, puis compte 90 jours. Le délai n'avance qu'à l'ouverture de l'application. | Écrire « environ cinq mois après la mise à la corbeille », ou compter depuis la disparition. |
 | « Vous pouvez n'en partager que certaines » n'est vrai qu'à partir d'Android 14. | Préciser la version d'Android. |
 
@@ -96,3 +96,14 @@ Contrôle du 24 décembre 2026 : commit `1e57149`, différences depuis `a66798d`
 **Limites**
 - `key.properties` est lisible par tout programme du PC, agents compris. Une clé d'envoi volée se remplace si Google gère la signature.
 - La saisie réelle au clavier et le dépôt dans la Play Console n'ont pas été essayés.
+
+## 8. Mesures du lecteur vidéo coupées
+
+Contrôle du 24 décembre 2026 : commit `cf5c195`, d'après le code compilé de Media3 1.9.2. **Fusion approuvée.** Les 165 tests passent. Rien n'a été relancé sur un téléphone pendant ce contrôle ; l'ingénieur l'a essayé sur Android 16.
+
+- **Coupure complète côté application** : un seul endroit de Media3 utilise le service `media_metrics`. Il passe toujours par le contexte de l'application, celui que `SansMesures` modifie. Sans service, il n'ouvre aucune session et ne relie aucune mesure à une session. Aucune autre des 71 bibliothèques Android présentes dans le cache de compilation n'utilise ce service.
+- **Android 11** : Media3 n'appelle pas ce service avant Android 12. **Android 12 et suivants** : même code, qui prévoit l'absence du service et écrit seulement un avertissement. Aucun plantage attendu, mais seul Android 16 a été essayé.
+- **Effets de bord** : les autres services passent sans changement. `SansMesures` remplace la classe Android standard que Flutter utilisait.
+- **Ce qui reste (hors de l'application)** : Android tient ses propres statistiques sur ses décodeurs vidéo et audio, pour toutes les applications. Son code public les transmet à son service interne de statistiques. Google peut probablement en recueillir si le partage de diagnostic est activé (supposé). Aucune application ne peut le couper.
+- **Texte** : « L'application n'envoie rien, ni à nous ni à d'autres » est exact. Ne pas écrire que « Google ne reçoit aucune mesure ».
+- **Limite du test automatique** : il vérifie le texte du code, pas la coupure réelle. Après chaque mise à jour de `video_player`, faire le contrôle décrit dans `application/README.md`.
