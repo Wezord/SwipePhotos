@@ -75,26 +75,34 @@ Trois autres applications s'en approchent : PhotoDeclutter affiche un pourcentag
 
 L'ébauche est dans [fiche-store.md](fiche-store.md). Elle est écrite pour être lue seule, par quelqu'un qui ne connaît pas le projet.
 
-- **Nom provisoire, Photolège** : voir la section 8.
+- **Nom recommandé, Photolège** : voir la section 8.
 - **Limites respectées :** nom et sous-titre de 30 caractères sur l'App Store, texte promotionnel de 170 [16] ; titre de 30 et description courte de 80 sur Google Play [17].
 - **Aucun prix :** la première version est gratuite, et la fiche prévient que des options payantes pourront s'ajouter. Apple déconseille de toute façon les prix dans la description [16]. Google interdit « gratuit » ou « sans publicité » **dans le titre** [17].
 - **À ne publier que si c'est vrai ce jour-là :** aucune donnée envoyée, aucune publicité, raison affichée pour chaque suggestion, favoris jamais proposés à la suppression, annulation, effet sur Google Photos décrit après essai. Chaque phrase de la fiche doit être vérifiée sur l'application finale.
 
 ## 8. Le nom
 
-**Ce qui a été vérifié :** recherche sur le web, dont les fiches des deux stores qu'elle renvoie. **Ce qui ne l'a pas été :** les registres de marques (INPI, EUIPO), inaccessibles depuis mon espace, et les noms de domaine. « Aucun résultat » ne veut donc pas dire « libre ».
+**Recommandation : Photolège, et Pellitri en second choix.** Photolège dit qu'il s'agit de photos et reste lisible sans accent. Son défaut : le candide le trouve difficile à prononcer et à retenir. Le faire épeler à cinq personnes ; si trois se trompent, prendre Pellitri. Le nom choisi doit être le même sur la fiche et sous l'icône du téléphone, qui affiche aujourd'hui « Swipe Photo ».
+
+**Vérifié le 24 décembre 2026 :** recherche sur le web, dont les fiches des deux stores qu'elle renvoie. **Non vérifié :**
+
+- **Les marques.** Les résultats de l'INPI ne s'affichent pas dans mon outil, TMview n'a pas répondu, et l'EUIPO est inaccessible depuis mon espace.
+- **La recherche interne de Google Play**, fermée aux outils automatiques, et les noms de domaine.
+
+« Aucun résultat » ne veut donc pas dire « libre ».
 
 | Nom | Résultat | Avis |
 |---|---|---|
-| **Photolège** | Aucun usage exact trouvé. Proche de Photolégende, un site français de photographies [18] | Gardé comme nom provisoire. Le candide le trouve difficile à prononcer et à retenir : à faire épeler à cinq personnes, avec les deux suivants |
-| **Pellitri** (pellicule, tri) | Aucun usage exact trouvé | Premier remplaçant : sans accent, court |
-| **Désencombro** | Aucun usage exact trouvé | Deuxième remplaçant : très clair, mais ne dit pas « photos » |
+| **Photolège** | Aucun usage exact trouvé. Proche de Photolégende, un site français de photographies [18] | **Premier choix**, sous réserve des marques |
+| **Pellitri** (pellicule, tri) | Aucun usage exact trouvé | **Second choix** : court et sans accent, mais ne dit pas « photos » |
+| **Désencombro** | Aucun usage exact trouvé | En réserve : très clair, mais ne dit pas « photos » |
+| Swipe Photo | « Swipe Photos » [24] et plusieurs « Swipe Photo Cleaner » [25] existent déjà sur Google Play | Écarté : impossible à distinguer |
 | Garder ou jeter | Expression déjà employée par un logiciel de tri de photos | Écarté comme nom, bon comme accroche |
 | Ouste | « Oust - Triez vos photos » existe déjà sur Google Play [19] | Écarté |
 | Allégo, Gardéo, Délesto | Déjà des entreprises ou des marques commerciales | Écartés |
 | Bon débarras | Utilisé par des entreprises de débarras [15] | Écarté |
 
-Avant toute publication, faire une recherche d'antériorité à l'INPI et à l'EUIPO, y compris sur les noms proches.
+**Avant toute publication ouverte**, chercher les deux noms et les noms proches (« photolege », « fotolege », « pelitri ») sur [data.inpi.fr](https://data.inpi.fr) et [TMview](https://www.tmdn.org/tmview/), en classes 9 (logiciels) et 42 (services informatiques). C'est gratuit et sans dépôt. Une ressemblance dans ces classes suffit pour demander un avis professionnel.
 
 ## 9. Deux concurrents français trouvés en chemin
 
@@ -148,5 +156,7 @@ Consultées le 24 décembre 2026, parfois dans une copie enregistrée plus tôt.
 21. [PhotoDeclutter, App Store](https://apps.apple.com/gh/app/photodeclutter-photo-cleaner/id6760254174)
 22. [Cool Cleaner, App Store](https://apps.apple.com/mo/app/cool-cleaner-ai-photo-cleanup/id6450886310?l=en-GB)
 23. [AirCleaner, site officiel](https://www.aircleaner.app/)
+24. [Swipe Photos, Google Play](https://play.google.com/store/apps/details?id=com.swipephotos.applet&hl=en)
+25. [Swipe Photo Cleaner, Google Play](https://play.google.com/store/apps/details?id=org.metko.swipephotocleaner&hl=en_US)
 
 Offre de Flic : voir [etude-marketing.md](etude-marketing.md), section 3.
