@@ -1,31 +1,37 @@
 # Déclarations Google Play : réponses préparées
 
-**Brouillon du 24 décembre 2026. Rien n'est envoyé.** D'après le code de la branche `ingenieur` (cf5c195, après la 0.3.3), `securite/rapport-securite.md` et les pages d'aide de Google. **À relire sur l'APK distribué.**
+**Brouillon du 24 décembre 2026 pour la version avec publicité, pas encore développée. Rien n'est envoyé.** Pour la version de test sans publicité, garder les réponses de la branche `main`. **À relire sur l'APK distribué**, avec la version exacte du kit AdMob.
 
 ## 1. Sécurité des données
 
 | Question | Réponse proposée | Pourquoi |
 |---|---|---|
-| L'application collecte-t-elle ou partage-t-elle des données ? | **Non** | Google appelle « collecte » l'envoi de données hors de l'appareil, bibliothèques comprises. Un traitement uniquement sur l'appareil n'est pas à déclarer [1] |
-| Chiffrement pendant l'envoi | Sans objet | Aucun envoi |
-| Demande de suppression | Sans objet | Nous ne détenons rien |
+| L'application collecte-t-elle ou partage-t-elle des données ? | **Oui, les deux** | Le kit AdMob en envoie à Google [1][6] |
+| Chiffrement pendant l'envoi | Oui | Google l'indique pour son kit [6] |
+| Demande de suppression | Non | Nous ne détenons pas ces données ; elles sont chez Google |
+| Collecte facultative ? | **À confirmer** | « Facultative » seulement si rien n'est envoyé après un refus |
 
-**Preuves :** l'autorisation Internet est retirée du manifeste ; un test automatique le vérifie ; `securite/verifier_apk.sh` le contrôle sur l'APK ; aucune bibliothèque de publicité ou de mesure dans `pubspec.yaml` ; l'application et son lecteur vidéo ne transmettent aucune mesure.
+### Données à déclarer, collectées et partagées
 
-**Ce que l'application garde sur l'appareil ne change pas la réponse :** les choix, les habitudes, la présence d'un code sur une capture (oui ou non, jamais son contenu), les photos semblables triées ensemble, les vidéos impossibles à lire et la réponse sur l'ajout des vidéos ne sont jamais envoyés.
+But pour toutes : publicité, analyse et prévention de la fraude [6].
 
-### Les mesures du lecteur vidéo, coupées
+| Type dans le formulaire | Ce que c'est |
+|---|---|
+| Position approximative | Déduite de l'adresse IP |
+| Interactions avec l'application | Ouvertures, appuis, vidéos publicitaires vues |
+| Journaux de plantage | Plantages |
+| Diagnostics | Temps d'ouverture, blocages, énergie |
+| Identifiants de l'appareil ou autres | Identifiant de l'application, et identifiant publicitaire s'il n'est pas retiré |
 
-Par défaut, le lecteur Media3 remet à Android des mesures de lecture, que Google peut recueillir selon un réglage du téléphone [5]. L'application lui cache maintenant ce service (`SansMesures.kt`) : le lecteur n'ouvre plus de session de mesure.
+**À ne pas déclarer, si le code le confirme :** photos, vidéos, fichiers, choix et habitudes. Ils restent traités sur l'appareil.
 
-- **À écrire :** « L'application et son lecteur ne transmettent aucune mesure. »
-- **À ne pas écrire :** « Android n'enregistre rien. » Le système garde ses propres traces, par exemple l'usage du son par une application.
+**Contrôles à faire par l'ingénieur et la sécurité**
 
-**Pourquoi « Non » reste juste :** Google vise les données envoyées hors de l'appareil **depuis l'application**, bibliothèques comprises [1]. Ni l'application ni son lecteur n'en envoient. Les traces qu'Android crée lui-même ne viennent pas d'eux. C'est ma lecture : la page de Google ne parle pas des traces du système.
-
-**À chaque mise à jour de `video_player`**, refaire le contrôle décrit dans `application/README.md`. Si les mesures reviennent, cette réponse est à revoir.
-
-**La réponse devient fausse** si l'on ajoute l'accès à Internet, une mesure d'usage, un rapport de plantage envoyé, une publicité ou un partage de données vers une autre application.
+1. Aucun appel à la régie ne reçoit une photo, un nom de fichier, un dossier ou un choix.
+2. Capturer le trafic réseau pendant un tri complet : rien vers un autre service que Google et ses partenaires déclarés.
+3. Liste des autorisations de l'APK : seulement celles attendues. `verifier_apk.sh` et `confidentialite_test.dart` interdisent Internet aujourd'hui ; les adapter sans supprimer le contrôle.
+4. Aucune annonce demandée avant l'accord, ni après un refus.
+5. Le lecteur vidéo ne transmet toujours pas ses mesures (`SansMesures.kt`) [5]. L'ajout d'Internet rend ce contrôle plus important.
 
 Le formulaire est exigé pour un test fermé, ouvert ou une publication. Une application présente seulement en test interne en est dispensée [1].
 
@@ -61,10 +67,11 @@ Je n'ai pas pu lire les questions exactes de la Play Console ni leurs limites de
 >
 > **Accès limité.** La personne peut ne partager que certaines photos ; le tri fonctionne alors sur celles-ci. En cas de refus, l'application explique pourquoi elle a besoin des photos et ouvre les réglages.
 >
-> **Protection.** Traitement sur l'appareil. L'application ne demande pas l'accès à Internet. Toute suppression passe par la confirmation d'Android.
+> **Protection.** Les photos et vidéos sont traitées sur l'appareil. Elles ne sont ni envoyées, ni utilisées pour la publicité. L'accès à Internet sert à afficher une annonce sur l'écran de fin. Toute suppression passe par la confirmation d'Android.
 
 ### Pour réduire le risque de refus
 
+- **La publicité peut rendre l'examen plus délicat (supposé).** Google interdit de vendre les données personnelles et limite leur usage à ce que la personne attend [4]. Dire clairement que les photos ne servent pas à la publicité.
 - Dans la fiche, parler d'abord de **gérer et trier sa galerie**. Éviter « nettoyeur ».
 - Préparer une courte vidéo avec des photos de démonstration : demande d'accès, tri, photos semblables, relecture, corbeille. Google peut la demander (supposé).
 - Demander la vidéo **seulement** quand le tri des vidéos est livré.
@@ -74,18 +81,23 @@ Je n'ai pas pu lire les questions exactes de la Play Console ni leurs limites de
 
 | Sujet | Réponse proposée |
 |---|---|
-| Politique de confidentialité | Adresse publique de `politique-confidentialite.md`, une fois complétée. **Obligatoire même sans collecte** [1] |
-| Publicité | Non |
+| Politique de confidentialité | Adresse publique de `politique-confidentialite.md`, une fois complétée. **Obligatoire** [1] |
+| Publicité | **Oui.** Google affiche « Contient des annonces ». Une fausse réponse peut faire suspendre l'application [7] |
+| Identifiant publicitaire | **Non**, si l'autorisation `AD_ID` est retirée de l'APK. Le kit AdMob peut l'ajouter tout seul [8]. Sinon : oui, pour la publicité |
 | Connexion requise | Non, tout est accessible sans compte |
 | Public visé | 18 ans et plus, pour ne pas viser les enfants (choix proposé) |
 | Classification du contenu | Répondre selon l'application : ni violence, ni sexe, ni jeu d'argent, ni échange entre utilisateurs. Elle affiche les photos personnelles de l'utilisateur |
 
 La console peut afficher d'autres questions. Répondre d'après l'application, pas d'après ce brouillon.
 
-## 4. À corriger dans l'application avant un test fermé
+## 4. À faire dans l'application avant de diffuser cette version
 
-1. **Contrôler l'APK distribué** avec `securite/verifier_apk.sh`, une fois signé avec la clé définitive.
-2. **Vérifier que le lecteur ne transmet pas de mesures** dans cet APK (section 1).
+1. **Fenêtre d'accord de Google**, vérifiée à chaque ouverture, avec « Ne pas accepter » au premier écran [9].
+2. **Une ligne « Choix de publicité »** pour changer d'avis, quand Google la demande [9].
+3. **Écran « Confidentialité »** : reprendre `politique-confidentialite.md`.
+4. **Écran d'accueil :** « Elles ne sont envoyées nulle part » reste vrai pour les photos, si les contrôles de la section 1 le confirment.
+5. **Annonce signalée « Publicité »**, loin de « Continuer », de « Voir la corbeille » et de l'invitation à ajouter les vidéos.
+6. **Contrôler l'APK distribué**, une fois signé avec la clé définitive.
 
 Déjà présents dans le code : la politique dans l'application, exigée par Google [4], et l'avertissement sur Google Photos avant la première suppression.
 
@@ -98,3 +110,7 @@ Pages de Google lues le 24 décembre 2026, parfois dans une copie enregistrée p
 3. [Détails de cette règle](https://support.google.com/googleplay/android-developer/answer/14115180)
 4. [Données utilisateur et politique de confidentialité](https://support.google.com/googleplay/android-developer/answer/10144311)
 5. [Code de Media3, réglage `setUsePlatformDiagnostics`](https://github.com/androidx/media/blob/release/libraries/exoplayer/src/main/java/androidx/media3/exoplayer/ExoPlayer.java)
+6. [AdMob, données à déclarer](https://developers.google.com/admob/android/privacy/play-data-disclosure)
+7. [Google Play, déclaration des annonces](https://support.google.com/googleplay/android-developer/answer/9859455)
+8. [Google Play, identifiant publicitaire](https://support.google.com/googleplay/android-developer/answer/6048248?hl=en)
+9. [AdMob pour Flutter, demander l'accord](https://developers.google.com/admob/flutter/eu-consent)
