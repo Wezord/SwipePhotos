@@ -40,9 +40,12 @@ flutter run
 
 Groupes de photos semblables, vidéos, tri d'un mois choisi, codes QR, détection des visages (une capture avec un visage peut donc être suggérée), iPhone. Seules les captures d'écran sont reconnues.
 
+## Essayé sur un émulateur Android 16
+
+Avec des images d'exemple : swipe, question puis suggestion, fermeture forcée sans perte, refus de la confirmation, mise à la corbeille, reprise d'une photo, suppression définitive. Un lot de 636 images part en deux demandes (500 puis 136). L'autorisation « photos » seule suffit, sans accès aux vidéos.
+
 ## À vérifier sur un vrai téléphone
 
-- Suppression de 1, 50 et 500 photos, refus de la confirmation, accès partiel.
-- L'autorisation « photos » seule suffit-elle ? Le code de `photo_manager` 3.12.0 le laisse penser, contrairement à sa documentation.
+- Android 11 à 15, accès partiel, grande galerie réelle.
 - Noms des dossiers de captures selon les marques.
-- Effet sur Google Photos quand la sauvegarde est active.
+- Effet sur Google Photos quand la sauvegarde est active : l'émulateur n'a pas de compte Google.

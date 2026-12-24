@@ -55,8 +55,7 @@ class _EcranTriState extends State<EcranTri> {
             spacing: 12,
             children: [
               Text(
-                'Voulez-vous être averti quand une photo ressemble à '
-                'celles-ci ?',
+                'Vous signaler les ${nomType(type)} à supprimer ?',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               Text(

@@ -254,10 +254,7 @@ class GalerieTelephone implements Galerie {
 
   @override
   Future<Set<String>> mettreALaCorbeille(List<Photo> lot) async {
-    final entites = [
-      for (final photo in lot)
-        if (_entites[photo.id] case final entite?) entite,
-    ];
+    final entites = [for (final photo in lot) ?_entites[photo.id]];
     if (entites.isEmpty) return {};
     return (await PhotoManager.editor.android.moveToTrash(entites)).toSet();
   }

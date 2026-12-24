@@ -23,6 +23,7 @@ String photos(int n) => n > 1 ? '$n photos' : '$n photo';
 
 String poids(int octets) {
   final mo = octets / 1e6;
+  if (mo < .1) return '${(octets / 1e3).ceil()}\u00a0Ko';
   final (valeur, unite) = mo >= 1000 ? (mo / 1000, 'Go') : (mo, 'Mo');
   return '${valeur.toStringAsFixed(1).replaceAll('.', ',')}\u00a0$unite';
 }
@@ -49,6 +50,7 @@ ThemeData theme(Brightness luminosite) {
   return ThemeData(
     colorScheme: couleurs,
     scaffoldBackgroundColor: fond,
+    appBarTheme: AppBarTheme(backgroundColor: fond, scrolledUnderElevation: 0),
     textTheme: TextTheme(
       headlineLarge: TextStyle(
         fontSize: 32,
