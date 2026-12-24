@@ -13,7 +13,7 @@ void main() {
   test('le lecteur de vidéos ne transmet pas de mesures à Android', () {
     expect(manifeste, contains('android:name=".SansMesures"'));
     final code = File(
-      'android/app/src/main/kotlin/io/github/wezord/swipe_photos/SansMesures.kt',
+      'android/app/src/main/kotlin/io/github/wezord/photolege/SansMesures.kt',
     ).readAsStringSync();
     expect(code, contains('Context.MEDIA_METRICS_SERVICE) null'));
   });

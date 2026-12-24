@@ -1,4 +1,4 @@
-package io.github.wezord.swipe_photos
+package io.github.wezord.photolege
 
 import android.content.ContentResolver
 import android.net.Uri
@@ -19,7 +19,7 @@ class MainActivity : FlutterActivity() {
         val messager = flutterEngine.dartExecutor.binaryMessenger
         // Hors du fil de l'écran : une grande galerie peut être lente à lire.
         val file = messager.makeBackgroundTaskQueue()
-        MethodChannel(messager, "swipe_photos/galerie", StandardMethodCodec.INSTANCE, file)
+        MethodChannel(messager, "photolege/galerie", StandardMethodCodec.INSTANCE, file)
             .setMethodCallHandler { appel, reponse ->
                 val table = if (appel.arguments == "video") {
                     MediaStore.Video.Media.EXTERNAL_CONTENT_URI

@@ -17,7 +17,7 @@
 | 3 | Créer le compte et payer | 18 ans minimum, compte Google, accord de distribution, 25 $ [1] |
 | 4 | Prouver son identité | Google peut demander une pièce d'identité et une carte à son nom légal [1] |
 | 5 | Vérifier un téléphone | Application Play Console, téléphone physique non rooté, Android 10 ou plus récent ; moins d'une minute [4] |
-| 6 | Choisir le nom et l'identifiant de l'application | L'identifiant est **définitif** [5]. Aujourd'hui : `io.github.wezord.swipe_photos` |
+| 6 | Choisir le nom et l'identifiant de l'application | L'identifiant est **définitif** [5]. Aujourd'hui : `io.github.wezord.photolege` |
 | 7 | Créer et sauvegarder la clé | `securite/signature.md`. Ne jamais envoyer ni la clé ni le mot de passe |
 | 8 | Publier la politique de confidentialité | Page web publique, pas un PDF [6] |
 | 9 | Relire et envoyer les déclarations | C'est lui qui s'engage envers Google |
@@ -46,7 +46,7 @@
 
 **C. Demande de publication.** Google demande comment les testeurs ont été recrutés, ce qu'ils ont utilisé, leurs retours, ce qui a changé, le public visé et le nombre d'installations attendu [3].
 
-**Mauvaise surprise possible :** la clé de signature. Par défaut, Google en crée une. Un testeur qui a déjà l'APK actuel devra le désinstaller, et perdra ses choix, si la signature change. Pour garder la même clé partout, il faut en remettre une copie à Google avant un test ouvert ou une publication [11]. **À décider avant d'inviter quelqu'un.** Avant de désinstaller, vérifier la corbeille : ses photos ne seront plus suivies par l'application.
+**Mauvaise surprise possible :** la clé de signature. Par défaut, Google en crée une. Un testeur qui a déjà un APK devra le désinstaller, et perdra ses choix, si la signature change. Jusqu'à la version 0.3.4, l'identifiant était différent : l'ancienne application reste à côté de la nouvelle, à désinstaller aussi. Pour garder la même clé partout, il faut en remettre une copie à Google avant un test ouvert ou une publication [11]. **À décider avant d'inviter quelqu'un.** Avant de désinstaller, vérifier la corbeille : ses photos ne seront plus suivies par l'application.
 
 ## 5. Sans compte Play, ou sans nom public
 

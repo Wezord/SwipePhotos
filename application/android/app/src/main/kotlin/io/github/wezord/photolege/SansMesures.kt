@@ -1,4 +1,4 @@
-package io.github.wezord.swipe_photos
+package io.github.wezord.photolege
 
 import android.app.Application
 import android.content.Context
