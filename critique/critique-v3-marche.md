@@ -101,7 +101,7 @@ Demande : tester deux premières images auprès de vraies personnes, « Elle app
 
 Trois conditions, à faire valider par l'ingénieur :
 
-- **Pas de suggestion affichée sur une photo tirée au hasard.** C'est ce qui rend la réponse propre, plus que l'endroit du tirage. La maquette ne le garantit pas : une photo « au hasard » peut porter « Suggestion : supprimer ».
+- **Pas de suggestion affichée sur une photo tirée au hasard.** C'est ce qui rend la réponse propre, plus que l'endroit du tirage. Rien ne l'empêche dans le code de la maquette (`sugg` ne regarde pas si la photo vient du hasard). Je ne l'ai pas vu se produire dans deux parcours complets.
 - **Enregistrer le mode de tri et le mois** avec chaque décision, et comparer les méthodes à l'intérieur d'un même mois.
 - **Ne rien conclure sur toute la galerie** depuis ces données : les gens commencent par les mois récents et s'arrêtent souvent avant la fin (supposé).
 
