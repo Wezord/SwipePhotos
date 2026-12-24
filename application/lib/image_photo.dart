@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'galerie.dart';
 
@@ -32,34 +32,34 @@ class _ImagePhotoState extends State<ImagePhoto> {
 
   @override
   Widget build(BuildContext context) => FutureBuilder(
-        future: _octets,
-        builder: (context, s) {
-          final fond = Theme.of(context).colorScheme.surfaceContainerHighest;
-          final octets = s.data;
-          if (octets != null) {
-            return Image.memory(
-              octets,
-              fit: BoxFit.contain,
-              gaplessPlayback: true,
-              excludeFromSemantics: true,
-              errorBuilder: (_, _, _) => _illisible(fond),
-            );
-          }
-          return s.connectionState == ConnectionState.done
-              ? _illisible(fond)
-              : ColoredBox(color: fond, child: const SizedBox.expand());
-        },
-      );
+    future: _octets,
+    builder: (context, s) {
+      final fond = Theme.of(context).colorScheme.surfaceContainerHighest;
+      final octets = s.data;
+      if (octets != null) {
+        return Image.memory(
+          octets,
+          fit: BoxFit.contain,
+          gaplessPlayback: true,
+          excludeFromSemantics: true,
+          errorBuilder: (_, _, _) => _illisible(fond),
+        );
+      }
+      return s.connectionState == ConnectionState.done
+          ? _illisible(fond)
+          : ColoredBox(color: fond, child: const SizedBox.expand());
+    },
+  );
 
   Widget _illisible(Color fond) => ColoredBox(
-        color: fond,
-        child: const Center(
-          child: Padding(
-            padding: EdgeInsets.all(8),
-            child: Text('Aperçu impossible', textAlign: TextAlign.center),
-          ),
-        ),
-      );
+    color: fond,
+    child: const Center(
+      child: Padding(
+        padding: EdgeInsets.all(8),
+        child: Text('Aperçu impossible', textAlign: TextAlign.center),
+      ),
+    ),
+  );
 }
 
 /// La photo en plein écran, avec zoom à deux doigts.

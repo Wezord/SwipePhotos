@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../carte.dart';
 import '../tri.dart';
@@ -20,24 +20,24 @@ class PageMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(22),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 14,
-                children: [
-                  ?entete,
-                  Text(titre, style: Theme.of(context).textTheme.headlineLarge),
-                  for (final t in textes) Text(t),
-                  ...actions,
-                ],
-              ),
-            ),
+    body: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(22),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 14,
+            children: [
+              ?entete,
+              Text(titre, style: Theme.of(context).textTheme.headlineLarge),
+              for (final t in textes) Text(t),
+              ...actions,
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class EcranAccueil extends StatelessWidget {
@@ -46,34 +46,34 @@ class EcranAccueil extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PageMessage(
-        entete: const Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 40,
-          children: [
-            SizedBox.square(
-              dimension: 110,
-              child: CustomPaint(painter: Crayon(croix: true, trace: 1)),
-            ),
-            SizedBox.square(
-              dimension: 110,
-              child: CustomPaint(painter: Crayon(croix: false, trace: 1)),
-            ),
-          ],
+    entete: const Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: 40,
+      children: [
+        SizedBox.square(
+          dimension: 110,
+          child: CustomPaint(painter: Crayon(croix: true, trace: 1)),
         ),
-        titre: 'Faites de la place sur votre téléphone',
-        textes: const [
-          'Triez vos photos d’un geste : à gauche, vous supprimez ; à droite, '
-              'vous gardez.',
-          'Vos photos restent sur votre téléphone. Elles ne sont envoyées '
-              'nulle part.',
-        ],
-        actions: [
-          FilledButton(
-            onPressed: tri.demanderAcces,
-            child: const Text('Commencer'),
-          ),
-        ],
-      );
+        SizedBox.square(
+          dimension: 110,
+          child: CustomPaint(painter: Crayon(croix: false, trace: 1)),
+        ),
+      ],
+    ),
+    titre: 'Faites de la place sur votre téléphone',
+    textes: const [
+      'Triez vos photos d’un geste : à gauche, vous supprimez ; à droite, '
+          'vous gardez.',
+      'Vos photos restent sur votre téléphone. Elles ne sont envoyées '
+          'nulle part.',
+    ],
+    actions: [
+      FilledButton(
+        onPressed: tri.demanderAcces,
+        child: const Text('Commencer'),
+      ),
+    ],
+  );
 }
 
 class EcranRefus extends StatelessWidget {
@@ -82,19 +82,19 @@ class EcranRefus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PageMessage(
-        titre: 'Aucune photo à trier pour l’instant',
-        textes: const [
-          'L’application a besoin de voir vos photos pour vous les présenter '
-              'une par une. Rien n’est supprimé sans votre accord.',
-          'Dans les réglages, touchez « Autorisations », puis « Photos ».',
-        ],
-        actions: [
-          FilledButton(
-            onPressed: tri.galerie.ouvrirReglages,
-            child: const Text('Ouvrir les réglages'),
-          ),
-        ],
-      );
+    titre: 'Aucune photo à trier pour l’instant',
+    textes: const [
+      'L’application a besoin de voir vos photos pour vous les présenter '
+          'une par une. Rien n’est supprimé sans votre accord.',
+      'Dans les réglages, touchez « Autorisations », puis « Photos ».',
+    ],
+    actions: [
+      FilledButton(
+        onPressed: tri.galerie.ouvrirReglages,
+        child: const Text('Ouvrir les réglages'),
+      ),
+    ],
+  );
 }
 
 class EcranErreur extends StatelessWidget {
@@ -103,13 +103,10 @@ class EcranErreur extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PageMessage(
-        titre: 'Impossible de lire vos photos',
-        textes: const ['Aucune photo n’a été modifiée.'],
-        actions: [
-          FilledButton(
-            onPressed: tri.demarrer,
-            child: const Text('Réessayer'),
-          ),
-        ],
-      );
+    titre: 'Impossible de lire vos photos',
+    textes: const ['Aucune photo n’a été modifiée.'],
+    actions: [
+      FilledButton(onPressed: tri.demarrer, child: const Text('Réessayer')),
+    ],
+  );
 }

@@ -1,9 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../apparence.dart';
+import '../apprentissage.dart';
 import '../carte.dart';
+import '../galerie.dart';
 import '../tri.dart';
 import 'accueil.dart';
+import 'habitudes.dart';
 import 'relecture.dart';
 
 class EcranTri extends StatefulWidget {
@@ -15,28 +19,85 @@ class EcranTri extends StatefulWidget {
 }
 
 class _EcranTriState extends State<EcranTri> {
-  var _carte = GlobalKey<CarteState>();
-  String? _affichee;
+  final _enVol = <({Photo photo, Offset depart, bool supprimer})>[];
+  bool _questionOuverte = false;
 
   Tri get tri => widget.tri;
 
-  void _relire() => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => EcranRelecture(tri)),
+  void _choisir(Photo photo, Offset depart, {required bool supprimer}) {
+    if (!tri.choisir(photo, supprimer: supprimer)) return;
+    HapticFeedback.selectionClick();
+    if (!MediaQuery.disableAnimationsOf(context)) {
+      setState(
+        () => _enVol.add((photo: photo, depart: depart, supprimer: supprimer)),
       );
+    }
+    final type = tri.question;
+    if (type != null) _demander(type);
+  }
+
+  Future<void> _demander(TypePhoto type) async {
+    if (_questionOuverte) return;
+    _questionOuverte = true;
+    final c = tri.comptage(type);
+    final oui = await showModalBottomSheet<bool>(
+      context: context,
+      isDismissible: false,
+      enableDrag: false,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: [
+              Text(
+                'Voulez-vous être averti quand une photo ressemble à '
+                'celles-ci ?',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              Text(
+                'Vous avez supprimé ${c.supprimees} ${nomType(type)} sur '
+                '${c.total}. L’application peut vous signaler les suivantes. '
+                'Vous déciderez à chaque fois.',
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                child: const Text('Oui, me les signaler'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text('Non merci'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    _questionOuverte = false;
+    // Le bouton retour ferme sans répondre : la question reviendra.
+    if (oui != null) tri.repondre(type, oui ? Reponse.oui : Reponse.non);
+  }
+
+  void _habitudes() => Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => EcranHabitudes(tri)));
+
+  void _relire() => Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => EcranRelecture(tri)));
 
   @override
   Widget build(BuildContext context) {
     final photo = tri.courante;
     final liste = tri.liste;
     if (photo == null) return _fini(liste.length);
-    // Une nouvelle clé par photo : la carte repart toujours du centre.
-    if (_affichee != photo.id) {
-      _affichee = photo.id;
-      _carte = GlobalKey<CarteState>();
-    }
     final petit = Theme.of(context).textTheme.bodySmall;
     final poidsPhoto = tri.poidsConnu(photo);
     final suivante = tri.suivante;
+    final raison = tri.suggestion;
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -45,7 +106,11 @@ class _EcranTriState extends State<EcranTri> {
               padding: const EdgeInsets.all(8),
               child: Row(
                 children: [
-                  const SizedBox(width: 48),
+                  IconButton(
+                    onPressed: _habitudes,
+                    icon: const Icon(Icons.tune),
+                    tooltip: 'Vos habitudes',
+                  ),
                   Expanded(
                     child: Column(
                       children: [
@@ -102,21 +167,57 @@ class _EcranTriState extends State<EcranTri> {
                       image: true,
                       label: 'Photo du ${jour(photo.date)}',
                       child: Carte(
-                        key: _carte,
                         galerie: tri.galerie,
                         photo: photo,
-                        quandChoisi: tri.choisir,
+                        quandChoisi: _choisir,
                       ),
                     ),
+                    for (final v in _enVol)
+                      CarteQuiPart(
+                        key: ObjectKey(v),
+                        galerie: tri.galerie,
+                        photo: v.photo,
+                        depart: v.depart,
+                        supprimer: v.supprimer,
+                        quandPartie: () => setState(() => _enVol.remove(v)),
+                      ),
                   ],
                 ),
               ),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            if (raison != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      const TextSpan(
+                        text: 'Suggestion : supprimer. ',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      TextSpan(
+                        text:
+                            'Vous avez supprimé ${raison.supprimees} '
+                            '${nomType(photo.type)} sur ${raison.total}.',
+                      ),
+                    ],
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            Wrap(
+              alignment: WrapAlignment.center,
               children: [
+                if (raison != null)
+                  TextButton(
+                    onPressed: _habitudes,
+                    child: const Text('Corriger'),
+                  ),
                 if (tri.restantes > 1)
-                  TextButton(onPressed: tri.passer, child: const Text('Passer')),
+                  TextButton(
+                    onPressed: tri.passer,
+                    child: const Text('Passer'),
+                  ),
                 if (tri.partiel)
                   TextButton(
                     onPressed: tri.choisirPhotos,
@@ -133,7 +234,7 @@ class _EcranTriState extends State<EcranTri> {
                     child: FilledButton.icon(
                       style: boutonCouleur(rouge),
                       onPressed: () =>
-                          _carte.currentState?.partir(supprimer: true),
+                          _choisir(photo, Offset.zero, supprimer: true),
                       icon: const Marque(croix: true, couleur: Colors.white),
                       label: const Text('Supprimer'),
                     ),
@@ -142,7 +243,7 @@ class _EcranTriState extends State<EcranTri> {
                     child: FilledButton.icon(
                       style: boutonCouleur(bleu),
                       onPressed: () =>
-                          _carte.currentState?.partir(supprimer: false),
+                          _choisir(photo, Offset.zero, supprimer: false),
                       icon: const Marque(croix: false, couleur: Colors.white),
                       label: const Text('Garder'),
                     ),
@@ -158,58 +259,55 @@ class _EcranTriState extends State<EcranTri> {
   }
 
   Widget _bas(int nombre, TextStyle? petit) => ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 72),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 12, 8),
-          child: nombre == 0
-              ? Center(
+    constraints: const BoxConstraints(minHeight: 72),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 12, 8),
+      child: nombre == 0
+          ? Center(
+              child: Text(
+                'Rien n’est supprimé tant que vous n’avez pas confirmé.',
+                textAlign: TextAlign.center,
+                style: petit,
+              ),
+            )
+          : Row(
+              children: [
+                Expanded(
                   child: Text(
-                    'Rien n’est supprimé tant que vous n’avez pas confirmé.',
-                    textAlign: TextAlign.center,
-                    style: petit,
+                    '${photos(nombre)} à supprimer, '
+                    'environ ${poids(tri.poidsDe(tri.liste))}',
                   ),
-                )
-              : Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${photos(nombre)} à supprimer, '
-                        'environ ${poids(tri.poidsDe(tri.liste))}',
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: _relire,
-                      child: const Text('Vérifier'),
-                    ),
-                  ],
                 ),
-        ),
-      );
+                TextButton(onPressed: _relire, child: const Text('Vérifier')),
+              ],
+            ),
+    ),
+  );
 
   Widget _fini(int nombre) => PageMessage(
-        titre: 'Tout est trié',
-        textes: [
-          nombre > 0
-              ? 'Il reste à confirmer la suppression de ${photos(nombre)}.'
-              : 'Aucune photo n’attend votre avis.',
-        ],
-        actions: [
-          if (nombre > 0)
-            FilledButton(
-              style: boutonCouleur(rouge),
-              onPressed: _relire,
-              child: const Text('Vérifier et supprimer'),
-            ),
-          if (tri.partiel)
-            TextButton(
-              onPressed: tri.choisirPhotos,
-              child: const Text('Choisir d’autres photos'),
-            ),
-          if (tri.peutAnnuler)
-            TextButton(
-              onPressed: tri.annuler,
-              child: const Text('Annuler le dernier choix'),
-            ),
-        ],
-      );
+    titre: 'Tout est trié',
+    textes: [
+      nombre > 0
+          ? 'Il reste à confirmer la suppression de ${photos(nombre)}.'
+          : 'Aucune photo n’attend votre avis.',
+    ],
+    actions: [
+      if (nombre > 0)
+        FilledButton(
+          style: boutonCouleur(rouge),
+          onPressed: _relire,
+          child: const Text('Vérifier et supprimer'),
+        ),
+      if (tri.partiel)
+        TextButton(
+          onPressed: tri.choisirPhotos,
+          child: const Text('Choisir d’autres photos'),
+        ),
+      if (tri.peutAnnuler)
+        TextButton(
+          onPressed: tri.annuler,
+          child: const Text('Annuler le dernier choix'),
+        ),
+    ],
+  );
 }

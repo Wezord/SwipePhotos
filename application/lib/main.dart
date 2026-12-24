@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'apparence.dart';
 import 'ecrans/accueil.dart';
@@ -42,21 +42,21 @@ class _ApplicationState extends State<Application> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Swipe Photo',
-        debugShowCheckedModeBanner: false,
-        theme: theme(Brightness.light),
-        darkTheme: theme(Brightness.dark),
-        home: ListenableBuilder(
-          listenable: widget.tri,
-          builder: (context, _) => switch (widget.tri.etat) {
-            Etat.demarrage => const Scaffold(
-                body: Center(child: CircularProgressIndicator()),
-              ),
-            Etat.accueil => EcranAccueil(widget.tri),
-            Etat.refus => EcranRefus(widget.tri),
-            Etat.erreur => EcranErreur(widget.tri),
-            Etat.pret => EcranTri(widget.tri),
-          },
+    title: 'Swipe Photo',
+    debugShowCheckedModeBanner: false,
+    theme: theme(Brightness.light),
+    darkTheme: theme(Brightness.dark),
+    home: ListenableBuilder(
+      listenable: widget.tri,
+      builder: (context, _) => switch (widget.tri.etat) {
+        Etat.demarrage => const Scaffold(
+          body: Center(child: CircularProgressIndicator()),
         ),
-      );
+        Etat.accueil => EcranAccueil(widget.tri),
+        Etat.refus => EcranRefus(widget.tri),
+        Etat.erreur => EcranErreur(widget.tri),
+        Etat.pret => EcranTri(widget.tri),
+      },
+    ),
+  );
 }

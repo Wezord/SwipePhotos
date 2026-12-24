@@ -1,7 +1,9 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 
 import 'package:photo_manager/photo_manager.dart';
+
+import 'apprentissage.dart';
 
 /// Une photo de la galerie, sans dépendance à la bibliothèque utilisée.
 class Photo {
@@ -10,12 +12,16 @@ class Photo {
     required this.date,
     required this.largeur,
     required this.hauteur,
+    this.type = TypePhoto.autre,
+    this.favori = false,
   });
 
   final String id;
   final DateTime date;
   final int largeur;
   final int hauteur;
+  final TypePhoto type;
+  final bool favori;
 
   double get proportions =>
       largeur > 0 && hauteur > 0 ? largeur / hauteur : 3 / 4;
@@ -40,7 +46,12 @@ abstract class Galerie {
   Future<List<Photo>> photos();
   Future<int> poids(Photo photo);
   Future<Uint8List?> miniature(Photo photo, int cotePx);
-  Future<bool> existe(Photo photo);
+
+  /// Vrai si la photo est toujours là, lisible, et n'a pas changé.
+  Future<bool> intacte(Photo photo);
+
+  /// Vrai si la photo n'est plus dans la galerie, corbeille mise à part.
+  Future<bool> partie(Photo photo);
 
   /// Demande au système de mettre [lot] à la corbeille, avec sa confirmation.
   /// Rend les identifiants acceptés ; vide si la personne refuse.
@@ -54,15 +65,15 @@ class GalerieTelephone implements Galerie {
       mediaLocation: false,
     ),
   );
-  static const _page = 500;
+  static const _page = 2000;
 
   final _entites = <String, AssetEntity>{};
 
   Acces _lire(PermissionState etat) => switch (etat) {
-        PermissionState.authorized => Acces.complet,
-        PermissionState.limited => Acces.partiel,
-        _ => Acces.refuse,
-      };
+    PermissionState.authorized => Acces.complet,
+    PermissionState.limited => Acces.partiel,
+    _ => Acces.refuse,
+  };
 
   @override
   Future<Acces> acces() async =>
@@ -107,23 +118,43 @@ class GalerieTelephone implements Galerie {
     _entites
       ..clear()
       ..addAll(trouvees);
-    return [
-      for (final e in trouvees.values)
-        Photo(
-          id: e.id,
-          date: e.createDateTime,
-          largeur: e.orientatedWidth,
-          hauteur: e.orientatedHeight,
-        ),
-    ];
+    // Le système trie par date d'ajout, l'écran montre la date de prise de vue.
+    return trouvees.values.map(_photo).toList()
+      ..sort((a, b) => b.date.compareTo(a.date));
   }
+
+  static Photo _photo(AssetEntity e) => Photo(
+    id: e.id,
+    date: e.createDateTime,
+    largeur: e.orientatedWidth,
+    hauteur: e.orientatedHeight,
+    type: typeDepuisDossier(e.relativePath),
+    favori: e.isFavorite,
+  );
 
   @override
   Future<int> poids(Photo photo) async =>
       await _entites[photo.id]?.fileSize ?? 0;
 
+  /// Les dernières grandes images, pour que la carte du dessous passe dessus
+  /// sans clignoter.
+  final _recentes = <String, Uint8List>{};
+
   @override
-  Future<Uint8List?> miniature(Photo photo, int cotePx) async {
+  Future<Uint8List?> miniature(Photo photo, int cotePx) {
+    final cle = '${photo.empreinte}|$cotePx';
+    final connue = _recentes[cle];
+    if (connue != null) return SynchronousFuture(connue);
+    return _lireMiniature(photo, cotePx).then((octets) {
+      if (octets != null && cotePx >= 1000) {
+        _recentes[cle] = octets;
+        if (_recentes.length > 6) _recentes.remove(_recentes.keys.first);
+      }
+      return octets;
+    });
+  }
+
+  Future<Uint8List?> _lireMiniature(Photo photo, int cotePx) async {
     // On demande une image aux proportions de la photo, jamais recadrée.
     final p = photo.proportions;
     final taille = p >= 1
@@ -133,8 +164,18 @@ class GalerieTelephone implements Galerie {
   }
 
   @override
-  Future<bool> existe(Photo photo) async =>
-      await _entites[photo.id]?.exists ?? false;
+  Future<bool> intacte(Photo photo) async {
+    // Rend nul si le fichier manque : une seule entrée sans fichier ferait
+    // échouer toute la demande.
+    final entite = await AssetEntity.fromId(photo.id);
+    return entite != null &&
+        !entite.isTrashed &&
+        _photo(entite).empreinte == photo.empreinte;
+  }
+
+  @override
+  Future<bool> partie(Photo photo) async =>
+      !await PhotoManager.plugin.assetExistsWithId(photo.id);
 
   @override
   Future<Set<String>> mettreALaCorbeille(List<Photo> lot) async {

@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'apprentissage.dart';
 
 const rouge = Color(0xFFCF2318);
 const bleu = Color(0xFF1B48C4);
@@ -10,6 +12,12 @@ const _mois = [
 
 String jour(DateTime d) =>
     '${d.day == 1 ? '1er' : d.day} ${_mois[d.month - 1]} ${d.year}';
+
+/// « captures d'écran », au pluriel.
+String nomType(TypePhoto type) => switch (type) {
+  TypePhoto.capture => 'captures d’écran',
+  TypePhoto.autre => 'autres photos',
+};
 
 String photos(int n) => n > 1 ? '$n photos' : '$n photo';
 
@@ -24,17 +32,18 @@ ThemeData theme(Brightness luminosite) {
   final fond = sombre ? const Color(0xFF161719) : Colors.white;
   final encre = sombre ? const Color(0xFFF3F3F1) : const Color(0xFF17181A);
   final doux = sombre ? const Color(0xFFA9ADB3) : const Color(0xFF595D63);
-  final couleurs = ColorScheme.fromSeed(
-    seedColor: bleu,
-    brightness: luminosite,
-  ).copyWith(
-    surface: fond,
-    onSurface: encre,
-    onSurfaceVariant: doux,
-    surfaceContainerHighest:
-        sombre ? const Color(0xFF232528) : const Color(0xFFF0F1F2),
-    outlineVariant: sombre ? const Color(0xFF34373B) : const Color(0xFFDCDEE1),
-  );
+  final couleurs = ColorScheme.fromSeed(seedColor: bleu, brightness: luminosite)
+      .copyWith(
+        surface: fond,
+        onSurface: encre,
+        onSurfaceVariant: doux,
+        surfaceContainerHighest: sombre
+            ? const Color(0xFF232528)
+            : const Color(0xFFF0F1F2),
+        outlineVariant: sombre
+            ? const Color(0xFF34373B)
+            : const Color(0xFFDCDEE1),
+      );
   final forme = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
   const texteBouton = TextStyle(fontSize: 17, fontWeight: FontWeight.w700);
   return ThemeData(
@@ -42,10 +51,16 @@ ThemeData theme(Brightness luminosite) {
     scaffoldBackgroundColor: fond,
     textTheme: TextTheme(
       headlineLarge: TextStyle(
-        fontSize: 32, height: 1.1, fontWeight: FontWeight.w800, color: encre, //
+        fontSize: 32,
+        height: 1.1,
+        fontWeight: FontWeight.w800,
+        color: encre, //
       ),
-      titleMedium:
-          TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: encre),
+      titleMedium: TextStyle(
+        fontSize: 19,
+        fontWeight: FontWeight.w700,
+        color: encre,
+      ),
       bodyMedium: TextStyle(fontSize: 16, height: 1.45, color: encre),
       bodySmall: TextStyle(fontSize: 14, height: 1.35, color: doux),
     ),
@@ -69,6 +84,6 @@ ThemeData theme(Brightness luminosite) {
 }
 
 ButtonStyle boutonCouleur(Color couleur) => FilledButton.styleFrom(
-      backgroundColor: couleur,
-      foregroundColor: Colors.white,
-    );
+  backgroundColor: couleur,
+  foregroundColor: Colors.white,
+);
