@@ -1,0 +1,110 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'apparence.dart';
+import 'galerie.dart';
+import 'image_photo.dart';
+
+const grillePhotos = SliverGridDelegateWithFixedCrossAxisCount(
+  crossAxisCount: 2,
+  childAspectRatio: 3 / 4,
+  mainAxisSpacing: 8,
+  crossAxisSpacing: 8,
+);
+
+/// Une photo entière dans une grille, avec un bouton dans le coin.
+class CasePhoto extends StatelessWidget {
+  const CasePhoto({
+    super.key,
+    required this.galerie,
+    required this.photo,
+    required this.icone,
+    required this.action,
+    required this.quandTouchee,
+    this.active = true,
+    this.entouree = false,
+  });
+
+  final Galerie galerie;
+  final Photo photo;
+  final Widget icone;
+  final String action;
+  final VoidCallback quandTouchee;
+  final bool active;
+  final bool entouree;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(6),
+      border: Border.all(color: entouree ? bleu : Colors.transparent, width: 3),
+    ),
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        Semantics(
+          button: true,
+          label: 'Agrandir la photo du ${jour(photo.date)}',
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: active ? () => agrandir(context, galerie, photo) : null,
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: ImagePhoto(galerie, photo, cote: 512),
+            ),
+          ),
+        ),
+        Positioned(
+          right: 2,
+          bottom: 2,
+          child: IconButton(
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: const Color(0xFF17181A),
+              minimumSize: const Size(48, 48),
+            ),
+            tooltip: action,
+            onPressed: active ? quandTouchee : null,
+            icon: icone,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Prévient une fois, quand la fin d'une liste a été atteinte (ou tout de
+/// suite si elle tient à l'écran).
+class JusquAuBout extends StatefulWidget {
+  const JusquAuBout({super.key, required this.quandVu, required this.child});
+
+  final VoidCallback quandVu;
+  final Widget child;
+
+  @override
+  State<JusquAuBout> createState() => _JusquAuBoutState();
+}
+
+class _JusquAuBoutState extends State<JusquAuBout> {
+  bool _vu = false;
+
+  bool _regarder(ScrollMetrics m) {
+    if (!_vu && m.axis == Axis.vertical && m.extentAfter < 24) {
+      _vu = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.quandVu();
+      });
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: (n) => _regarder(n.metrics),
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (n) => _regarder(n.metrics),
+          child: widget.child,
+        ),
+      );
+}

@@ -79,6 +79,13 @@ class Tri extends ChangeNotifier {
   final _poids = <String, int>{};
   var _habitudes = Apprentissage();
 
+  /// Photos mises à la corbeille par l'application et qui y sont encore.
+  final _corbeille = <Photo>[];
+  List<Photo> get corbeille => List.unmodifiable(_corbeille);
+
+  /// Place rendue par des suppressions définitives confirmées.
+  int octetsLiberes = 0;
+
   /// Choix sur des photos que l'on ne voit pas en ce moment (accès partiel,
   /// carte SD retirée). Réécrits tels quels pour ne pas les perdre.
   final _ailleurs = <String, bool>{};
@@ -215,6 +222,7 @@ class Tri extends ChangeNotifier {
       await _ecriture;
       final enregistres = await memoire.lire();
       _habitudes = Apprentissage.depuisJson(await memoire.lireHabitudes());
+      await _lireCorbeille();
       partiel = acces == Acces.partiel;
       _photos
         ..clear()
@@ -246,6 +254,29 @@ class Tri extends ChangeNotifier {
       occupe = false;
       notifyListeners();
     }
+  }
+
+  Future<void> _lireCorbeille() async {
+    final json = await memoire.lireCorbeille();
+    final lues = <Photo>[];
+    if (json is Map) {
+      if (json['liberes'] case final int octets) octetsLiberes = octets;
+      if (json['photos'] case final List liste) {
+        for (final entree in liste) {
+          final photo = Photo.depuisJson(entree);
+          if (photo == null) continue;
+          lues.add(photo);
+          if (entree case {'octets': final int octets}) {
+            _poids[photo.id] = octets;
+          }
+        }
+      }
+    }
+    // Le système vide sa corbeille tout seul, et l'utilisateur peut le faire.
+    final presentes = await _filtrer(lues, galerie.dansLaCorbeille);
+    _corbeille
+      ..clear()
+      ..addAll(presentes);
   }
 
   // Tri.
@@ -339,6 +370,7 @@ class Tri extends ChangeNotifier {
         for (final photo in confirmees) {
           parties.add(photo);
           _choix.remove(photo.id);
+          _corbeille.add(photo);
         }
       }
     } on Object catch (e) {
@@ -358,6 +390,59 @@ class Tri extends ChangeNotifier {
       incertaines: incertaines,
       erreur: erreur,
     );
+  }
+
+  /// Remet [photos] dans la galerie. Rend le nombre de photos retrouvées.
+  Future<int> restaurer(
+    List<Photo> photos,
+  ) => _surLaCorbeille(photos, galerie.restaurer, galerie.intacte, (photo) {
+    // Une photo reprise est une photo gardée, et l'application en tient compte.
+    _photos[photo.id] = photo;
+    _choix[photo.id] = false;
+    _habitudes.changer(photo.empreinte, supprimer: false);
+  });
+
+  /// IRRÉVERSIBLE. Efface les photos [vues] de la corbeille.
+  Future<int> effacer(List<Photo> vues) => _surLaCorbeille(
+    vues,
+    galerie.effacer,
+    (p) async => !await galerie.dansLaCorbeille(p) && await galerie.partie(p),
+    (photo) => octetsLiberes += _poids[photo.id] ?? 0,
+  );
+
+  Future<int> _surLaCorbeille(
+    List<Photo> photos,
+    Future<Set<String>> Function(List<Photo>) demander,
+    Future<bool> Function(Photo) verifier,
+    void Function(Photo) appliquer,
+  ) async {
+    if (occupe) return 0;
+    occupe = true;
+    notifyListeners();
+    var nombre = 0;
+    try {
+      final demandees = photos.where(_corbeille.contains).toList();
+      for (var i = 0; i < demandees.length; i += tailleLot) {
+        final lot = demandees.skip(i).take(tailleLot).toList();
+        final ids = await demander(lot);
+        if (ids.isEmpty) break;
+        final faites = await _filtrer(
+          lot.where((p) => ids.contains(p.id)).toList(),
+          verifier,
+        );
+        for (final photo in faites) {
+          _corbeille.remove(photo);
+          appliquer(photo);
+          nombre++;
+        }
+      }
+    } on Object catch (e) {
+      debugPrint('Corbeille : $e');
+    }
+    occupe = false;
+    _enregistrer();
+    notifyListeners();
+    return nombre;
   }
 
   /// Quelques vérifications à la fois. Un échec compte comme un non.
@@ -418,6 +503,13 @@ class Tri extends ChangeNotifier {
           for (final c in _choix.entries) _photos[c.key]!.empreinte: c.value,
         });
         await memoire.ecrireHabitudes(_habitudes.versJson());
+        await memoire.ecrireCorbeille({
+          'liberes': octetsLiberes,
+          'photos': [
+            for (final p in _corbeille)
+              {...p.versJson(), 'octets': _poids[p.id] ?? 0},
+          ],
+        });
       } on Object catch (e) {
         debugPrint('Choix non enregistrés : $e');
       }

@@ -8,6 +8,7 @@ import '../galerie.dart';
 import '../tri.dart';
 import 'accueil.dart';
 import 'habitudes.dart';
+import 'mes_photos.dart';
 import 'relecture.dart';
 
 class EcranTri extends StatefulWidget {
@@ -85,6 +86,10 @@ class _EcranTriState extends State<EcranTri> {
     context,
   ).push(MaterialPageRoute<void>(builder: (_) => EcranHabitudes(tri)));
 
+  void _mesPhotos() => Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => EcranMesPhotos(tri)));
+
   void _relire() => Navigator.of(
     context,
   ).push(MaterialPageRoute<void>(builder: (_) => EcranRelecture(tri)));
@@ -107,9 +112,9 @@ class _EcranTriState extends State<EcranTri> {
               child: Row(
                 children: [
                   IconButton(
-                    onPressed: _habitudes,
-                    icon: const Icon(Icons.tune),
-                    tooltip: 'Vos habitudes',
+                    onPressed: _mesPhotos,
+                    icon: const Icon(Icons.grid_view),
+                    tooltip: 'Vos photos',
                   ),
                   Expanded(
                     child: Column(
@@ -303,6 +308,7 @@ class _EcranTriState extends State<EcranTri> {
           onPressed: tri.choisirPhotos,
           child: const Text('Choisir d’autres photos'),
         ),
+      TextButton(onPressed: _mesPhotos, child: const Text('Vos photos')),
       if (tri.peutAnnuler)
         TextButton(
           onPressed: tri.annuler,

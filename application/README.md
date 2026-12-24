@@ -12,7 +12,8 @@ Photos seulement. Glisser à gauche met la photo dans une liste ; rien ne bouge 
 | `lib/memoire.dart` | Choix et habitudes gardés entre deux ouvertures |
 | `lib/carte.dart` | Le geste, la carte qui part, les marques au crayon |
 | `lib/image_photo.dart` | Image d'une photo et plein écran |
-| `lib/ecrans/` | Accueil, tri, relecture et bilan, habitudes |
+| `lib/case_photo.dart` | Case d'une grille, et « a-t-on tout vu ? » |
+| `lib/ecrans/` | Accueil, tri, relecture et bilan, corbeille, vos photos, habitudes |
 | `test/tri_test.dart` | Sûreté de la suppression et parcours, avec une fausse galerie |
 | `test/apprentissage_test.dart` | Règles des suggestions |
 
@@ -22,6 +23,8 @@ Photos seulement. Glisser à gauche met la photo dans une liste ; rien ne bouge 
 2. Seules les photos montrées dans la relecture peuvent partir.
 3. Juste avant la demande, chaque photo est relue : absente, sans fichier ou modifiée, elle est laissée de côté.
 4. Une photo est annoncée « à la corbeille » si le système l'a acceptée **et** si elle a quitté la galerie.
+5. Le bouton « Supprimer » n'apparaît qu'après avoir fait défiler toute la liste.
+6. « Supprimer définitivement » ne touche que des photos déjà à la corbeille, et lui seul compte comme place libérée.
 
 ## Lancer
 

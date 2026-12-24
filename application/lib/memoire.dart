@@ -11,11 +11,16 @@ abstract class Memoire {
   Future<void> ecrire(Map<String, bool> choix);
   Future<Object?> lireHabitudes();
   Future<void> ecrireHabitudes(Object habitudes);
+
+  /// Photos envoyées à la corbeille par l'application, et place libérée.
+  Future<Object?> lireCorbeille();
+  Future<void> ecrireCorbeille(Object corbeille);
 }
 
 class MemoireTelephone implements Memoire {
   static const _cle = 'choix_v1';
   static const _cleHabitudes = 'habitudes_v1';
+  static const _cleCorbeille = 'corbeille_v1';
   final _prefs = SharedPreferencesAsync();
 
   @override
@@ -34,9 +39,8 @@ class MemoireTelephone implements Memoire {
   Future<void> ecrire(Map<String, bool> choix) =>
       _prefs.setString(_cle, jsonEncode(choix));
 
-  @override
-  Future<Object?> lireHabitudes() async {
-    final texte = await _prefs.getString(_cleHabitudes);
+  Future<Object?> _lire(String cle) async {
+    final texte = await _prefs.getString(cle);
     if (texte == null) return null;
     try {
       return jsonDecode(texte);
@@ -46,6 +50,16 @@ class MemoireTelephone implements Memoire {
   }
 
   @override
+  Future<Object?> lireHabitudes() => _lire(_cleHabitudes);
+
+  @override
   Future<void> ecrireHabitudes(Object habitudes) =>
       _prefs.setString(_cleHabitudes, jsonEncode(habitudes));
+
+  @override
+  Future<Object?> lireCorbeille() => _lire(_cleCorbeille);
+
+  @override
+  Future<void> ecrireCorbeille(Object corbeille) =>
+      _prefs.setString(_cleCorbeille, jsonEncode(corbeille));
 }

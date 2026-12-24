@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
+import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:swipe_photos/apprentissage.dart';
@@ -33,6 +34,8 @@ class FausseGalerie implements Galerie {
   Set<String> orphelines = {};
   Completer<void>? attente;
   final demandes = <List<String>>[];
+  List<Photo> corbeille = [];
+  final effacees = <List<String>>[];
 
   @override
   Future<Acces> acces() async => droit;
@@ -72,13 +75,43 @@ class FausseGalerie implements Galerie {
       for (final p in contenu)
         if (!demandees.contains(p.id) || recalcitrantes.contains(p.id)) p,
     ];
+    corbeille = [
+      ...corbeille,
+      for (final p in lot)
+        if (!recalcitrantes.contains(p.id)) p,
+    ];
     return demandees;
+  }
+
+  @override
+  Future<bool> dansLaCorbeille(Photo photo) async =>
+      corbeille.any((p) => p.empreinte == photo.empreinte);
+
+  @override
+  Future<Set<String>> restaurer(List<Photo> lot) async {
+    if (!accepte) return {};
+    contenu = [...contenu, ...lot];
+    corbeille = corbeille.where((p) => !ids(lot).contains(p.id)).toList();
+    return ids(lot).toSet();
+  }
+
+  @override
+  Future<Set<String>> effacer(List<Photo> lot) async {
+    effacees.add(ids(lot));
+    if (!accepte) return {};
+    corbeille = corbeille.where((p) => !ids(lot).contains(p.id)).toList();
+    return ids(lot).toSet();
   }
 }
 
 class FausseMemoire implements Memoire {
   Map<String, bool> choix = {};
   Object? habitudes;
+  Object? corbeille;
+  @override
+  Future<Object?> lireCorbeille() async => corbeille;
+  @override
+  Future<void> ecrireCorbeille(Object c) async => corbeille = c;
   @override
   Future<Map<String, bool>> lire() async => {...choix};
   @override
@@ -90,6 +123,14 @@ class FausseMemoire implements Memoire {
 }
 
 List<String> ids(Iterable<Photo> l) => [for (final p in l) p.id];
+
+/// Un écran de téléphone courant, plutôt que le carré large par défaut.
+void telephone(WidgetTester t) {
+  t.view
+    ..devicePixelRatio = 1
+    ..physicalSize = const Size(393, 852);
+  addTearDown(t.view.reset);
+}
 
 void main() {
   late FausseGalerie galerie;
@@ -325,6 +366,52 @@ void main() {
     expect(mois, [...mois]..sort((a, b) => b - a));
   });
 
+  group('corbeille', () {
+    test(
+      'la place n’est libérée qu’après une suppression définitive',
+      () async {
+        await preparer(3);
+        swipe(true);
+        swipe(true);
+        await toutSupprimer();
+        expect(tri.corbeille, hasLength(2));
+        expect(tri.octetsLiberes, 0);
+        expect(galerie.effacees, isEmpty);
+        galerie.accepte = false;
+        expect(await tri.effacer(tri.corbeille), 0);
+        expect((tri.corbeille.length, tri.octetsLiberes), (2, 0));
+        galerie.accepte = true;
+        await pumpEventQueue();
+        final suivant = nouveau(); // la corbeille survit au redémarrage
+        await suivant.demarrer();
+        expect(await suivant.effacer(suivant.corbeille), 2);
+        expect((suivant.corbeille.length, suivant.octetsLiberes), (0, 4000000));
+        expect(galerie.contenu, hasLength(1));
+      },
+    );
+
+    test('une photo reprise est gardée et ne revient pas au tri', () async {
+      await preparer(3, type: TypePhoto.capture);
+      final a = swipe(true);
+      await toutSupprimer();
+      expect(await tri.restaurer(tri.corbeille), 1);
+      expect(ids(galerie.contenu), contains(a));
+      expect(tri.corbeille, isEmpty);
+      expect(tri.comptage(TypePhoto.capture).gardees, 1);
+      await pumpEventQueue();
+      final suivant = nouveau();
+      await suivant.demarrer();
+      expect((suivant.restantes, suivant.liste.length), (2, 0));
+    });
+
+    test('seule une photo de la corbeille peut être effacée', () async {
+      await preparer(2);
+      swipe(true);
+      expect(await tri.effacer(tri.liste), 0);
+      expect(galerie.effacees, isEmpty);
+    });
+  });
+
   group('suggestions', () {
     Future<void> apprendre() async {
       await preparer(60, type: TypePhoto.capture);
@@ -347,8 +434,8 @@ void main() {
         while (tri.courante != null) {
           if (tri.suggestion != null) suggerees++;
           // Une suggestion seule ne marque jamais une photo.
-        expect(tri.aSupprimer(tri.courante!), isFalse);
-        swipe(true);
+          expect(tri.aSupprimer(tri.courante!), isFalse);
+          swipe(true);
         }
         expect(suggerees, greaterThan(5));
       },
@@ -414,6 +501,7 @@ void main() {
 
   testWidgets('parcours complet : glisser, vérifier, supprimer', (t) async {
     await preparer(3);
+    telephone(t);
     await t.pumpWidget(Application(tri));
     await t.pumpAndSettle();
     final a = tri.courante!.id;
@@ -432,8 +520,35 @@ void main() {
     expect(ids(galerie.contenu), isNot(contains(a)));
   });
 
+  testWidgets('il faut avoir vu toute la liste avant de supprimer', (t) async {
+    await preparer(20);
+    while (tri.courante != null) {
+      swipe(true);
+    }
+    telephone(t);
+    await t.pumpWidget(Application(tri));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Vérifier et supprimer'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Supprimer 20 photos'), findsNothing);
+    for (var i = 0; i < 30; i++) {
+      if (find.text('Voir la suite').evaluate().isEmpty) break;
+      await t.tap(find.text('Voir la suite'));
+      await t.pumpAndSettle();
+    }
+    expect(galerie.demandes, isEmpty);
+    await t.tap(find.textContaining('Supprimer 20 photos'));
+    await t.pumpAndSettle();
+    expect(galerie.demandes.single, hasLength(20));
+    await t.tap(find.text('Voir la corbeille ou reprendre une photo'));
+    await t.pumpAndSettle();
+    expect(find.text('20 photos dans la corbeille'), findsOneWidget);
+    expect(find.textContaining('Supprimer définitivement'), findsNothing);
+  });
+
   testWidgets('« Passer » pendant le départ d’une carte', (t) async {
     await preparer(4);
+    telephone(t);
     await t.pumpWidget(Application(tri));
     await t.pumpAndSettle();
     final a = tri.courante!.id;
@@ -447,9 +562,11 @@ void main() {
     expect(find.text('1 photo à supprimer'), findsOneWidget);
   });
 
-  testWidgets('retour Android ou fermeture : rien ne part, rien ne se perd',
-      (t) async {
+  testWidgets('retour Android ou fermeture : rien ne part, rien ne se perd', (
+    t,
+  ) async {
     await preparer(4);
+    telephone(t);
     await t.pumpWidget(Application(tri));
     await t.pumpAndSettle();
     final a = tri.courante!.id;
@@ -472,6 +589,7 @@ void main() {
     t,
   ) async {
     await preparer(40, type: TypePhoto.capture);
+    telephone(t);
     await t.pumpWidget(Application(tri));
     await t.pumpAndSettle();
     for (var i = 0; i < 8; i++) {
@@ -480,7 +598,7 @@ void main() {
     }
     // Un geste pendant la question ne trie rien et ne la ferme pas.
     final nombre = tri.liste.length;
-    await t.dragFrom(const Offset(400, 100), const Offset(-300, 0));
+    await t.dragFrom(const Offset(300, 100), const Offset(-250, 0));
     await t.pumpAndSettle();
     expect(tri.liste, hasLength(nombre));
     await t.tap(find.text('Oui, me les signaler'));
@@ -499,6 +617,7 @@ void main() {
     galerie = FausseGalerie([photo(0)])..droit = Acces.refuse;
     memoire = FausseMemoire();
     tri = nouveau();
+    telephone(t);
     await t.pumpWidget(Application(tri));
     await t.pumpAndSettle();
     await t.tap(find.text('Commencer'));

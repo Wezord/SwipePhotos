@@ -26,6 +26,36 @@ class Photo {
   double get proportions =>
       largeur > 0 && hauteur > 0 ? largeur / hauteur : 3 / 4;
 
+  Map<String, Object> versJson() => {
+    'id': id,
+    'date': date.millisecondsSinceEpoch,
+    'largeur': largeur,
+    'hauteur': hauteur,
+    'type': type.name,
+    'favori': favori,
+  };
+
+  /// Nul si les données sont illisibles.
+  static Photo? depuisJson(Object? json) => switch (json) {
+    {
+      'id': final String id,
+      'date': final int date,
+      'largeur': final int largeur,
+      'hauteur': final int hauteur,
+      'type': final String type,
+      'favori': final bool favori,
+    } =>
+      Photo(
+        id: id,
+        date: DateTime.fromMillisecondsSinceEpoch(date),
+        largeur: largeur,
+        hauteur: hauteur,
+        type: TypePhoto.values.asNameMap()[type] ?? TypePhoto.autre,
+        favori: favori,
+      ),
+    _ => null,
+  };
+
   /// Android peut réattribuer un identifiant quand sa base est reconstruite.
   /// Un choix enregistré n'est donc repris que si toute l'empreinte correspond.
   String get empreinte =>
@@ -52,6 +82,15 @@ abstract class Galerie {
 
   /// Vrai si la photo n'est plus dans la galerie, corbeille mise à part.
   Future<bool> partie(Photo photo);
+
+  /// Vrai si la photo attend dans la corbeille du téléphone.
+  Future<bool> dansLaCorbeille(Photo photo);
+
+  /// Remet dans la galerie des photos de la corbeille, avec confirmation.
+  Future<Set<String>> restaurer(List<Photo> lot);
+
+  /// IRRÉVERSIBLE. Efface des photos de la corbeille, avec confirmation.
+  Future<Set<String>> effacer(List<Photo> lot);
 
   /// Demande au système de mettre [lot] à la corbeille, avec sa confirmation.
   /// Rend les identifiants acceptés ; vide si la personne refuse.
@@ -160,17 +199,53 @@ class GalerieTelephone implements Galerie {
     final taille = p >= 1
         ? ThumbnailSize(cotePx, math.max(1, (cotePx / p).round()))
         : ThumbnailSize(math.max(1, (cotePx * p).round()), cotePx);
-    return _entites[photo.id]?.thumbnailDataWithSize(taille, quality: 90);
+    // Une photo de la corbeille n'est plus dans la liste chargée.
+    final entite = _entites[photo.id] ?? await AssetEntity.fromId(photo.id);
+    return entite?.thumbnailDataWithSize(taille, quality: 90);
   }
 
   @override
-  Future<bool> intacte(Photo photo) async {
-    // Rend nul si le fichier manque : une seule entrée sans fichier ferait
-    // échouer toute la demande.
+  Future<bool> intacte(Photo photo) async =>
+      (await _relire(photo))?.isTrashed == false;
+
+  @override
+  Future<bool> dansLaCorbeille(Photo photo) async =>
+      (await _relire(photo))?.isTrashed ?? false;
+
+  /// Nul si le fichier manque ou si la photo a changé : une seule entrée sans
+  /// fichier ferait échouer toute une demande.
+  Future<AssetEntity?> _relire(Photo photo) async {
     final entite = await AssetEntity.fromId(photo.id);
-    return entite != null &&
-        !entite.isTrashed &&
-        _photo(entite).empreinte == photo.empreinte;
+    return entite != null && _photo(entite).empreinte == photo.empreinte
+        ? entite
+        : null;
+  }
+
+  Future<List<AssetEntity>> _enCorbeille(List<Photo> lot) async => [
+    for (final photo in lot)
+      if (await _relire(photo) case final entite? when entite.isTrashed) entite,
+  ];
+
+  @override
+  Future<Set<String>> restaurer(List<Photo> lot) async {
+    final entites = await _enCorbeille(lot);
+    if (entites.isEmpty) return {};
+    for (final e in entites) {
+      _entites[e.id] = e;
+    }
+    return (await PhotoManager.editor.android.restoreFromTrash(
+      entites,
+    )).toSet();
+  }
+
+  @override
+  Future<Set<String>> effacer(List<Photo> lot) async {
+    // Seules des photos déjà à la corbeille peuvent être effacées pour de bon.
+    final entites = await _enCorbeille(lot);
+    if (entites.isEmpty) return {};
+    return (await PhotoManager.editor.deleteWithIds([
+      for (final e in entites) e.id,
+    ])).toSet();
   }
 
   @override

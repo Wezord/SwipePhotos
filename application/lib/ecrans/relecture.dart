@@ -1,11 +1,14 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../apparence.dart';
 import '../carte.dart';
 import '../galerie.dart';
-import '../image_photo.dart';
+import '../case_photo.dart';
 import '../tri.dart';
 import 'accueil.dart';
+import 'corbeille.dart';
 
 /// Dernier contrôle avant la suppression.
 class EcranRelecture extends StatefulWidget {
@@ -20,14 +23,37 @@ class _EcranRelectureState extends State<EcranRelecture> {
   // Figée à l'ouverture : une photo gardée reste visible, on peut se raviser.
   late final List<Photo> _photos = widget.tri.liste;
 
+  final _defilement = ScrollController();
+  bool _toutVu = false;
+
   Tri get tri => widget.tri;
+
+  @override
+  void dispose() {
+    _defilement.dispose();
+    super.dispose();
+  }
+
+  void _voirLaSuite() {
+    final p = _defilement.position;
+    final cible = min(p.pixels + p.viewportDimension * .8, p.maxScrollExtent);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _defilement.jumpTo(cible);
+    } else {
+      _defilement.animateTo(
+        cible,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    }
+  }
 
   Future<void> _supprimer() async {
     final bilan = await tri.supprimer(_photos);
     if (!mounted) return;
     if (bilan.nombre > 0 || bilan.incertaines > 0) {
       await Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => EcranBilan(bilan)),
+        MaterialPageRoute<void>(builder: (_) => EcranBilan(tri, bilan)),
       );
       return;
     }
@@ -54,38 +80,43 @@ class _EcranRelectureState extends State<EcranRelecture> {
         canPop: !tri.occupe,
         child: Scaffold(
           appBar: AppBar(),
-          body: CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
-                sliver: SliverList.list(
-                  children: [
-                    Text(
-                      n > 0 ? '${photos(n)} à supprimer' : 'Rien à supprimer',
-                      style: textes.headlineLarge,
-                    ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      'Touchez une photo pour l’agrandir, la croix pour '
-                      'la garder.',
-                    ),
-                  ],
-                ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                sliver: SliverGrid.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    childAspectRatio: 3 / 4,
-                    mainAxisSpacing: 8,
-                    crossAxisSpacing: 8,
+          body: JusquAuBout(
+            quandVu: () => setState(() => _toutVu = true),
+            child: CustomScrollView(
+              controller: _defilement,
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
+                  sliver: SliverList.list(
+                    children: [
+                      Text(
+                        n > 0 ? '${photos(n)} à supprimer' : 'Rien à supprimer',
+                        style: textes.headlineLarge,
+                      ),
+                      const SizedBox(height: 10),
+                      const Text(
+                        'Touchez une photo pour l’agrandir, la croix pour '
+                        'la garder.',
+                      ),
+                    ],
                   ),
-                  itemCount: _photos.length,
-                  itemBuilder: (_, i) => _case(_photos[i]),
                 ),
-              ),
-            ],
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                  sliver: SliverGrid.builder(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          childAspectRatio: 3 / 4,
+                          mainAxisSpacing: 8,
+                          crossAxisSpacing: 8,
+                        ),
+                    itemCount: _photos.length,
+                    itemBuilder: (_, i) => _case(_photos[i]),
+                  ),
+                ),
+              ],
+            ),
           ),
           bottomNavigationBar: SafeArea(
             child: Padding(
@@ -95,10 +126,16 @@ class _EcranRelectureState extends State<EcranRelecture> {
                 spacing: 8,
                 children: [
                   FilledButton(
-                    style: boutonCouleur(rouge),
-                    onPressed: n > 0 && !tri.occupe ? _supprimer : null,
+                    style: _toutVu ? boutonCouleur(rouge) : null,
+                    onPressed: n == 0 || tri.occupe
+                        ? null
+                        : _toutVu
+                        ? _supprimer
+                        : _voirLaSuite,
                     child: Text(
-                      tri.occupe
+                      n > 0 && !_toutVu
+                          ? 'Voir la suite'
+                          : tri.occupe
                           ? 'En attente du téléphone…'
                           : n > 0
                           ? 'Supprimer ${photos(n)}, '
@@ -107,8 +144,10 @@ class _EcranRelectureState extends State<EcranRelecture> {
                     ),
                   ),
                   Text(
-                    'Elles iront dans la corbeille du téléphone. Vous '
-                    'pourrez encore les récupérer.',
+                    _toutVu
+                        ? 'Elles iront dans la corbeille du téléphone. Vous '
+                              'pourrez encore les récupérer.'
+                        : 'Regardez toute la liste avant de supprimer.',
                     textAlign: TextAlign.center,
                     style: textes.bodySmall,
                   ),
@@ -124,57 +163,23 @@ class _EcranRelectureState extends State<EcranRelecture> {
   Widget _case(Photo photo) {
     final supprimer = tri.aSupprimer(photo);
     final date = jour(photo.date);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(
-          color: supprimer ? Colors.transparent : bleu,
-          width: 3,
-        ),
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Semantics(
-            button: true,
-            label: 'Agrandir la photo du $date',
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: tri.occupe
-                  ? null
-                  : () => agrandir(context, tri.galerie, photo),
-              child: Padding(
-                padding: const EdgeInsets.all(6),
-                child: ImagePhoto(tri.galerie, photo, cote: 512),
-              ),
-            ),
-          ),
-          Positioned(
-            right: 2,
-            bottom: 2,
-            child: IconButton(
-              style: IconButton.styleFrom(
-                backgroundColor: Colors.white,
-                minimumSize: const Size(48, 48),
-              ),
-              tooltip: supprimer
-                  ? 'Garder la photo du $date'
-                  : 'Supprimer finalement la photo du $date',
-              onPressed: tri.occupe
-                  ? null
-                  : () => tri.changer(photo, supprimer: !supprimer),
-              icon: Marque(croix: supprimer),
-            ),
-          ),
-        ],
-      ),
+    return CasePhoto(
+      galerie: tri.galerie,
+      photo: photo,
+      active: !tri.occupe,
+      entouree: !supprimer,
+      icone: Marque(croix: supprimer),
+      action: supprimer
+          ? 'Garder la photo du $date'
+          : 'Supprimer finalement la photo du $date',
+      quandTouchee: () => tri.changer(photo, supprimer: !supprimer),
     );
   }
 }
 
 class EcranBilan extends StatelessWidget {
-  const EcranBilan(this.bilan, {super.key});
+  const EcranBilan(this.tri, this.bilan, {super.key});
+  final Tri tri;
   final Bilan bilan;
 
   @override
@@ -203,6 +208,13 @@ class EcranBilan extends StatelessWidget {
         onPressed: () => Navigator.of(context).pop(),
         child: const Text('Continuer'),
       ),
+      if (bilan.nombre > 0)
+        TextButton(
+          onPressed: () => Navigator.of(context).pushReplacement(
+            MaterialPageRoute<void>(builder: (_) => EcranCorbeille(tri)),
+          ),
+          child: const Text('Voir la corbeille ou reprendre une photo'),
+        ),
     ],
   );
 }
