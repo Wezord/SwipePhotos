@@ -293,7 +293,8 @@ class Tri extends ChangeNotifier {
       if (_analysesRatees.contains(cle)) continue;
       final code = _codes[cle];
       if (code == null) return () => _lireCode(p);
-      if (code || _voisineSupprimee(p)) continue;
+      if (code || _voisineSupprimee(p) || _tropDeVoisines.contains(p.id))
+        continue;
       final manque = _sansSignature(p, _voisines(p));
       if (manque != null) return () => _signer(manque);
       if (_semblable(p) == false && ++pretes >= analysesDAvance) return null;
@@ -303,7 +304,9 @@ class Tri extends ChangeNotifier {
 
   Future<void> _lireCode(Photo p) async {
     try {
-      _codes[p.version] = await galerie.contientUnCode(p);
+      _codes[p.version] = await galerie
+          .contientUnCode(p)
+          .timeout(_delaiAnalyse);
       _codesAEcrire = true;
     } on Object catch (e) {
       debugPrint('Analyse impossible : $e');
@@ -311,9 +314,23 @@ class Tri extends ChangeNotifier {
     }
   }
 
-  Future<void> _signer(Photo p) async {
+  /// Une seule analyse par photo, même demandée deux fois en même temps.
+  Future<void> _signer(Photo p) =>
+      _signaturesEnCours[p.version] ??= _lireImage(p).whenComplete(() {
+        // Sans rendre le Future retiré : il s'attendrait lui-même.
+        _signaturesEnCours.remove(p.version);
+      });
+
+  final _signaturesEnCours = <String, Future<void>>{};
+
+  /// Une image qui ne répond pas ne doit pas bloquer les suivantes.
+  static const _delaiAnalyse = Duration(seconds: 15);
+
+  Future<void> _lireImage(Photo p) async {
     try {
-      _signatures[p.version] = await galerie.signature(p);
+      _signatures[p.version] = await galerie
+          .signature(p)
+          .timeout(_delaiAnalyse);
     } on Object catch (e) {
       debugPrint('Comparaison impossible : $e');
       _signatures[p.version] = null;
@@ -328,6 +345,10 @@ class Tri extends ChangeNotifier {
     _analyseEnCours = true;
     for (var tache = _aAnalyser(); tache != null; tache = _aAnalyser()) {
       await tache();
+    }
+    // Les plus anciens résumés s'en vont ; au besoin, ils seront recalculés.
+    while (_signatures.length > signaturesMax) {
+      _signatures.remove(_signatures.keys.first);
     }
     _analyseEnCours = false;
     if (!_codesAEcrire) return;
@@ -405,6 +426,12 @@ class Tri extends ChangeNotifier {
   /// Nul : image illisible, donc jamais groupée ni suggérée.
   final _signatures = <String, Signature?>{};
 
+  /// Environ 2 Ko par résumé.
+  static const signaturesMax = 2500;
+
+  @visibleForTesting
+  int get signaturesGardees => _signatures.length;
+
   /// Photos que la personne a préféré voir une par une.
   final _separees = <String>{};
 
@@ -450,16 +477,56 @@ class Tri extends ChangeNotifier {
 
   bool _aVoir(Photo p) => !_choix.containsKey(p.id);
 
-  /// Même type, à moins de [ecartMaximal], déjà triées comprises.
-  Iterable<Photo> _voisines(Photo photo) sync* {
+  /// Au-delà, on ne compare plus : des milliers de photos transférées d'un
+  /// ancien téléphone peuvent avoir la même date.
+  static const voisinesMax = 60;
+
+  /// Même type, à moins de [ecartMaximal], déjà triées comprises. Les plus
+  /// proches d'abord, [voisinesMax] au plus.
+  Iterable<Photo> _voisines(Photo photo) =>
+      _toutesVoisines(photo).take(voisinesMax);
+
+  /// Photos ayant plus de [voisinesMax] voisines. Compté une fois, au
+  /// chargement : le recompter à chaque choix figerait l'écran.
+  final _tropDeVoisines = <String>{};
+
+  void _compterVoisines() {
+    _tropDeVoisines.clear();
+    for (final type in TypePhoto.values) {
+      final photos = [
+        for (final p in _ordre)
+          if (p.type == type) p,
+      ];
+      // Des plus récentes aux plus anciennes : la fenêtre ne fait qu'avancer.
+      var debut = 0, fin = 0;
+      for (final p in photos) {
+        while (photos[debut].date.difference(p.date) > ecartMaximal) {
+          debut++;
+        }
+        while (fin < photos.length &&
+            p.date.difference(photos[fin].date) <= ecartMaximal) {
+          fin++;
+        }
+        if (fin - debut - 1 > voisinesMax) _tropDeVoisines.add(p.id);
+      }
+    }
+  }
+
+  Iterable<Photo> _toutesVoisines(Photo photo) sync* {
     final rang = _rangs[photo.id];
     if (rang == null) return;
-    for (final sens in const [1, -1]) {
-      for (var i = rang + sens; i >= 0 && i < _ordre.length; i += sens) {
+    var sens = {1, -1};
+    for (var pas = 1; sens.isNotEmpty; pas++) {
+      final encore = <int>{};
+      for (final s in sens) {
+        final i = rang + s * pas;
+        if (i < 0 || i >= _ordre.length) continue;
         final p = _ordre[i];
-        if (p.date.difference(photo.date).abs() > ecartMaximal) break;
+        if (p.date.difference(photo.date).abs() > ecartMaximal) continue;
+        encore.add(s);
         if (p.type == photo.type) yield p;
       }
+      sens = encore;
     }
   }
 
@@ -490,6 +557,7 @@ class Tri extends ChangeNotifier {
   /// Nul tant que toutes les comparaisons ne sont pas faites.
   bool? _semblable(Photo photo) {
     if (_voisineSupprimee(photo)) return true;
+    if (_tropDeVoisines.contains(photo.id)) return null;
     final voisines = _voisines(photo).toList();
     if (voisines.isEmpty) return false;
     if (_signatures[photo.version] == null ||
@@ -513,17 +581,23 @@ class Tri extends ChangeNotifier {
       ]);
   }
 
+  static const _attenteOuverture = Duration(seconds: 3);
+
   /// Compare la première photo à ses voisines avant de l'afficher, sans faire
   /// attendre longtemps.
   Future<void> _preparerLaPremiere() async {
     final photo = courante;
     if (photo == null) return;
-    final attente = Stopwatch()..start();
-    while (attente.elapsedMilliseconds < 3000) {
-      final p = _sansSignature(photo, _voisines(photo).where(_aVoir));
-      if (p == null) break;
-      await _signer(p);
+    Future<void> comparer() async {
+      final attente = Stopwatch()..start();
+      while (attente.elapsed < _attenteOuverture) {
+        final p = _sansSignature(photo, _voisines(photo).where(_aVoir));
+        if (p == null) return;
+        await _signer(p);
+      }
     }
+
+    await comparer().timeout(_attenteOuverture, onTimeout: () {});
   }
 
   /// Garde les photos [gardees] du groupe affiché, les autres vont dans la
@@ -578,7 +652,7 @@ class Tri extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Parmi [lot], les copies à garder car plus aucune photo de leur groupe ne
+  /// Parmi [lot], à supprimer ou à effacer, les copies à garder car plus aucune photo de leur groupe ne
   /// resterait, par exemple si celle gardée a été effacée ailleurs.
   Future<Set<Photo>> _dernieresCopies(List<Photo> lot) async {
     final parEmpreinte = {for (final p in _photos.values) p.empreinte: p};
@@ -586,9 +660,11 @@ class Tri extends ChangeNotifier {
     final autres = {
       for (final p in lot)
         for (final e in _copies[p.empreinte] ?? const <String>[])
-          if (!duLot.contains(e) && !(_choix[parEmpreinte[e]?.id] ?? true)) e,
+          if (parEmpreinte[e] case final q?
+              when !duLot.contains(e) && !aSupprimer(q))
+            q,
     };
-    final lieux = await _lieux([for (final e in autres) parEmpreinte[e]!]);
+    final lieux = await _lieux(autres.toList());
     final presentes = {
       for (final e in lieux.entries)
         if (e.value == Lieu.galerie) e.key.empreinte,
@@ -682,6 +758,7 @@ class Tri extends ChangeNotifier {
       _rangs
         ..clear()
         ..addEntries([for (final (i, p) in photos.indexed) MapEntry(p.id, i)]);
+      _compterVoisines();
       _choix.clear();
       _ailleurs.clear();
       final parEmpreinte = {for (final p in photos) p.empreinte: p};
@@ -848,8 +925,6 @@ class Tri extends ChangeNotifier {
   void changer(Photo photo, {required bool supprimer}) {
     if (occupe || !_choix.containsKey(photo.id)) return;
     _choix[photo.id] = supprimer;
-    // Ce geste vise cette photo-là, plus le groupe.
-    _copies.remove(photo.empreinte);
     _habitudes.changer(photo.empreinte, supprimer: supprimer);
     _enregistrer();
     notifyListeners();
@@ -966,21 +1041,44 @@ class Tri extends ChangeNotifier {
     // Une photo reprise est une photo gardée, et l'application en tient compte.
     _photos[photo.id] = photo;
     _choix[photo.id] = false;
+    _copies.remove(photo.empreinte);
     _habitudes.changer(photo.empreinte, supprimer: false);
   });
 
   /// IRRÉVERSIBLE. Efface les photos [vues] de la corbeille.
-  Future<int> effacer(List<Photo> vues) async {
-    final nombre = await _surLaCorbeille(vues, galerie.effacer, {
-      Lieu.absente,
-    }, (photo) => octetsLiberes += _poids[photo.id] ?? 0);
+  ///
+  /// Une copie dont la photo gardée a disparu de la galerie est laissée de côté
+  /// et rendue dans `dernieres`. [memeLesDernieres] : la personne l'a confirmé.
+  Future<({int nombre, List<Photo> dernieres})> effacer(
+    List<Photo> vues, {
+    bool memeLesDernieres = false,
+  }) async {
+    final dernieres = <Photo>[];
+    final nombre = await _surLaCorbeille(
+      vues,
+      (lot) async {
+        if (memeLesDernieres) return galerie.effacer(lot);
+        final retenues = await _dernieresCopies(lot);
+        dernieres.addAll(retenues);
+        final reste = [
+          for (final p in lot)
+            if (!retenues.contains(p)) p,
+        ];
+        return reste.isEmpty ? null : galerie.effacer(reste);
+      },
+      {Lieu.absente},
+      (photo) {
+        octetsLiberes += _poids[photo.id] ?? 0;
+        _copies.remove(photo.empreinte);
+      },
+    );
     if (nombre > 0) await _oublierApercus();
-    return nombre;
+    return (nombre: nombre, dernieres: dernieres);
   }
 
   Future<int> _surLaCorbeille(
     List<Photo> photos,
-    Future<Set<String>> Function(List<Photo>) demander,
+    Future<Set<String>?> Function(List<Photo>) demander,
     Set<Lieu> attendus,
     void Function(Photo) appliquer,
   ) async {
@@ -993,6 +1091,7 @@ class Tri extends ChangeNotifier {
       for (var i = 0; i < demandees.length; i += tailleLot) {
         final lot = demandees.skip(i).take(tailleLot).toList();
         final ids = await demander(lot);
+        if (ids == null) continue; // rien à demander pour ce lot
         if (ids.isEmpty) break;
         final lieux = await _lieux(
           lot.where((p) => ids.contains(p.id)).toList(),
@@ -1083,6 +1182,9 @@ class Tri extends ChangeNotifier {
       'copies': {
         for (final c in _choixAEcrire().entries)
           if (c.value) c.key: ?_copies[c.key],
+        // Encore utile à la corbeille, avant une suppression définitive.
+        for (final p in [..._corbeille, ..._horsDeVue, ..._enCours])
+          p.empreinte: ?_copies[p.empreinte],
       },
     };
   }

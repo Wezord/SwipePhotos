@@ -178,6 +178,16 @@ class FausseGalerie implements Galerie {
   }
 }
 
+class GalerieMuette extends FausseGalerie {
+  GalerieMuette(super.contenu);
+
+  @override
+  Future<Signature> signature(Photo photo) {
+    signees.add(photo.id);
+    return Completer<Signature>().future;
+  }
+}
+
 class FausseMemoire implements Memoire {
   Map<String, bool> choix = {};
   Object? habitudes;
@@ -715,13 +725,13 @@ void main() {
         expect(tri.octetsLiberes, 0);
         expect(galerie.effacees, isEmpty);
         galerie.accepte = false;
-        expect(await tri.effacer(tri.corbeille), 0);
+        expect((await tri.effacer(tri.corbeille)).nombre, 0);
         expect((tri.corbeille.length, tri.octetsLiberes), (2, 0));
         galerie.accepte = true;
         await pumpEventQueue();
         final suivant = nouveau(); // la corbeille survit au redémarrage
         await suivant.demarrer();
-        expect(await suivant.effacer(suivant.corbeille), 2);
+        expect((await suivant.effacer(suivant.corbeille)).nombre, 2);
         expect((suivant.corbeille.length, suivant.octetsLiberes), (0, 4000000));
         expect(galerie.contenu, hasLength(1));
       },
@@ -750,7 +760,7 @@ void main() {
       await tri.effacer(tri.corbeille);
       expect(galerie.oublis, 1); // refus : rien n'a disparu
       galerie.accepte = true;
-      expect(await tri.effacer(tri.corbeille), 1);
+      expect((await tri.effacer(tri.corbeille)).nombre, 1);
       expect(galerie.oublis, 2);
     });
 
@@ -759,14 +769,14 @@ void main() {
       expect(tri.etat, Etat.pret);
       swipe(true);
       await toutSupprimer();
-      expect(await tri.effacer(tri.corbeille), 1);
+      expect((await tri.effacer(tri.corbeille)).nombre, 1);
       expect(tri.occupe, isFalse);
     });
 
     test('seule une photo de la corbeille peut être effacée', () async {
       await preparer(2);
       swipe(true);
-      expect(await tri.effacer(tri.liste), 0);
+      expect((await tri.effacer(tri.liste)).nombre, 0);
       expect(galerie.effacees, isEmpty);
     });
   });
@@ -879,6 +889,89 @@ void main() {
         });
       }
     }
+
+    for (final redemarrer in [false, true]) {
+      test('suppression définitive : la dernière copie est mise de côté'
+          '${redemarrer ? ', même après un redémarrage' : ''}', () async {
+        await serie([1, 1, 1], largeurs: [300, 400, 380]);
+        tri.choisirGroupe(tri.groupe!, {'1'});
+        expect((await toutSupprimer()).nombre, 2);
+        await pumpEventQueue();
+        galerie.contenu = []; // la photo gardée est effacée ailleurs
+        if (redemarrer) {
+          tri = nouveau();
+          await tri.demarrer();
+        }
+        final (:nombre, :dernieres) = await tri.effacer(tri.corbeille);
+        expect(nombre, 1);
+        expect(ids(dernieres), ['2']);
+        expect(ids(tri.corbeille), ['2']);
+        // Un deuxième appui ne passe pas outre, une confirmation si.
+        expect((await tri.effacer(tri.corbeille)).nombre, 0);
+        final fin = await tri.effacer(dernieres, memeLesDernieres: true);
+        expect(fin.nombre, 1);
+        expect(tri.corbeille, isEmpty);
+      });
+    }
+
+    test('suppression définitive normale si la photo gardée est là', () async {
+      await serie([1, 1, 1]);
+      tri.choisirGroupe(tri.groupe!, {'1'});
+      await toutSupprimer();
+      final fin = await tri.effacer(tri.corbeille);
+      expect(fin.nombre, 2);
+      expect(fin.dernieres, isEmpty);
+    });
+
+    test('hésiter en relecture ne retire pas la protection', () async {
+      await serie([1, 1, 1]);
+      tri.choisirGroupe(tri.groupe!, {'1'});
+      for (final p in tri.liste) {
+        tri.changer(p, supprimer: false);
+        tri.changer(p, supprimer: true);
+      }
+      galerie.contenu.removeWhere((p) => p.id == '1');
+      final bilan = await toutSupprimer();
+      expect((bilan.nombre, bilan.dernieres), (1, 1));
+    });
+
+    test('des milliers de photos à la même date : peu de comparaisons, '
+        'aucune suggestion', () async {
+      await serie(
+        List.filled(3000, 1),
+        type: TypePhoto.capture,
+        moment: (_) => 0,
+      );
+      expect(galerie.signees.length, lessThan(600));
+      final horloge = Stopwatch()..start();
+      for (var i = 0; i < 40; i++) {
+        if (tri.question != null) {
+          tri.repondre(TypePhoto.capture, Reponse.oui);
+        }
+        expect(tri.suggestion, isNull);
+        swipe(true);
+        await pumpEventQueue();
+      }
+      expect(tri.signaturesGardees, lessThanOrEqualTo(Tri.signaturesMax));
+      expect(horloge.elapsed, lessThan(const Duration(seconds: 10)));
+    });
+
+    test('une image qui ne répond pas ne bloque pas l’ouverture', () async {
+      galerie = GalerieMuette([
+        for (final s in [0, 5])
+          Photo(
+            id: '$s',
+            date: DateTime(2026, 1, 28, 12, 0, s),
+            largeur: 400,
+            hauteur: 300,
+          ),
+      ]);
+      memoire = FausseMemoire();
+      tri = nouveau();
+      await tri.demarrer().timeout(const Duration(seconds: 5));
+      expect((tri.etat, tri.restantes), (Etat.pret, 2));
+      expect(galerie.signees, hasLength(1), reason: 'pas en double');
+    });
 
     test('la plus nette est conseillée, jamais une copie réduite', () async {
       await serie([1, 1, 1], floues: {0, 2});

@@ -37,14 +37,46 @@ class _EcranCorbeilleState extends State<EcranCorbeille> {
     );
   }
 
+  Future<bool> _confirmerDernieres(BuildContext context, int n) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(
+            n > 1 ? '$n photos mises de côté' : 'Une photo mise de côté',
+          ),
+          content: Text(
+            'Vous aviez gardé une photo semblable, mais elle n’est plus dans '
+            'votre galerie. ${n > 1 ? 'Ce sont' : 'C’est'} peut-être '
+            '${n > 1 ? 'les dernières copies' : 'la dernière copie'}. '
+            'Une suppression définitive ne peut pas être annulée.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Supprimer quand même'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(n > 1 ? 'Les laisser' : 'La laisser'),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+
   Future<void> _effacer(BuildContext context, List<Photo> vues) async {
     final messages = ScaffoldMessenger.of(context);
     final avant = tri.octetsLiberes;
-    final n = await tri.effacer(vues);
+    var (:nombre, :dernieres) = await tri.effacer(vues);
+    if (dernieres.isNotEmpty && context.mounted) {
+      if (await _confirmerDernieres(context, dernieres.length)) {
+        nombre += (await tri.effacer(dernieres, memeLesDernieres: true)).nombre;
+      }
+    }
     messages.showSnackBar(
       SnackBar(
         content: Text(
-          n > 0
+          nombre > 0
               ? 'Environ ${poids(tri.octetsLiberes - avant)} libérés.'
               : 'Rien n’a été supprimé définitivement.',
         ),

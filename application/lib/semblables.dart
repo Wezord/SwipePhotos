@@ -14,7 +14,7 @@ class Signature {
   Signature._(this._gris, this._teinte, this.nettete);
 
   /// [_n] x [_n] niveaux de gris.
-  final Float64List _gris;
+  final Uint8List _gris;
 
   /// Part de rouge, de vert et de bleu, insensible à la luminosité.
   final List<double> _teinte;
@@ -59,11 +59,11 @@ class Signature {
       }
     }
     final total = math.max(1, r + v + b);
-    return Signature._(sommes, [
-      3 * r / total,
-      3 * v / total,
-      3 * b / total,
-    ], details / (largeur * hauteur));
+    return Signature._(
+      Uint8List.fromList([for (final s in sommes) s.round()]),
+      [3 * r / total, 3 * v / total, 3 * b / total],
+      details / (largeur * hauteur),
+    );
   }
 
   /// [strict] pour les captures : deux conversations se ressemblent de loin.
@@ -72,7 +72,13 @@ class Signature {
       final ecart = (_teinte[i] - autre._teinte[i]).abs();
       if (ecart > (strict ? .05 : .1)) return false;
     }
-    if (strict) return _correlation(_gris, autre._gris, _n * _n) >= .97;
+    if (strict) {
+      final a = Float64List.fromList([for (final g in _gris) g.toDouble()]);
+      final b = Float64List.fromList([
+        for (final g in autre._gris) g.toDouble(),
+      ]);
+      return _correlation(a, b, _n * _n) >= .97;
+    }
     return _memeCadrage(_blocs, autre._blocs, .85) ||
         _memeCadrage(autre._blocs, _blocs, .85);
   }
@@ -80,12 +86,12 @@ class Signature {
   /// Moyennes des carrés de 2 x 2, rangées par leur coin haut gauche. Calculées
   /// une fois : une comparaison les relit des dizaines de milliers de fois, sur
   /// le fil de l'écran.
-  late final Float64List _blocs = () {
-    final blocs = Float64List(_n * _n);
+  late final Uint8List _blocs = () {
+    final blocs = Uint8List(_n * _n);
     for (var y = 0; y < _n - 1; y++) {
       for (var i = y * _n; i < y * _n + _n - 1; i++) {
         blocs[i] =
-            (_gris[i] + _gris[i + 1] + _gris[i + _n] + _gris[i + _n + 1]) / 4;
+            (_gris[i] + _gris[i + 1] + _gris[i + _n] + _gris[i + _n + 1]) ~/ 4;
       }
     }
     return blocs;
@@ -110,7 +116,7 @@ class Signature {
 
   /// Vrai si les images ont le même cadrage, à un petit zoom ou un petit
   /// déplacement près. S'arrête au premier cadrage qui convient.
-  static bool _memeCadrage(Float64List a, Float64List b, double seuil) {
+  static bool _memeCadrage(Uint8List a, Uint8List b, double seuil) {
     final pa = Float64List(_cases * _cases), pb = Float64List(_cases * _cases);
     for (final places in _cadrages) {
       for (final xs in places) {
@@ -120,8 +126,8 @@ class Signature {
             if (ys[i] < 0 || ys[i] > _n - 2) continue;
             for (var j = 0; j < _cases; j++) {
               if (xs[j] < 0 || xs[j] > _n - 2) continue;
-              pa[n] = a[2 * i * _n + 2 * j];
-              pb[n++] = b[ys[i] * _n + xs[j]];
+              pa[n] = a[2 * i * _n + 2 * j].toDouble();
+              pb[n++] = b[ys[i] * _n + xs[j]].toDouble();
             }
           }
           // Trop peu de surface commune pour conclure.
