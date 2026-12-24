@@ -21,7 +21,7 @@ Chaque agent travaille sur sa branche. Le manager coordonne les agents et fusion
 
 ## Application
 
-[`application/`](application/README.md) contient un **prototype** Android en Flutter, version 0.3.2. Il trie les photos et, si vous le souhaitez, les vidéos. Il n'est pas prêt pour un usage courant : ne l'essayez pas sur des photos ou des vidéos sans sauvegarde.
+[`application/`](application/README.md) contient un **prototype** Android en Flutter, version 0.3.3. Il trie les photos et, si vous le souhaitez, les vidéos. Il n'est pas prêt pour un usage courant : ne l'essayez pas sur des photos ou des vidéos sans sauvegarde.
 
 ## Documents
 

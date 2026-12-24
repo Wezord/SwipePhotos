@@ -18,31 +18,29 @@ Rien n'est supprimé sans relecture ni confirmation du téléphone.
 | Chemin | Contenu |
 |---|---|
 | `README.md` | Présentation et liens vers les documents |
-| `application/` | **Prototype** Android en Flutter, version 0.3.2, photos et vidéos ; carte du code et règles de sûreté dans `application/README.md` |
-| `securite/rapport-securite.md` | Défauts (1), risques supposés (2), points contrôlés (3), contrôle avant distribution (4), vidéos (5), version 0.3.2 (6) |
-| `securite/signature.md` | Créer, déclarer et sauvegarder la clé de publication, hors du dépôt |
-| `securite/envoyer-sur-google-play.md` | Marche à suivre sous Windows : clé, compilation, envoi, ce qui devient définitif (1) |
-| `securite/google-play.ps1` | Crée la clé, puis fabrique et contrôle l'App Bundle ; n'envoie rien |
+| `application/` | **Prototype** Android en Flutter, version 0.3.3, photos et vidéos ; carte du code et règles de sûreté dans `application/README.md` |
+| `securite/rapport-securite.md` | Défauts (1), risques supposés (2), points contrôlés (3), contrôle avant distribution (4), vidéos (5), version 0.3.2 (6), Google Play (7) |
+| `securite/signature.md` | Sauvegarder, redéclarer ou changer la clé de publication, hors du dépôt |
+| `securite/envoyer-sur-google-play.md` | Marche à suivre pour le porteur du projet : clé, compilation, envoi, avec `google-play.ps1` |
 | `securite/verifier_apk.sh` | Contrôle d'un APK avant distribution : autorisations, réglages, signature |
 | `ingenieur/architecture.md` | Contraintes des systèmes (2), technologie (3), structure (4), apprentissage (5), étapes (6) |
 | `ingenieur/simulation/` | Simulations de l'apprentissage et des doublons sur données synthétiques, mesures du flou et de la ressemblance |
 | `design/fiche-design.md` | Parcours (2), calcul de la place (3), suggestions (4), identité visuelle (5), vidéos (5 bis), règles de développement (6), à reprendre par l'ingénieur (9) |
 | `design/maquette/` | Maquette `index.html`, images et leurs crédits |
+| `design/google-play/` | Images de la fiche Google Play ; prêtes dans `pret/` |
 | `marketing/etude-marketing.md` | Concurrents (3), positionnement (5), demandes au produit (6), prix (7), lancement (8), mesures (9) |
 | `marketing/inspirations.md` | Idées reprises d'applications connues (2, 3), effets sur le produit (4), nom (8) |
 | `marketing/fiche-store.md` | Ébauche de la fiche Google Play, nom provisoire |
-| `marketing/beta-testeurs.md` | **Brouillon** : message de recrutement (1), questionnaire (2), seuils (3) |
-| `marketing/politique-confidentialite.md` | **Brouillon** de la politique de confidentialité |
+| `marketing/beta-testeurs.md` | **Brouillon** : recrutement (1), questionnaire (2), seuils (3) ; `politique-confidentialite.md` : **brouillon** |
 | `marketing/declarations-google-play.md` | **Brouillon** : sécurité des données (1), accès aux photos (2), à corriger avant le test (4) |
 | `marketing/publier-test-google-play.md` | **Brouillon** : frais, étapes, ce que seul le porteur du projet peut faire (2) |
 | `critique/critique-application-v1.md` | Sûreté du prototype : défauts, corrections vérifiées, avis |
-| `critique/critique-v3-marche.md` | Marketing face au marché : critiques par gravité (2), faits à corriger (3) |
-| `critique/test-public-simule.md` | Maquette v4 essayée par six profils simulés : défauts par gravité |
+| `critique/critique-v3-marche.md` | Marketing face au marché (2, 3) ; `test-public-simule.md` : maquette v4, six profils simulés |
 | `critique/critique-v2.md` | Points techniques à régler avant les suggestions (2) ; `critique-v1.md` : historique |
 | `critique/verifications/` | Scripts qui contrôlent les simulations, les données des stores et la sûreté du prototype |
 | `candide/` | Regard neuf sur la maquette (`retour-candide.md`), la fiche de store (`retour-fiche-store.md`), les vidéos (`retour-videos.md`) et essais simulés (`retour-essais-maquette.md`) |
 
-Les numéros renvoient aux sections `## N.` des documents. État : version 0.3.2 dans `main`, relue par le critique, pas encore validée sur un vrai téléphone. Le développement continue sur la branche `ingenieur`.
+Les numéros renvoient aux sections `## N.` des documents. État : version 0.3.3 dans `main`, pas encore validée sur un vrai téléphone. Le développement continue sur la branche `ingenieur`.
 
 ## Économiser les tokens
 
@@ -59,4 +57,5 @@ Les numéros renvoient aux sections `## N.` des documents. État : version 0.3.2
 - Une branche et un worktree par agent : `candide`, `ingenieur`, `marketing`, `design`, `critique`.
 - Ne pas toucher aux worktrees des autres agents. Seul le manager fusionne dans `main`, sans `--force`.
 - Le dépôt est public : aucun e-mail, nom réel, chemin personnel, secret ou photo privée, y compris dans les commits.
+- **Clé de signature : aucun agent ne la crée, ni ne lit ou n'affiche `key.properties` ou un fichier `.jks`.** Seul le porteur du projet s'en occupe.
 - Commits avec l'adresse `noreply` de GitHub. Contrôler le contenu avant chaque push.
