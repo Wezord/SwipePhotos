@@ -25,4 +25,4 @@ Chaque agent travaille sur sa branche. Le manager coordonne les agents et fusion
 - **Marketing** : [étude marketing](marketing/etude-marketing.md)
 - **Design** : [fiche design](design/fiche-design.md), [maquette](design/maquette/index.html) (à télécharger et ouvrir dans un navigateur) et [crédits des images](design/maquette/CREDITS.md)
 - **Critique** : [critique v1](critique/critique-v1.md), [critique v2](critique/critique-v2.md) et [scripts de vérification](critique/verifications/)
-- **Ingénieur** : en cours sur la branche [`ingenieur`](https://github.com/Wezord/SwipePhotos/tree/ingenieur)
+- **Ingénieur** : [architecture](ingenieur/architecture.md) et [simulations](ingenieur/simulation/) ; prototype à venir sur la branche [`ingenieur`](https://github.com/Wezord/SwipePhotos/tree/ingenieur)
