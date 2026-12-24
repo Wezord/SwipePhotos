@@ -6,9 +6,11 @@ import '../apparence.dart';
 import '../carte.dart';
 import '../case_photo.dart';
 import '../galerie.dart';
+import '../lecteur.dart';
 import '../tri.dart';
 import 'accueil.dart';
 import 'corbeille.dart';
+import 'videos.dart';
 
 /// Dernier contrôle avant la suppression.
 class EcranRelecture extends StatefulWidget {
@@ -21,7 +23,11 @@ class EcranRelecture extends StatefulWidget {
 
 class _EcranRelectureState extends State<EcranRelecture> {
   // Figée à l'ouverture : une photo gardée reste visible, on peut se raviser.
-  late final List<Photo> _photos = widget.tri.liste;
+  late final List<Photo> _photos = widget.tri.media == Media.photo
+      ? widget.tri.liste
+      // Les plus lourdes d'abord, comme dans le tri.
+      : (widget.tri.liste
+          ..sort((a, b) => tri.poidsDe([b]).compareTo(tri.poidsDe([a]))));
 
   final _defilement = ScrollController();
   bool _toutVu = false;
@@ -51,7 +57,39 @@ class _EcranRelectureState extends State<EcranRelecture> {
     }
   }
 
+  /// Google : supprimer depuis la galerie du téléphone « peut » supprimer aussi
+  /// la copie sauvegardée. https://support.google.com/photos/answer/6128858
+  Future<bool> _prevenir() async =>
+      tri.dejaSupprime ||
+      (await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: Text('Vos ${tri.media.nom}s sont-elles sauvegardées ?'),
+              content: SingleChildScrollView(
+                child: Text(
+                  'Si Google Photos ou un autre service sauvegarde votre '
+                  'galerie, une ${tri.media.nom} supprimée ici peut aussi '
+                  'disparaître de votre compte. L’application ne peut pas le '
+                  'vérifier. En cas de doute, commencez par une seule '
+                  '${tri.media.nom}.',
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: const Text('Annuler'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(true),
+                  child: const Text('J’ai compris, continuer'),
+                ),
+              ],
+            ),
+          ) ??
+          false);
+
   Future<void> _supprimer() async {
+    if (!await _prevenir() || !mounted) return;
     final bilan = await tri.supprimer(
       _photos.where((p) => _affichees.contains(p.id)).toList(),
     );
@@ -69,7 +107,7 @@ class _EcranRelectureState extends State<EcranRelecture> {
         ? 'La suppression n’a pas marché. Votre liste est intacte.'
         : bilan.restees > 0
         ? 'Rien n’a été supprimé. Votre liste est intacte.'
-        : 'Ces photos sont introuvables ou ont changé. Rien n’a été '
+        : 'Ces ${tri.media.nom}s sont introuvables ou ont changé. Rien n’a été '
               'supprimé.';
     ScaffoldMessenger.of(
       context,
@@ -103,13 +141,16 @@ class _EcranRelectureState extends State<EcranRelecture> {
                   sliver: SliverList.list(
                     children: [
                       Text(
-                        n > 0 ? '${photos(n)} à supprimer' : 'Rien à supprimer',
+                        n > 0
+                            ? '${tri.media.nombre(n)} à supprimer'
+                            : 'Rien à supprimer',
                         style: textes.headlineLarge,
                       ),
                       const SizedBox(height: 10),
-                      const Text(
-                        'Touchez une photo pour l’agrandir, la croix pour '
-                        'la garder.',
+                      Text(
+                        'Touchez une ${tri.media.nom} pour '
+                        '${tri.media == Media.video ? 'la lire' : 'l’agrandir'}, '
+                        'la croix pour la garder.',
                       ),
                     ],
                   ),
@@ -145,7 +186,7 @@ class _EcranRelectureState extends State<EcranRelecture> {
                           : tri.occupe
                           ? 'En attente du téléphone…'
                           : n > 0
-                          ? 'Supprimer ${photos(n)}, '
+                          ? 'Supprimer ${tri.media.nombre(n)}, '
                                 'environ ${poids(tri.poidsDe(liste))}'
                           : 'Supprimer',
                     ),
@@ -163,9 +204,18 @@ class _EcranRelectureState extends State<EcranRelecture> {
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
+                  if (liste.where(tri.illisible).length case final k when k > 0)
+                    Text(
+                      '${tri.media.nombre(k)} : lecture impossible ici, vous '
+                      'ne ${k > 1 ? 'les' : 'l’'}${k > 1 ? ' ' : ''}avez pas '
+                      'vue${k > 1 ? 's' : ''}. Regardez dans votre galerie '
+                      'avant de supprimer.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   if (cachees > 0)
                     Text(
-                      '${photos(cachees)} pas encore affichées : elles ne '
+                      '${tri.media.nombre(cachees)} pas encore affichées : elles ne '
                       'seront pas supprimées. Remontez pour les voir.',
                       textAlign: TextAlign.center,
                     ),
@@ -196,12 +246,21 @@ class _EcranRelectureState extends State<EcranRelecture> {
       entouree: !supprimer,
       icone: Marque(croix: supprimer),
       action: supprimer
-          ? 'Garder la photo du $date'
-          : 'Supprimer finalement la photo du $date',
+          ? 'Garder la ${tri.media.nom} du $date'
+          : 'Supprimer finalement la ${tri.media.nom} du $date',
       quandAffichee: () {
         if (_affichees.add(photo.id)) setState(() {});
       },
       quandTouchee: () => tri.changer(photo, supprimer: !supprimer),
+      octets: tri.poidsConnu(photo),
+      quandOuverte: photo.estVideo
+          ? () => lireVideo(
+              context,
+              tri,
+              photo,
+              choisir: (s) => tri.changer(photo, supprimer: s),
+            )
+          : null,
     );
   }
 }
@@ -220,22 +279,22 @@ class EcranBilan extends StatelessWidget {
         : 'Suppression à vérifier',
     textes: [
       if (bilan.nombre > 0)
-        '${photos(bilan.nombre)} que vous pouvez encore récupérer. '
+        '${tri.media.nombre(bilan.nombre)} que vous pouvez encore récupérer. '
             'La place n’est pas encore libérée : elle le sera quand la '
             'corbeille du téléphone sera vidée.',
       if (bilan.incertaines > 0)
-        '${photos(bilan.incertaines)} : le téléphone a accepté, mais '
+        '${tri.media.nombre(bilan.incertaines)} : le téléphone a accepté, mais '
             'l’application n’a pas pu vérifier. Regardez dans votre '
             'galerie.',
       if (bilan.restees > 0)
-        '${photos(bilan.restees)} : pas de suppression. Elles restent '
+        '${tri.media.nombre(bilan.restees)} : pas de suppression. Elles restent '
             'dans votre liste.',
       if (bilan.dernieres > 0)
-        '${photos(bilan.dernieres)} : gardée${bilan.dernieres > 1 ? 's' : ''}, '
+        '${tri.media.nombre(bilan.dernieres)} : gardée${bilan.dernieres > 1 ? 's' : ''}, '
             'car celle que vous vouliez garder à la place n’est plus dans '
             'votre galerie.',
       if (bilan.introuvables > 0)
-        '${photos(bilan.introuvables)} : introuvables ou modifiées, donc '
+        '${tri.media.nombre(bilan.introuvables)} : introuvables ou modifiées, donc '
             'laissées de côté.',
     ],
     actions: [
@@ -248,8 +307,9 @@ class EcranBilan extends StatelessWidget {
           onPressed: () => Navigator.of(context).pushReplacement(
             MaterialPageRoute<void>(builder: (_) => EcranCorbeille(tri)),
           ),
-          child: const Text('Voir la corbeille ou reprendre une photo'),
+          child: Text('Voir la corbeille ou reprendre une ${tri.media.nom}'),
         ),
+      if (bilan.nombre > 0) PropositionVideos(tri),
     ],
   );
 }

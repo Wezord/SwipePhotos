@@ -7,16 +7,22 @@ import '../apparence.dart';
 import '../apprentissage.dart';
 import '../carte.dart';
 import '../galerie.dart';
+import '../image_photo.dart';
+import '../lecteur.dart';
 import '../tri.dart';
 import 'accueil.dart';
 import 'groupe.dart';
 import 'habitudes.dart';
 import 'mes_photos.dart';
 import 'relecture.dart';
+import 'videos.dart';
 
 class EcranTri extends StatefulWidget {
-  const EcranTri(this.tri, {super.key});
+  const EcranTri(this.tri, {super.key, this.depuisLaListe = false});
   final Tri tri;
+
+  /// « Vos vidéos » est juste en dessous.
+  final bool depuisLaListe;
 
   @override
   State<EcranTri> createState() => _EcranTriState();
@@ -111,9 +117,22 @@ class _EcranTriState extends State<EcranTri> {
     context,
   ).push(MaterialPageRoute<void>(builder: (_) => EcranHabitudes(tri)));
 
-  void _mesPhotos() => Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => EcranMesPhotos(tri)));
+  void _mesPhotos() {
+    final pages = Navigator.of(context);
+    if (widget.depuisLaListe) return pages.pop();
+    final page = MaterialPageRoute<void>(builder: (_) => EcranMesPhotos(tri));
+    // Les vidéos s'ouvrent depuis les photos : « Retour » doit y ramener.
+    tri.media == Media.video ? pages.pushReplacement(page) : pages.push(page);
+  }
+
+  void _ouvrir(Photo photo) => photo.estVideo
+      ? lireVideo(
+          context,
+          tri,
+          photo,
+          choisir: (s) => _choisir(photo, Offset.zero, supprimer: s),
+        )
+      : agrandir(context, tri.galerie, photo);
 
   void _relire() => Navigator.of(
     context,
@@ -140,13 +159,19 @@ class _EcranTriState extends State<EcranTri> {
                   IconButton(
                     onPressed: _mesPhotos,
                     icon: const Icon(Icons.grid_view),
-                    tooltip: 'Vos photos',
+                    tooltip: 'Vos ${tri.media.nom}s',
                   ),
                   Expanded(
                     child: Column(
                       children: [
                         Text(
-                          groupe == null
+                          photo.estVideo
+                              ? [
+                                  if (poidsPhoto != null && poidsPhoto > 0)
+                                    poids(poidsPhoto),
+                                  'durée ${duree(photo.duree!)}',
+                                ].join(', ')
+                              : groupe == null
                               ? jour(photo.date)
                               : '${groupe.length} photos semblables',
                           textAlign: TextAlign.center,
@@ -156,7 +181,9 @@ class _EcranTriState extends State<EcranTri> {
                           groupe != null
                               ? 'Choisissez celles que vous gardez'
                               : [
-                                  if (poidsPhoto != null && poidsPhoto > 0)
+                                  if (photo.estVideo)
+                                    jour(photo.date)
+                                  else if (poidsPhoto != null && poidsPhoto > 0)
                                     'environ ${poids(poidsPhoto)}',
                                   'encore ${tri.restantes} à voir',
                                 ].join(', '),
@@ -212,11 +239,13 @@ class _EcranTriState extends State<EcranTri> {
                       Semantics(
                         key: ValueKey('dessus-${photo.id}'),
                         image: true,
-                        label: 'Photo du ${jour(photo.date)}',
+                        label:
+                            '${tri.media.nomMajuscule} du ${jour(photo.date)}',
                         child: Carte(
                           galerie: tri.galerie,
                           photo: photo,
                           quandChoisi: _choisir,
+                          quandTouchee: () => _ouvrir(photo),
                         ),
                       ),
                       for (final v in _enVol)
@@ -271,7 +300,7 @@ class _EcranTriState extends State<EcranTri> {
                   if (tri.partiel)
                     TextButton(
                       onPressed: tri.choisirPhotos,
-                      child: const Text('Choisir d’autres photos'),
+                      child: Text('Choisir d’autres ${tri.media.nom}s'),
                     ),
                 ],
               ),
@@ -323,7 +352,7 @@ class _EcranTriState extends State<EcranTri> {
               children: [
                 Expanded(
                   child: Text(
-                    '${photos(nombre)} à supprimer, '
+                    '${tri.media.nombre(nombre)} à supprimer, '
                     'environ ${poids(tri.poidsDe(tri.liste))}',
                   ),
                 ),
@@ -334,11 +363,13 @@ class _EcranTriState extends State<EcranTri> {
   );
 
   Widget _fini(int nombre) => PageMessage(
-    titre: 'Tout est trié',
+    titre: tri.media == Media.video
+        ? 'Vos vidéos sont triées'
+        : 'Tout est trié',
     textes: [
       nombre > 0
-          ? 'Il reste à confirmer la suppression de ${photos(nombre)}.'
-          : 'Aucune photo n’attend votre avis.',
+          ? 'Il reste à confirmer la suppression de ${tri.media.nombre(nombre)}.'
+          : 'Aucune ${tri.media.nom} n’attend votre avis.',
     ],
     actions: [
       if (nombre > 0)
@@ -347,12 +378,13 @@ class _EcranTriState extends State<EcranTri> {
           onPressed: _relire,
           child: const Text('Vérifier et supprimer'),
         ),
+      if (nombre == 0) PropositionVideos(tri),
       if (tri.partiel)
         TextButton(
           onPressed: tri.choisirPhotos,
-          child: const Text('Choisir d’autres photos'),
+          child: Text('Choisir d’autres ${tri.media.nom}s'),
         ),
-      TextButton(onPressed: _mesPhotos, child: const Text('Vos photos')),
+      TextButton(onPressed: _mesPhotos, child: Text('Vos ${tri.media.nom}s')),
       if (tri.peutAnnuler)
         TextButton(
           onPressed: tri.annuler,

@@ -1,15 +1,20 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Photos seulement. READ_MEDIA_VIDEO sera ajouté avec le tri des vidéos. -->
+    <!-- Les vidéos ne sont lues qu'après un accord dans l'application. -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
 
     <!-- Aucun envoi possible dans la version finale : l'accès à Internet est retiré,
          même si une bibliothèque le demande. Les versions debug et profile le
          rétablissent dans leur propre manifeste, car Flutter en a besoin pour déboguer. -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <!-- Demandées par le lecteur de vidéos, pour les flux en ligne et la lecture
+         écran éteint : inutiles ici. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
     <application
         android:label="Swipe Photo"

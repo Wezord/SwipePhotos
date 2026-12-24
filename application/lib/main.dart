@@ -3,23 +3,30 @@ import 'package:material_ui/material_ui.dart';
 
 import 'apparence.dart';
 import 'ecrans/accueil.dart';
-import 'ecrans/tri.dart';
+import 'ecrans/videos.dart';
 import 'galerie.dart';
 import 'memoire.dart';
 import 'tri.dart';
+import 'videos.dart';
 
 void main() {
   // Les messages d'erreur peuvent citer une photo : rien dans le journal du
   // téléphone une fois l'application publiée.
   if (kReleaseMode) debugPrint = (_, {wrapWidth}) {};
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(Application(Tri(GalerieTelephone(), MemoireTelephone())));
+  final photos = Tri(GalerieTelephone(), MemoireTelephone());
+  final videos = Tri(
+    GalerieTelephone(Media.video),
+    MemoireTelephone('videos_'),
+  );
+  runApp(Application(photos, Videos(photos, videos)));
 }
 
 class Application extends StatefulWidget {
-  const Application(this.tri, {super.key});
+  const Application(this.tri, this.videos, {super.key});
 
   final Tri tri;
+  final Videos videos;
 
   @override
   State<Application> createState() => _ApplicationState();
@@ -30,7 +37,12 @@ class _ApplicationState extends State<Application> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    widget.tri.demarrer();
+    _demarrer();
+  }
+
+  Future<void> _demarrer() async {
+    await widget.tri.demarrer();
+    await widget.videos.demarrer();
   }
 
   @override
@@ -41,7 +53,9 @@ class _ApplicationState extends State<Application> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) widget.tri.verifierAcces();
+    if (state != AppLifecycleState.resumed) return;
+    widget.tri.verifierAcces();
+    widget.videos.tri.verifierAcces();
   }
 
   @override
@@ -50,17 +64,8 @@ class _ApplicationState extends State<Application> with WidgetsBindingObserver {
     debugShowCheckedModeBanner: false,
     theme: theme(Brightness.light),
     darkTheme: theme(Brightness.dark),
-    home: ListenableBuilder(
-      listenable: widget.tri,
-      builder: (context, _) => switch (widget.tri.etat) {
-        Etat.demarrage => const Scaffold(
-          body: Center(child: CircularProgressIndicator()),
-        ),
-        Etat.accueil => EcranAccueil(widget.tri),
-        Etat.refus => EcranRefus(widget.tri),
-        Etat.erreur => EcranErreur(widget.tri),
-        Etat.pret => EcranTri(widget.tri),
-      },
-    ),
+    // Au-dessus de toutes les pages, pour qu'elles le trouvent.
+    builder: (_, page) => AccesVideos(widget.videos, child: page!),
+    home: EcranSelonEtat(widget.tri, accueil: EcranAccueil(widget.tri)),
   );
 }

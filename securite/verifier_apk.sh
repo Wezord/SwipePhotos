@@ -8,6 +8,7 @@ outils=$(ls -d "$(cygpath -u "$ANDROID_HOME" 2>/dev/null || echo "$ANDROID_HOME"
 paquet=io.github.wezord.swipe_photos
 permises="android.permission.READ_EXTERNAL_STORAGE
 android.permission.READ_MEDIA_IMAGES
+android.permission.READ_MEDIA_VIDEO
 android.permission.READ_MEDIA_VISUAL_USER_SELECTED
 $paquet.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
 echecs=0
@@ -17,7 +18,7 @@ autorisations=$("$outils/aapt2" dump permissions "$apk" | tr -d '\r' |
   sed -n "s/^uses-permission[^:]*: name='\([^']*\)'.*/\1/p")
 [ -n "$autorisations" ] || { echo "ÉCHEC : autorisations illisibles"; exit 1; }
 en_trop=$(grep -vxF "$permises" <<<"$autorisations" || true)
-[ -z "$en_trop" ] && dire OK "photos seulement, pas d'accès à Internet" ||
+[ -z "$en_trop" ] && dire OK "photos et vidéos seulement, pas d'accès à Internet" ||
   dire ÉCHEC "autorisations en trop : $(tr '\n' ' ' <<<"$en_trop")"
 
 manifeste=$("$outils/aapt2" dump xmltree "$apk" --file AndroidManifest.xml | tr -d '\r')

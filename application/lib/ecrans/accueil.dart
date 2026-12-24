@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../apparence.dart';
 import '../carte.dart';
+import '../galerie.dart';
 import '../tri.dart';
 
 /// Un message centré et ses boutons, lisible aussi en grand texte.
@@ -81,20 +83,40 @@ class EcranRefus extends StatelessWidget {
   final Tri tri;
 
   @override
-  Widget build(BuildContext context) => PageMessage(
-    titre: 'Aucune photo à trier pour l’instant',
-    textes: const [
-      'L’application a besoin de voir vos photos pour vous les présenter '
-          'une par une. Rien n’est supprimé sans votre accord.',
-      'Dans les réglages, touchez « Autorisations », puis « Photos ».',
-    ],
-    actions: [
-      FilledButton(
-        onPressed: tri.galerie.ouvrirReglages,
-        child: const Text('Ouvrir les réglages'),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) => tri.media == Media.photo
+      ? PageMessage(
+          titre: 'Aucune photo à trier pour l’instant',
+          textes: const [
+            'L’application a besoin de voir vos photos pour vous les présenter '
+                'une par une. Rien n’est supprimé sans votre accord.',
+            'Dans les réglages, touchez « Autorisations », puis « Photos ».',
+          ],
+          actions: [
+            FilledButton(
+              onPressed: tri.galerie.ouvrirReglages,
+              child: const Text('Ouvrir les réglages'),
+            ),
+          ],
+        )
+      : PageMessage(
+          titre: 'Vos vidéos ne sont pas accessibles',
+          textes: const [
+            'Vous pouvez continuer à trier vos photos, rien ne change pour '
+                'elles.',
+            'Pour ajouter vos vidéos, ouvrez les réglages, touchez '
+                '« Autorisations », puis « Photos et vidéos ».',
+          ],
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Continuer avec les photos'),
+            ),
+            TextButton(
+              onPressed: tri.galerie.ouvrirReglages,
+              child: const Text('Ouvrir les réglages'),
+            ),
+          ],
+        );
 }
 
 class EcranErreur extends StatelessWidget {
@@ -103,10 +125,11 @@ class EcranErreur extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PageMessage(
-    titre: 'Impossible de lire vos photos',
-    textes: const ['Aucune photo n’a été modifiée.'],
+    titre: 'Impossible de lire vos ${tri.media.nom}s',
+    textes: ['Aucune ${tri.media.nom} n’a été modifiée.'],
     actions: [
       FilledButton(onPressed: tri.demarrer, child: const Text('Réessayer')),
+      if (tri.media == Media.video) const RetourAuxPhotos(),
     ],
   );
 }
@@ -138,4 +161,15 @@ class AlertePanne extends StatelessWidget {
             ],
           ),
         );
+}
+
+/// Refuser les vidéos, ou les quitter, ramène toujours au tri des photos.
+class RetourAuxPhotos extends StatelessWidget {
+  const RetourAuxPhotos({super.key});
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    onPressed: () => Navigator.of(context).pop(),
+    child: const Text('Revenir aux photos'),
+  );
 }

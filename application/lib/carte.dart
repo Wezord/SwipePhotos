@@ -27,10 +27,14 @@ class Carte extends StatefulWidget {
     required this.galerie,
     required this.photo,
     required this.quandChoisi,
+    required this.quandTouchee,
   });
 
   final Galerie galerie;
   final Photo photo;
+
+  /// Pour l'agrandir, ou lire la vidéo.
+  final VoidCallback quandTouchee;
   final void Function(Photo photo, Offset depart, {required bool supprimer})
   quandChoisi;
 
@@ -86,7 +90,7 @@ class _CarteState extends State<Carte> with SingleTickerProviderStateMixin {
   );
 
   Widget _gestes(BuildContext context) => GestureDetector(
-    onTap: () => agrandir(context, widget.galerie, widget.photo),
+    onTap: widget.quandTouchee,
     // Deux doigts écartés, c'est vouloir agrandir, jamais choisir.
     onScaleStart: (_) => _retour.stop(),
     onScaleUpdate: (d) {
@@ -214,6 +218,7 @@ class PhotoEncadree extends StatelessWidget {
             ),
             child: ImagePhoto(galerie, photo, cote: 1440),
           ),
+          if (photo.duree case final d? when marque == null) SignesVideo(d),
           if (marque != null)
             Center(
               child: FractionallySizedBox(

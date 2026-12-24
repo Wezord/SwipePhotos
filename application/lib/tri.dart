@@ -121,6 +121,24 @@ class Tri extends ChangeNotifier {
   /// carte SD retirée). Réécrits tels quels pour ne pas les perdre.
   final _ailleurs = <String, bool>{};
 
+  Media get media => galerie.media;
+
+  /// L'ordre de passage : photos de la plus récente à la plus ancienne, vidéos
+  /// de la plus lourde à la plus légère.
+  int _ordrePassage(Photo a, Photo b) {
+    final date = b.date.compareTo(a.date);
+    if (media == Media.photo) return date;
+    final poids = (_poids[b.id] ?? 0).compareTo(_poids[a.id] ?? 0);
+    return poids == 0 ? date : poids;
+  }
+
+  /// La personne a supprimé quelque chose jusqu'au bout, ou tout trié.
+  bool get sessionReussie =>
+      etat == Etat.pret &&
+      (_corbeille.isNotEmpty ||
+          octetsLiberes > 0 ||
+          _choix.isNotEmpty && courante == null);
+
   Photo? get courante => _paquet.firstOrNull?.photo;
   Photo? get suivante => _paquet.length > 1 ? _paquet[1].photo : null;
   int get restantes => _paquet.length + _reste.length;
@@ -132,6 +150,29 @@ class Tri extends ChangeNotifier {
     for (final c in _choix.entries)
       if (c.value) _photos[c.key]!,
   ];
+
+  /// Ce que l'on a choisi de garder et que l'on voit encore, dans l'ordre du
+  /// tri.
+  List<Photo> get gardees => [
+    for (final c in _choix.entries)
+      if (!c.value) _photos[c.key]!,
+  ]..sort(_ordrePassage);
+
+  /// Les prochaines à trier, pour un aperçu.
+  List<Photo> prochaines(int n) =>
+      [..._paquet.map((p) => p.photo), ..._reste].take(n).toList();
+
+  /// Vidéos que le lecteur n'a pas pu lire : la personne ne les a pas vues.
+  final _illisibles = <String>{};
+  bool illisible(Photo p) => _illisibles.contains(p.version);
+  void noterIllisible(Photo p) {
+    if (_illisibles.add(p.version)) notifyListeners();
+  }
+
+  /// Au moins une suppression a abouti. D'ici là, on prévient qu'un service de
+  /// sauvegarde peut supprimer aussi sa copie.
+  bool get dejaSupprime => _dejaSupprime;
+  bool _dejaSupprime = false;
 
   int? poidsConnu(Photo p) => _poids[p.id];
   int poidsDe(Iterable<Photo> photos) =>
@@ -181,7 +222,7 @@ class Tri extends ChangeNotifier {
     // La photo affichée ne change pas ; les suivantes sont réordonnées.
     if (_paquet.length > 1) {
       _reste = [..._reste, for (final p in _paquet.skip(1)) p.photo]
-        ..sort((a, b) => b.date.compareTo(a.date));
+        ..sort(_ordrePassage);
       _paquet.length = 1;
     }
     _completer();
@@ -196,6 +237,7 @@ class Tri extends ChangeNotifier {
   void _completer() {
     _groupeDe = null;
     if (_paquet.length > 1 || _reste.isEmpty) return;
+    if (media == Media.video) return _completerVideos();
     final premiere = _reste.where((p) => !_passees.contains(p.id)).firstOrNull;
     final candidates = {
       for (final p in _reste)
@@ -236,6 +278,18 @@ class Tri extends ChangeNotifier {
     // toujours avoir une carte dessous.
     if (_paquet.length < 2) _completer();
     unawaited(_analyser());
+  }
+
+  /// Les plus lourdes d'abord, sans hasard ni suggestion. Celles que l'on a
+  /// passées reviennent à la fin.
+  void _completerVideos() {
+    while (_paquet.length < 2 && _reste.isNotEmpty) {
+      final video =
+          _reste.where((p) => !_passees.contains(p.id)).firstOrNull ??
+          _reste.first;
+      _reste.remove(video);
+      _paquet.add((photo: video, source: Source.recente));
+    }
   }
 
   static PhotoATrier _aTrier(
@@ -713,10 +767,12 @@ class Tri extends ChangeNotifier {
 
   // Accès et chargement.
 
-  Future<void> demarrer() async {
+  /// [effacerApercus] : faux si un autre tri vient de le faire, car des images
+  /// peuvent déjà être en cours de lecture.
+  Future<void> demarrer({bool effacerApercus = true}) async {
     // Avant tout affichage : des photos ont pu disparaître depuis la dernière
     // fois, par exemple quand Android a vidé sa corbeille.
-    await _oublierApercus();
+    if (effacerApercus) await _oublierApercus();
     await _charger(galerie.acces, siRefus: Etat.accueil);
   }
 
@@ -782,7 +838,8 @@ class Tri extends ChangeNotifier {
       _photos
         ..clear()
         ..addEntries(photos.map((p) => MapEntry(p.id, p)));
-      _ordre = photos;
+      // Les vidéos ne sont pas comparées entre elles.
+      _ordre = media == Media.photo ? photos : [];
       _rangs
         ..clear()
         ..addEntries([for (final (i, p) in photos.indexed) MapEntry(p.id, i)]);
@@ -805,6 +862,15 @@ class Tri extends ChangeNotifier {
         for (final p in photos)
           if (!_choix.containsKey(p.id)) p,
       ];
+      if (media == Media.video) {
+        // Tous les poids d'abord : ils décident de l'ordre. Relus à chaque
+        // chargement, car une vidéo a pu être raccourcie.
+        for (final p in photos) {
+          _poids.remove(p.id);
+        }
+        await _peserTout(photos);
+        _reste.sort(_ordrePassage);
+      }
       _paquet.clear();
       _historique.clear();
       _completer();
@@ -852,6 +918,7 @@ class Tri extends ChangeNotifier {
     final enCours = <String>{};
     if (json is Map) {
       if (json['liberes'] case final int octets) octetsLiberes = octets;
+      _dejaSupprime = json['dejaSupprime'] == true;
       for (final cle in ['photos', 'enCours']) {
         if (json[cle] case final List liste) {
           for (final entree in liste) {
@@ -928,7 +995,7 @@ class Tri extends ChangeNotifier {
     if (restantes < 2 || occupe) return;
     final place = _paquet.removeAt(0);
     _passees.add(place.photo.id);
-    _reste = [..._reste, place.photo]..sort((a, b) => b.date.compareTo(a.date));
+    _reste = [..._reste, place.photo]..sort(_ordrePassage);
     _historique.add([place]);
     _completer();
     notifyListeners();
@@ -1045,7 +1112,10 @@ class Tri extends ChangeNotifier {
       erreur = true;
     }
     // Une photo partie à la corbeille ne peut plus être « annulée » ici.
-    if (nombre > 0 || incertaines > 0) _historique.clear();
+    if (nombre > 0 || incertaines > 0) {
+      _historique.clear();
+      _dejaSupprime = true;
+    }
     await _enregistrerMaintenant();
     occupe = false;
     notifyListeners();
@@ -1207,6 +1277,7 @@ class Tri extends ChangeNotifier {
     };
     return {
       'liberes': octetsLiberes,
+      'dejaSupprime': _dejaSupprime,
       'photos': [
         for (final p in [..._corbeille, ..._horsDeVue]) entree(p),
       ],

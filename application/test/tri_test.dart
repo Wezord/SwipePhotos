@@ -12,6 +12,7 @@ import 'package:swipe_photos/main.dart';
 import 'package:swipe_photos/memoire.dart';
 import 'package:swipe_photos/semblables.dart';
 import 'package:swipe_photos/tri.dart';
+import 'package:swipe_photos/videos.dart';
 
 final maintenant = DateTime(2026, 6, 1);
 
@@ -59,7 +60,10 @@ Signature image(int scene, {bool flou = false}) {
 }
 
 class FausseGalerie implements Galerie {
-  FausseGalerie(this.contenu);
+  FausseGalerie(this.contenu, [this.media = Media.photo]);
+
+  @override
+  final Media media;
 
   List<Photo> contenu;
   Acces droit = Acces.complet;
@@ -97,8 +101,11 @@ class FausseGalerie implements Galerie {
     return [...contenu];
   }
 
+  final lourdes = <String, int>{};
   @override
-  Future<int> poids(Photo photo) async => 2000000;
+  Future<int> poids(Photo photo) async => lourdes[photo.id] ?? 2000000;
+  @override
+  Future<Uri?> adresse(Photo video) async => null;
   @override
   Future<Uint8List?> miniature(Photo photo, int cotePx) async => apercu;
   int oublis = 0;
@@ -194,6 +201,11 @@ class FausseMemoire implements Memoire {
   bool pleine = false;
   Object? corbeille;
   Object? codes;
+  bool? reponse;
+  @override
+  Future<bool?> lireReponse() async => reponse;
+  @override
+  Future<void> ecrireReponse(bool oui) async => reponse = oui;
   @override
   Future<Object?> lireCodes() async => codes;
   @override
@@ -219,6 +231,15 @@ class FausseMemoire implements Memoire {
   @override
   Future<void> ecrireHabitudes(Object h) async => habitudes = h;
 }
+
+/// L'application avec le tri de vidéos [videos], sans vidéo par défaut.
+Application application(Tri photos, [Tri? videos]) => Application(
+  photos,
+  Videos(
+    photos,
+    videos ?? Tri(FausseGalerie([], Media.video), FausseMemoire()),
+  ),
+);
 
 List<String> ids(Iterable<Photo> l) => [for (final p in l) p.id];
 
@@ -638,7 +659,7 @@ void main() {
       swipe(true);
       galerie.apercu = null;
       telephone(t);
-      await t.pumpWidget(Application(tri));
+      await t.pumpWidget(application(tri));
       await images(t);
       await t.tap(find.text('Vérifier'));
       await images(t);
@@ -651,7 +672,7 @@ void main() {
     testWidgets('7. deux appuis rapides ne marquent qu’une photo', (t) async {
       await preparer(4);
       telephone(t);
-      await t.pumpWidget(Application(tri));
+      await t.pumpWidget(application(tri));
       await images(t);
       await t.tap(find.text('Supprimer'));
       await t.pump(const Duration(milliseconds: 80));
@@ -666,7 +687,7 @@ void main() {
     testWidgets('le doigt qui reste après un zoom ne choisit rien', (t) async {
       await preparer(2);
       telephone(t);
-      await t.pumpWidget(Application(tri));
+      await t.pumpWidget(application(tri));
       await images(t);
       final c = t.getCenter(find.byType(Carte));
       final un = await t.startGesture(c - const Offset(20, 0), pointer: 1);
@@ -694,7 +715,7 @@ void main() {
     testWidgets('écarter deux doigts ne choisit rien', (t) async {
       await preparer(2);
       telephone(t);
-      await t.pumpWidget(Application(tri));
+      await t.pumpWidget(application(tri));
       await images(t);
       final c = t.getCenter(find.byType(Carte));
       final un = await t.startGesture(c - const Offset(20, 0), pointer: 1);
@@ -1024,7 +1045,7 @@ void main() {
       await t.runAsync(
         () => serie([2, 1, 1, 1], moment: (i) => i == 0 ? -864000 : i),
       );
-      await t.pumpWidget(Application(tri));
+      await t.pumpWidget(application(tri));
       await images(t);
       final bouton = t.getCenter(find.text('Supprimer'));
       await t.tapAt(bouton);
@@ -1116,7 +1137,7 @@ void main() {
       (t) async {
         telephone(t);
         await t.runAsync(() => serie([1, 1, 1], floues: {0, 2}));
-        await t.pumpWidget(Application(tri));
+        await t.pumpWidget(application(tri));
         await images(t);
         expect(find.text('3 photos semblables'), findsOneWidget);
         expect(find.text('Semble la plus nette'), findsOneWidget);
@@ -1370,7 +1391,7 @@ void main() {
   testWidgets('parcours complet : glisser, vérifier, supprimer', (t) async {
     await preparer(3);
     telephone(t);
-    await t.pumpWidget(Application(tri));
+    await t.pumpWidget(application(tri));
     await t.pumpAndSettle();
     final a = tri.courante!.id;
     await t.drag(find.byType(Carte), const Offset(-200, 0));
@@ -1384,6 +1405,8 @@ void main() {
     expect(galerie.contenu, hasLength(3));
     await t.tap(find.textContaining('Supprimer 1 photo'));
     await t.pumpAndSettle();
+    await t.tap(find.textContaining('continuer'));
+    await t.pumpAndSettle();
     expect(find.text('Environ 2,0\u00a0Mo dans la corbeille'), findsOneWidget);
     expect(ids(galerie.contenu), isNot(contains(a)));
   });
@@ -1394,7 +1417,7 @@ void main() {
       swipe(true);
     }
     telephone(t);
-    await t.pumpWidget(Application(tri));
+    await t.pumpWidget(application(tri));
     await t.pumpAndSettle();
     await t.tap(find.text('Vérifier et supprimer'));
     await images(t);
@@ -1407,6 +1430,8 @@ void main() {
     expect(galerie.demandes, isEmpty);
     await t.tap(find.textContaining('Supprimer 20 photos'));
     await t.pumpAndSettle();
+    await t.tap(find.textContaining('continuer'));
+    await t.pumpAndSettle();
     expect(galerie.demandes.single, hasLength(20));
     await t.tap(find.text('Voir la corbeille ou reprendre une photo'));
     await t.pumpAndSettle();
@@ -1417,7 +1442,7 @@ void main() {
   testWidgets('« Passer » pendant le départ d’une carte', (t) async {
     await preparer(4);
     telephone(t);
-    await t.pumpWidget(Application(tri));
+    await t.pumpWidget(application(tri));
     await t.pumpAndSettle();
     final a = tri.courante!.id;
     await t.tap(find.text('Supprimer'));
@@ -1435,7 +1460,7 @@ void main() {
   ) async {
     await preparer(4);
     telephone(t);
-    await t.pumpWidget(Application(tri));
+    await t.pumpWidget(application(tri));
     await t.pumpAndSettle();
     final a = tri.courante!.id;
     await t.tap(find.text('Supprimer'));
@@ -1458,7 +1483,7 @@ void main() {
   ) async {
     await preparer(40, type: TypePhoto.capture);
     telephone(t);
-    await t.pumpWidget(Application(tri));
+    await t.pumpWidget(application(tri));
     await t.pumpAndSettle();
     for (var i = 0; i < 8; i++) {
       await t.tap(find.text('Supprimer'));
@@ -1486,7 +1511,7 @@ void main() {
     memoire = FausseMemoire();
     tri = nouveau();
     telephone(t);
-    await t.pumpWidget(Application(tri));
+    await t.pumpWidget(application(tri));
     await t.pumpAndSettle();
     await t.tap(find.text('Commencer'));
     await t.pumpAndSettle();
