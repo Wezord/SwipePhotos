@@ -26,8 +26,9 @@ class _EcranRelectureState extends State<EcranRelecture> {
   late final List<Photo> _photos = widget.tri.media == Media.photo
       ? widget.tri.liste
       // Les plus lourdes d'abord, comme dans le tri.
-      : (widget.tri.liste
-          ..sort((a, b) => tri.poidsDe([b]).compareTo(tri.poidsDe([a]))));
+      : (widget.tri.liste..sort(
+          (a, b) => (tri.poidsConnu(b) ?? 0).compareTo(tri.poidsConnu(a) ?? 0),
+        ));
 
   final _defilement = ScrollController();
   bool _toutVu = false;
@@ -64,7 +65,7 @@ class _EcranRelectureState extends State<EcranRelecture> {
       (await showDialog<bool>(
             context: context,
             builder: (context) => AlertDialog(
-              title: Text('Vos ${tri.media.nom}s sont-elles sauvegardées ?'),
+              title: Text('Vos ${tri.media.noms} sont-elles sauvegardées ?'),
               content: SingleChildScrollView(
                 child: Text(
                   'Si Google Photos ou un autre service sauvegarde votre '
@@ -107,7 +108,7 @@ class _EcranRelectureState extends State<EcranRelecture> {
         ? 'La suppression n’a pas marché. Votre liste est intacte.'
         : bilan.restees > 0
         ? 'Rien n’a été supprimé. Votre liste est intacte.'
-        : 'Ces ${tri.media.nom}s sont introuvables ou ont changé. Rien n’a été '
+        : 'Ces ${tri.media.noms} sont introuvables ou ont changé. Rien n’a été '
               'supprimé.';
     ScaffoldMessenger.of(
       context,

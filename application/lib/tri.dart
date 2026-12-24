@@ -163,7 +163,7 @@ class Tri extends ChangeNotifier {
 
   /// Les prochaines à trier, pour un aperçu.
   List<Photo> prochaines(int n) =>
-      [..._paquet.map((p) => p.photo), ..._reste].take(n).toList();
+      _paquet.map((p) => p.photo).followedBy(_reste).take(n).toList();
 
   /// Vidéos que le lecteur n'a pas pu lire : la personne ne les a pas vues.
   /// Par empreinte, et gardé à la fermeture.

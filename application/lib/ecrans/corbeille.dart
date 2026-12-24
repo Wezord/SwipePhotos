@@ -44,7 +44,7 @@ class _EcranCorbeilleState extends State<EcranCorbeille> {
         builder: (context) => AlertDialog(
           title: Text(
             n > 1
-                ? '$n ${tri.media.nom}s mises de côté'
+                ? '$n ${tri.media.noms} mises de côté'
                 : 'Une ${tri.media.nom} mise de côté',
           ),
           content: Text(
@@ -117,7 +117,7 @@ class _EcranCorbeilleState extends State<EcranCorbeille> {
                           ? 'Une ${tri.media.nom} vous manque ? Touchez la flèche pour la '
                                 'remettre dans votre galerie. Le téléphone '
                                 'videra sa corbeille tout seul après un délai.'
-                          : 'Cet écran montre les ${tri.media.nom}s supprimées avec '
+                          : 'Cet écran montre les ${tri.media.noms} supprimées avec '
                                 'cette application et encore récupérables.',
                     ),
                     if (n > 1)
@@ -164,7 +164,7 @@ class _EcranCorbeilleState extends State<EcranCorbeille> {
                       Text(
                         'Pour rendre la place tout de suite, environ '
                         '${poids(tri.poidsDe(vues))}. Vous ne pourrez plus '
-                        'récupérer ces ${tri.media.nom}s.',
+                        'récupérer ces ${tri.media.noms}.',
                       ),
                       const SizedBox(height: 12),
                       if (vues.any(tri.illisible)) ...[

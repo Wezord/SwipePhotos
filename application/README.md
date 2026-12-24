@@ -20,6 +20,7 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 | `lib/ecrans/` | Accueil, tri, relecture et bilan, corbeille, vos photos ou vidéos, habitudes, groupe, ajout des vidéos, confidentialité |
 | `test/tri_test.dart` | Sûreté de la suppression et parcours, avec une fausse galerie |
 | `test/videos_test.dart` | Ordre, ajout, refus et protections des vidéos |
+| `test/lecteur_test.dart` | Lecteur : vidéo abîmée, attente de 20 secondes, choix, application quittée |
 | `test/apprentissage_test.dart` | Règles des suggestions |
 | `test/confidentialite_test.dart` | Autorisations, Internet et sauvegarde dans le manifeste |
 

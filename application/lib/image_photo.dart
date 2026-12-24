@@ -148,7 +148,7 @@ void agrandir(BuildContext context, Galerie galerie, Photo photo) {
     MaterialPageRoute<void>(
       fullscreenDialog: true,
       builder: (context) => Scaffold(
-        backgroundColor: const Color(0xFF0B0C0D),
+        backgroundColor: apparence.fondPleinEcran,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           foregroundColor: Colors.white,

@@ -159,18 +159,14 @@ class _EcranTriState extends State<EcranTri> {
                   IconButton(
                     onPressed: _mesPhotos,
                     icon: const Icon(Icons.grid_view),
-                    tooltip: 'Vos ${tri.media.nom}s',
+                    tooltip: 'Vos ${tri.media.noms}',
                   ),
                   Expanded(
                     child: Column(
                       children: [
                         Text(
                           photo.estVideo
-                              ? [
-                                  if (poidsPhoto != null && poidsPhoto > 0)
-                                    poids(poidsPhoto),
-                                  titreDuree(photo),
-                                ].join(', ')
+                              ? titreVideo(photo, poidsPhoto)
                               : groupe == null
                               ? jour(photo.date)
                               : '${groupe.length} photos semblables',
@@ -300,7 +296,7 @@ class _EcranTriState extends State<EcranTri> {
                   if (tri.partiel)
                     TextButton(
                       onPressed: tri.choisirPhotos,
-                      child: Text('Choisir d’autres ${tri.media.nom}s'),
+                      child: Text('Choisir d’autres ${tri.media.noms}'),
                     ),
                 ],
               ),
@@ -382,9 +378,9 @@ class _EcranTriState extends State<EcranTri> {
       if (tri.partiel)
         TextButton(
           onPressed: tri.choisirPhotos,
-          child: Text('Choisir d’autres ${tri.media.nom}s'),
+          child: Text('Choisir d’autres ${tri.media.noms}'),
         ),
-      TextButton(onPressed: _mesPhotos, child: Text('Vos ${tri.media.nom}s')),
+      TextButton(onPressed: _mesPhotos, child: Text('Vos ${tri.media.noms}')),
       if (tri.peutAnnuler)
         TextButton(
           onPressed: tri.annuler,

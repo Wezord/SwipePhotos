@@ -6,6 +6,9 @@ import 'galerie.dart';
 const rouge = Color(0xFFCF2318);
 const bleu = Color(0xFF1B48C4);
 
+/// Derrière une photo ou une vidéo en plein écran, dans les deux thèmes.
+const fondPleinEcran = Color(0xFF0B0C0D);
+
 const _mois = [
   'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août',
   'septembre', 'octobre', 'novembre', 'décembre', //
@@ -23,16 +26,21 @@ String nomType(TypePhoto type) => switch (type) {
 /// Les deux mots sont féminins : les mêmes phrases servent aux deux.
 extension Mots on Media {
   String get nom => this == Media.photo ? 'photo' : 'vidéo';
+  String get noms => '${nom}s';
   String get nomMajuscule => this == Media.photo ? 'Photo' : 'Vidéo';
 
   /// « 3 vidéos ».
-  String nombre(int n) => n > 1 ? '$n ${nom}s' : '$n $nom';
+  String nombre(int n) => '$n ${n > 1 ? noms : nom}';
 }
 
-String titreDuree(Photo video) => switch (video.duree) {
-  final d? when d > Duration.zero => 'durée ${duree(d)}',
-  _ => 'durée inconnue',
-};
+/// « 90,0 Mo, durée 1:05 ». Certaines vidéos n'annoncent pas leur durée.
+String titreVideo(Photo video, int? octets) => [
+  if (octets != null && octets > 0) poids(octets),
+  switch (video.duree) {
+    final d? when d > Duration.zero => 'durée ${duree(d)}',
+    _ => 'durée inconnue',
+  },
+].join(', ');
 
 /// « 1:05 », ou « 1:02:05 » au-delà d'une heure.
 String duree(Duration d) {

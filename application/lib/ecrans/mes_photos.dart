@@ -30,7 +30,7 @@ class EcranMesPhotos extends StatelessWidget {
           slivers: [
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-              sliver: SliverList.list(children: _lignes(context)),
+              sliver: SliverList.list(children: _lignes(context, gardees)),
             ),
             if (gardees.isNotEmpty) ...[
               SliverPadding(
@@ -75,7 +75,7 @@ class EcranMesPhotos extends StatelessWidget {
     ),
   );
 
-  List<Widget> _lignes(BuildContext context) {
+  List<Widget> _lignes(BuildContext context, List<Photo> gardees) {
     final liste = tri.liste;
     final corbeille = tri.corbeille;
     final nom = tri.media.nom;
@@ -96,9 +96,12 @@ class EcranMesPhotos extends StatelessWidget {
         reste == 0 &&
         liste.isEmpty &&
         tri.media == Media.video &&
-        tri.gardees.isEmpty;
+        gardees.isEmpty;
     return [
-      Text('Vos ${nom}s', style: Theme.of(context).textTheme.headlineLarge),
+      Text(
+        'Vos ${tri.media.noms}',
+        style: Theme.of(context).textTheme.headlineLarge,
+      ),
       const SizedBox(height: 16),
       ligne(
         'À vérifier',

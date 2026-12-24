@@ -125,7 +125,7 @@ class _EcranLecteurState extends State<EcranLecteur>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFF0B0C0D),
+    backgroundColor: fondPleinEcran,
     appBar: AppBar(
       backgroundColor: Colors.transparent,
       foregroundColor: Colors.white,
@@ -133,10 +133,7 @@ class _EcranLecteurState extends State<EcranLecteur>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            [
-              if (widget.octets case final o? when o > 0) poids(o),
-              titreDuree(widget.video),
-            ].join(', '),
+            titreVideo(widget.video, widget.octets),
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
           ),
           Text(jour(widget.video.date), style: const TextStyle(fontSize: 14)),

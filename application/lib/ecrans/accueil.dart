@@ -125,7 +125,7 @@ class EcranErreur extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PageMessage(
-    titre: 'Impossible de lire vos ${tri.media.nom}s',
+    titre: 'Impossible de lire vos ${tri.media.noms}',
     textes: ['Aucune ${tri.media.nom} n’a été modifiée.'],
     actions: [
       FilledButton(onPressed: tri.demarrer, child: const Text('Réessayer')),
