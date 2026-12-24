@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../galerie.dart';
+import '../langues/textes.dart';
 import '../tri.dart';
 import '../videos.dart';
 import 'accueil.dart';
@@ -31,42 +32,41 @@ class PropositionVideos extends StatelessWidget {
   final Tri tri;
 
   @override
-  Widget build(BuildContext context) =>
-      tri.media == Media.video || !AccesVideos.de(context).aProposer
-      ? const SizedBox.shrink()
-      : DecoratedBox(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 6,
-              children: [
-                const Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: 'Et vos vidéos ? ',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      TextSpan(
-                        text:
-                            'Une vidéo pèse en général bien plus qu’une photo.',
-                      ),
-                    ],
-                  ),
-                ),
-                OutlinedButton(
-                  onPressed: () => ouvrirVideos(context),
-                  child: const Text('Ajouter mes vidéos'),
-                ),
-              ],
+  Widget build(BuildContext context) {
+    final t = Textes.de(context);
+    return tri.media == Media.video || !AccesVideos.de(context).aProposer
+        ? const SizedBox.shrink()
+        : DecoratedBox(
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(12),
             ),
-          ),
-        );
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 6,
+                children: [
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: '${t.videosQuestion} ',
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        TextSpan(text: t.videosPoids),
+                      ],
+                    ),
+                  ),
+                  OutlinedButton(
+                    onPressed: () => ouvrirVideos(context),
+                    child: Text(t.ajouterVideos),
+                  ),
+                ],
+              ),
+            ),
+          );
+  }
 }
 
 /// L'écran qui convient à l'état d'un tri, photos ou vidéos.
@@ -120,30 +120,21 @@ class EcranAjout extends StatelessWidget {
   final Videos videos;
 
   @override
-  Widget build(BuildContext context) => PageMessage(
-    titre: 'Trier aussi vos vidéos ?',
-    textes: const [
-      'Une vidéo pèse en général bien plus qu’une photo. L’application vous '
-          'les montre une par une, les plus lourdes d’abord.',
-      'Elles restent sur votre téléphone. Elles ont leur propre liste, et rien '
-          'n’est supprimé sans votre accord.',
-      'Si vous avez déjà accepté toutes les photos, votre téléphone ne '
-          'demandera rien : l’application verra vos vidéos dès que vous '
-          'touchez « Ajouter mes vidéos ».',
-      'Vous pourrez aussi les ajouter plus tard depuis « Vos photos ».',
-    ],
-    actions: [
-      FilledButton(
-        onPressed: videos.ajouter,
-        child: const Text('Ajouter mes vidéos'),
-      ),
-      TextButton(
-        onPressed: () {
-          videos.pasMaintenant();
-          Navigator.of(context).pop();
-        },
-        child: const Text('Pas maintenant'),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final t = Textes.de(context);
+    return PageMessage(
+      titre: t.videosTitre,
+      textes: t.videosTextes,
+      actions: [
+        FilledButton(onPressed: videos.ajouter, child: Text(t.ajouterVideos)),
+        TextButton(
+          onPressed: () {
+            videos.pasMaintenant();
+            Navigator.of(context).pop();
+          },
+          child: Text(t.pasMaintenant),
+        ),
+      ],
+    );
+  }
 }

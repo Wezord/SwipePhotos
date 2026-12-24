@@ -7,6 +7,7 @@ import '../carte.dart';
 import '../case_photo.dart';
 import '../galerie.dart';
 import '../image_photo.dart';
+import '../langues/textes.dart';
 
 /// Des photos semblables côte à côte. Rien n'est coché d'avance.
 class VueGroupe extends StatefulWidget {
@@ -38,6 +39,7 @@ class _VueGroupeState extends State<VueGroupe> {
   /// pas décider pour toutes celles-ci.
   static const delai = Duration(seconds: 1);
   bool _pret = false;
+  Textes get t => Textes.de(context);
   late final Timer _arrivee = Timer(delai, () => _pret = true);
 
   @override
@@ -76,14 +78,14 @@ class _VueGroupeState extends State<VueGroupe> {
           children: [
             TextButton(
               onPressed: () => _decider(widget.quandSepare),
-              child: const Text('Les voir une par une'),
+              child: Text(t.uneParUne),
             ),
             // Loin de la place du bouton « Supprimer » d'une photo seule.
             if (n == 0)
               TextButton(
                 onPressed: () => _decider(() => widget.quandChoisi(const {})),
                 child: Text(
-                  'Supprimer les $total',
+                  t.supprimerLes(total),
                   style: const TextStyle(color: rouge),
                 ),
               ),
@@ -97,14 +99,14 @@ class _VueGroupeState extends State<VueGroupe> {
                       _decider(() => widget.quandChoisi({..._gardees})),
                   child: Text(
                     n == total
-                        ? 'Garder les $total'
-                        : 'Garder $n, supprimer ${total - n}',
+                        ? t.garderLes(total)
+                        : t.garderEtSupprimer(n, total - n),
                   ),
                 )
               : FilledButton(
                   style: boutonCouleur(bleu),
                   onPressed: () => _decider(() => widget.quandChoisi(tout)),
-                  child: Text('Garder les $total'),
+                  child: Text(t.garderLes(total)),
                 ),
         ),
       ],
@@ -125,7 +127,7 @@ class _VueGroupeState extends State<VueGroupe> {
         children: [
           Semantics(
             button: true,
-            label: 'Agrandir la photo $numero',
+            label: t.agrandirNumero(numero),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => agrandir(context, widget.galerie, photo),
@@ -136,22 +138,28 @@ class _VueGroupeState extends State<VueGroupe> {
             ),
           ),
           if (photo.id == widget.conseillee?.id)
-            const Positioned(
+            Positioned(
               left: 4,
               right: 4,
               top: 4,
               child: Align(
                 alignment: Alignment.topLeft,
                 child: DecoratedBox(
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.all(Radius.circular(4)),
                   ),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     child: Text(
-                      'Semble la plus nette',
-                      style: TextStyle(fontSize: 14, color: Color(0xFF17181A)),
+                      t.plusNette,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: Color(0xFF17181A),
+                      ),
                     ),
                   ),
                 ),
@@ -176,7 +184,7 @@ class _VueGroupeState extends State<VueGroupe> {
                   croix: false,
                   couleur: gardee ? bleu : const Color(0xFF8A8F96),
                 ),
-                label: Text(gardee ? 'Gardée' : 'Garder'),
+                label: Text(gardee ? t.gardee : t.garder),
               ),
             ),
           ),

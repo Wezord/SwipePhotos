@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show CustomScrollView, Scrollable;
+import 'package:material_ui/material_ui.dart'
+    show BackButton, CustomScrollView, Scrollable;
 import 'package:swipe_photos/apparence.dart';
 import 'package:swipe_photos/apprentissage.dart';
 import 'package:swipe_photos/carte.dart';
@@ -208,7 +209,7 @@ void main() {
       find.text('Environ 2,0\u00a0Mo libérés cette fois.'),
       findsOneWidget,
     );
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await images(t);
     expect(find.text('Environ 2,0\u00a0Mo libérés en tout'), findsOneWidget);
     // Laisse partir le premier message.
@@ -224,7 +225,7 @@ void main() {
       find.text('Environ 700,0\u00a0Mo libérés cette fois.\n$total.'),
       findsOneWidget,
     );
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await images(t);
     expect(find.text(total), findsOneWidget);
   });
@@ -431,7 +432,7 @@ void main() {
     await t.tap(find.textContaining('Voir la corbeille'));
     await images(t);
     expect(find.textContaining('vous ne l’avez pas vue'), findsOneWidget);
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await images(t);
     // Pas de nouvelle proposition après des vidéos.
     expect(find.textContaining('90,0\u00a0Mo'), findsOneWidget);
@@ -459,7 +460,7 @@ void main() {
     expect(find.textContaining('40,0\u00a0Mo'), findsOneWidget);
     await t.tap(find.byTooltip('Vos vidéos'));
     await images(t);
-    await t.pageBack();
+    await t.tap(find.byType(BackButton));
     await images(t);
     expect(find.textContaining('encore 2 à voir'), findsNothing);
   });

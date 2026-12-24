@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'apparence.dart';
 import 'galerie.dart';
 import 'image_photo.dart';
+import 'langues/textes.dart';
 
 const grillePhotos = SliverGridDelegateWithFixedCrossAxisCount(
   crossAxisCount: 2,
@@ -53,77 +54,83 @@ class CasePhoto extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(6),
-      border: Border.all(color: entouree ? bleu : Colors.transparent, width: 3),
-    ),
-    child: Stack(
-      fit: StackFit.expand,
-      children: [
-        Semantics(
-          button: true,
-          label: photo.estVideo
-              ? 'Lire la vidéo du ${jour(photo.date)}'
-              : 'Agrandir la photo du ${jour(photo.date)}',
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: !active
-                ? null
-                : quandOuverte ?? () => agrandir(context, galerie, photo),
-            child: Padding(
-              padding: const EdgeInsets.all(6),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  ImagePhoto(
-                    galerie,
-                    photo,
-                    cote: 512,
-                    quandAffichee: quandAffichee,
-                  ),
-                  if (photo.duree case final d?)
-                    SignesVideo(d, octets: octets, enHaut: mot != null),
-                ],
+  Widget build(BuildContext context) {
+    final t = Textes.de(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(
+          color: entouree ? bleu : Colors.transparent,
+          width: 3,
+        ),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Semantics(
+            button: true,
+            label: photo.estVideo
+                ? t.lireDu(photo.date)
+                : t.agrandirDu(photo.date),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: !active
+                  ? null
+                  : quandOuverte ?? () => agrandir(context, galerie, photo),
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ImagePhoto(
+                      galerie,
+                      photo,
+                      cote: 512,
+                      quandAffichee: quandAffichee,
+                    ),
+                    if (photo.duree case final d?)
+                      SignesVideo(d, octets: octets, enHaut: mot != null),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-        Positioned(
-          left: 2,
-          right: 2,
-          bottom: 2,
-          // Toute la largeur au besoin, si le texte est très agrandi.
-          child: Align(
-            alignment: Alignment.centerRight,
-            heightFactor: 1,
-            child: switch (mot) {
-              null => IconButton(
-                style: _style,
-                tooltip: action,
-                onPressed: active ? quandTouchee : null,
-                icon: icone,
-              ),
-              final mot => Tooltip(
-                message: action,
-                child: TextButton.icon(
-                  style: _style.copyWith(
-                    padding: const WidgetStatePropertyAll(
-                      EdgeInsets.symmetric(horizontal: 12),
-                    ),
-                  ),
+          Positioned(
+            left: 2,
+            right: 2,
+            bottom: 2,
+            // Toute la largeur au besoin, si le texte est très agrandi.
+            child: Align(
+              alignment: Alignment.centerRight,
+              heightFactor: 1,
+              child: switch (mot) {
+                null => IconButton(
+                  style: _style,
+                  tooltip: action,
                   onPressed: active ? quandTouchee : null,
                   icon: icone,
-                  label: Text(mot),
                 ),
-              ),
-            },
+                final mot => Tooltip(
+                  message: action,
+                  child: TextButton.icon(
+                    style: _style.copyWith(
+                      padding: const WidgetStatePropertyAll(
+                        EdgeInsets.symmetric(horizontal: 12),
+                      ),
+                    ),
+                    onPressed: active ? quandTouchee : null,
+                    icon: icone,
+                    label: Text(mot),
+                  ),
+                ),
+              },
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 /// Prévient une fois, quand la fin d'une liste a été atteinte (ou tout de

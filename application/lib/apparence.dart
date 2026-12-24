@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'apprentissage.dart';
 import 'galerie.dart';
+import 'langues/textes.dart';
 
 /// Provisoire. Le même que `android:label` dans le manifeste, un test le vérifie.
 const nomApplication = 'Photolège';
@@ -12,36 +12,12 @@ const bleu = Color(0xFF1B48C4);
 /// Derrière une photo ou une vidéo en plein écran, dans les deux thèmes.
 const fondPleinEcran = Color(0xFF0B0C0D);
 
-const _mois = [
-  'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août',
-  'septembre', 'octobre', 'novembre', 'décembre', //
-];
-
-String jour(DateTime d) =>
-    '${d.day == 1 ? '1er' : d.day} ${_mois[d.month - 1]} ${d.year}';
-
-/// « captures d'écran », au pluriel.
-String nomType(TypePhoto type) => switch (type) {
-  TypePhoto.capture => 'captures d’écran',
-  TypePhoto.autre => 'autres photos',
-};
-
-/// Les deux mots sont féminins : les mêmes phrases servent aux deux.
-extension Mots on Media {
-  String get nom => this == Media.photo ? 'photo' : 'vidéo';
-  String get noms => '${nom}s';
-  String get nomMajuscule => this == Media.photo ? 'Photo' : 'Vidéo';
-
-  /// « 3 vidéos ».
-  String nombre(int n) => '$n ${n > 1 ? noms : nom}';
-}
-
 /// « 90,0 Mo, durée 1:05 ». Certaines vidéos n'annoncent pas leur durée.
-String titreVideo(Photo video, int? octets) => [
-  if (octets != null && octets > 0) poids(octets),
+String titreVideo(Textes t, Photo video, int? octets) => [
+  if (octets != null && octets > 0) t.poids(octets),
   switch (video.duree) {
-    final d? when d > Duration.zero => 'durée ${duree(d)}',
-    _ => 'durée inconnue',
+    final d? when d > Duration.zero => t.dureeDe(duree(d)),
+    _ => t.dureeInconnue,
   },
 ].join(', ');
 
@@ -54,12 +30,8 @@ String duree(Duration d) {
       : '$minutes:$secondes';
 }
 
-String poids(int octets) {
-  final mo = octets / 1e6;
-  if (mo < .1) return '${(octets / 1e3).ceil()}\u00a0Ko';
-  final (valeur, unite) = mo >= 1000 ? (mo / 1000, 'Go') : (mo, 'Mo');
-  return '${valeur.toStringAsFixed(1).replaceAll('.', ',')}\u00a0$unite';
-}
+/// Pour un mot qui commence une ligne.
+String majuscule(String mot) => mot[0].toUpperCase() + mot.substring(1);
 
 ThemeData theme(Brightness luminosite) {
   final sombre = luminosite == Brightness.dark;

@@ -1,0 +1,238 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+
+import '../apprentissage.dart';
+import '../galerie.dart';
+import 'anglais.dart';
+import 'francais.dart';
+
+/// Les langues proposées, dans l'ordre du réglage. Pour en ajouter une : écrire
+/// une classe comme [Anglais], puis la nommer ici. Les écrans ne changent pas.
+const langues = <Textes>[Francais(), Anglais()];
+
+/// Pour un téléphone réglé dans une langue que l'on n'a pas.
+const langueParDefaut = Anglais();
+
+/// Un titre et ses paragraphes.
+typedef Partie = (String titre, List<String> paragraphes);
+
+/// Tous les textes visibles ou lus à voix haute. Les pluriels, les dates et les
+/// tailles dépendent de la langue : chaque phrase entière est donc écrite ici,
+/// jamais assemblée dans un écran.
+abstract class Textes {
+  const Textes();
+
+  static Textes de(BuildContext context) =>
+      Localizations.of<Textes>(context, Textes)!;
+
+  /// Code de la langue, « fr ».
+  String get code;
+
+  /// Le nom de la langue dans cette langue.
+  String get nom;
+
+  // Dates, tailles et nombres.
+  String jour(DateTime d);
+  String poids(int octets);
+  String nombre(Media m, int n);
+  String dureeDe(String duree);
+  String get dureeInconnue;
+
+  // Boutons communs.
+  String get supprimer;
+  String get garder;
+  String get gardee;
+  String get annuler;
+  String get continuer;
+  String get reessayer;
+  String get annulerDernier;
+  String vos(Media m);
+  String choisirAutres(Media m);
+
+  // Accueil, refus, erreurs.
+  String get accueilTitre;
+  List<String> get accueilTextes;
+  String get commencer;
+  String refusTitre(Media m);
+  List<String> refusTextes(Media m);
+  String get ouvrirReglages;
+  String get continuerAvecPhotos;
+  String erreurTitre(Media m);
+  String erreurTexte(Media m);
+  String get panneMemoire;
+  String get revenirAuxPhotos;
+
+  // Tri.
+  String environ(int octets);
+  String encoreAVoir(int n);
+  String mediaDu(Media m, DateTime d);
+  String get passer;
+  String get rienSansConfirmation;
+  String listeEnCours(Media m, int n, int octets);
+  String get verifier;
+  String triFini(Media m);
+  String triFiniTexte(Media m, int aConfirmer);
+  String get verifierEtSupprimer;
+
+  // Suggestions.
+  String questionTitre(TypePhoto type);
+  String questionTexte(TypePhoto type, Comptage c);
+  String get questionOui;
+  String get questionNon;
+  String get suggestion;
+  String suggestionRaison(TypePhoto type, Comptage c);
+  String get corriger;
+
+  // Photos semblables.
+  String photosSemblables(int n);
+  String get choisissezGardees;
+  String get uneParUne;
+  String supprimerLes(int n);
+  String garderLes(int n);
+  String garderEtSupprimer(int gardees, int supprimees);
+  String agrandirNumero(int numero);
+  String get plusNette;
+
+  // Grilles et aperçus.
+  String lireDu(DateTime d);
+  String agrandirDu(DateTime d);
+  String garderDu(Media m, DateTime d);
+  String supprimerDu(Media m, DateTime d);
+  String get apercuImpossible;
+
+  // Relecture.
+  String relectureTitre(Media m, int n);
+  String relectureAide(Media m);
+  String get voirLaSuite;
+  String get attenteTelephone;
+  String supprimerNombre(Media m, int n, int octets);
+  String dernieresCopies(int n);
+  String pasAffichees(Media m, int n);
+  String get versLaCorbeille;
+  String get regardezTout;
+  String sauvegardeTitre(Media m);
+  String sauvegardeTexte(Media m);
+  String get sauvegardeCompris;
+  String get echecMemoire;
+  String get echecSuppression;
+  String get rienSupprimeListe;
+  String introuvables(Media m);
+
+  // Bilan.
+  String bilanTitre(int octets);
+  String get bilanRien;
+  String get bilanAVerifier;
+  String bilanCorbeille(Media m, int n);
+  String bilanIncertaines(Media m, int n);
+  String bilanRestees(Media m, int n);
+  String bilanDernieres(Media m, int n);
+  String bilanIntrouvables(Media m, int n);
+  String voirCorbeille(Media m);
+
+  // Corbeille.
+  String corbeilleTitre(Media m, int n);
+  String corbeilleAide(int n, String effacement);
+  String corbeilleVide(Media m);
+
+  /// Quand le téléphone effacera [n] photos. Sans date : le délai habituel.
+  String effacement(int n, {DateTime? premiere, DateTime? derniere});
+  String get toutReprendre;
+  String get reprendre;
+  String reprendreDu(Media m, DateTime d);
+  String deRetour(Media m, int n);
+  String get rienChange;
+  String rendreLaPlace(Media m, int n, int octets);
+  String supprimerDefinitivement(Media m, int n);
+  String get laisserDansCorbeille;
+  String misesDeCote(Media m, int n);
+  String misesDeCoteTexte(Media m, int n);
+  String get supprimerQuandMeme;
+  String laLaisser(int n);
+  String libereCetteFois(int octets);
+  String get rienDefinitif;
+
+  /// Sans point final. [ensemble] : photos et vidéos ont libéré de la place.
+  String libereEnTout(int octets, {required bool ensemble});
+
+  // Vos photos, vos vidéos.
+  String get aVerifier;
+  String listeVide(Media m);
+  String listeAVerifier(Media m, int n, int octets);
+  String get dansLaCorbeille;
+  String corbeilleSansRien(Media m);
+  String corbeilleContenu(Media m, int n, int octets);
+  String get placeLiberee;
+  String get aucuneVideoATrier;
+  String get videosTriees;
+  String get continuerTri;
+  String get aucuneVideoEnAttente;
+  String videosAVoir(int n);
+  String get videosChoisies;
+  String get videosGardees;
+  String get videosPlusLourdes;
+  String get chargement;
+  String get pasAccessibles;
+  String videosRestantes(int n);
+
+  // Habitudes.
+  String get habitudes;
+  String get habitudesDetail;
+  String get habitudesAide;
+  String type(TypePhoto type);
+  String get signaler;
+  String get aucunChoix;
+  String choixFaits(Comptage c);
+  String encoreDesChoix(int n);
+  String get choixVarient;
+  String get suggestionsPossibles;
+  String get suggestionsActives;
+  String get suggestionsEnPause;
+  String get suggestionsCoupees;
+  String get oublierChoix;
+  String get toutOublier;
+  String get toutOublierTitre;
+  String get toutOublierTexte;
+
+  // Ajout des vidéos et lecteur.
+  String get videosQuestion;
+  String get videosPoids;
+  String get ajouterVideos;
+  String get videosTitre;
+  List<String> get videosTextes;
+  String get pasMaintenant;
+  String get lire;
+  String get pause;
+  String get couperSon;
+  String get activerSon;
+  String get lectureImpossible;
+  String videosPasVues(Media m, int n);
+
+  // Réglages.
+  String get langue;
+  String get langueDuTelephone;
+  String get confidentialite;
+  String get confidentialiteDetail;
+
+  /// À modifier en même temps que marketing/politique-confidentialite.md.
+  List<Partie> get politique;
+}
+
+/// Charge les textes de la langue affichée.
+class ChargeurTextes extends LocalizationsDelegate<Textes> {
+  const ChargeurTextes();
+
+  static Textes pour(Locale locale) =>
+      langues.where((l) => l.code == locale.languageCode).firstOrNull ??
+      langueParDefaut;
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<Textes> load(Locale locale) =>
+      // Immédiat : pas d'écran vide au changement de langue.
+      SynchronousFuture(pour(locale));
+
+  @override
+  bool shouldReload(ChargeurTextes ancien) => false;
+}

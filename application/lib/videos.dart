@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import 'apparence.dart';
 import 'tri.dart';
 
 /// L'ajout des vidéos : proposé après une première session réussie, jamais
@@ -28,9 +27,8 @@ class Videos extends ChangeNotifier {
   int get octetsLiberes => photos.octetsLiberes + tri.octetsLiberes;
 
   /// « Environ 3 Go libérés en tout, photos et vidéos ensemble ».
-  String get totalLibere =>
-      'Environ ${poids(octetsLiberes)} libérés en tout'
-      '${photos.octetsLiberes > 0 && tri.octetsLiberes > 0 ? ', photos et vidéos ensemble' : ''}';
+  /// Vrai si les deux ont libéré de la place.
+  bool get ensemble => photos.octetsLiberes > 0 && tri.octetsLiberes > 0;
 
   Future<void> demarrer() async {
     try {
