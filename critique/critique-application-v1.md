@@ -164,3 +164,20 @@ Geste, « Passer », annulation, mois par mois, vidéos les plus lourdes d'abord
 ### Images
 
 Les six captures montrent de vrais écrans de l'application, avec des photos d'exemple et des titres justes. Les auteurs des photos visibles sont tous cités. Un écart : la capture 4 date de la 0.3.2 et n'a pas la phrase ajoutée depuis sur les photos semblables. La refaire avant la publication.
+
+### Fiche corrigée (`f291c37`)
+
+Relu : la fiche, les captures 1 et 4, et les changements de l'application depuis `b6c8667`, qui ne portent que sur le nom. **Avis : la fiche décrit fidèlement l'application.** Les cinq points et la capture 4 sont réglés.
+
+- **Apprentissage** : la limite aux captures d'écran est dite dès le premier paragraphe, puis en détail, et dans les titres des captures 1 et 4. Les conditions citées sont celles du code : accord, plus de 30 jours, pas de code QR ni de code-barres. « Les autres photos se trient sans suggestion » lève le doute.
+- **Nom** : « Photolège » sur la fiche comme sous l'icône.
+
+Dans les textes, il reste deux détails, non bloquants : la description courte dit « captures » sans « d'écran » (proposition, 69 caractères : « Triez vos photos d'un geste. L'appli apprend de vos captures d'écran. ») ; `design/google-play/LISEZMOI.md` dit encore que la fiche garde les anciens titres, ce qui n'est plus vrai.
+
+Avant une publication ouverte à tous, il reste, hors de la fiche :
+
+1. Essayer l'application sur de vrais téléphones, avec de vraies vidéos et Google Photos actif.
+2. Vérifier les marques proches de « Photolège » : la recherche n'a pas pu être faite.
+3. Compléter et publier la politique de confidentialité : nom, développeur, contact et date y sont encore vides.
+4. Envoyer les déclarations à Google, dont l'accès à toutes les photos et vidéos, qui peut être refusé, et trancher la question des mesures du lecteur vidéo.
+5. Faire le test fermé demandé aux comptes personnels récents : 12 testeurs pendant 14 jours.
