@@ -1,0 +1,74 @@
+import 'package:flutter/material.dart';
+
+const rouge = Color(0xFFCF2318);
+const bleu = Color(0xFF1B48C4);
+
+const _mois = [
+  'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août',
+  'septembre', 'octobre', 'novembre', 'décembre', //
+];
+
+String jour(DateTime d) =>
+    '${d.day == 1 ? '1er' : d.day} ${_mois[d.month - 1]} ${d.year}';
+
+String photos(int n) => n > 1 ? '$n photos' : '$n photo';
+
+String poids(int octets) {
+  final mo = octets / 1e6;
+  final (valeur, unite) = mo >= 1000 ? (mo / 1000, 'Go') : (mo, 'Mo');
+  return '${valeur.toStringAsFixed(1).replaceAll('.', ',')}\u00a0$unite';
+}
+
+ThemeData theme(Brightness luminosite) {
+  final sombre = luminosite == Brightness.dark;
+  final fond = sombre ? const Color(0xFF161719) : Colors.white;
+  final encre = sombre ? const Color(0xFFF3F3F1) : const Color(0xFF17181A);
+  final doux = sombre ? const Color(0xFFA9ADB3) : const Color(0xFF595D63);
+  final couleurs = ColorScheme.fromSeed(
+    seedColor: bleu,
+    brightness: luminosite,
+  ).copyWith(
+    surface: fond,
+    onSurface: encre,
+    onSurfaceVariant: doux,
+    surfaceContainerHighest:
+        sombre ? const Color(0xFF232528) : const Color(0xFFF0F1F2),
+    outlineVariant: sombre ? const Color(0xFF34373B) : const Color(0xFFDCDEE1),
+  );
+  final forme = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
+  const texteBouton = TextStyle(fontSize: 17, fontWeight: FontWeight.w700);
+  return ThemeData(
+    colorScheme: couleurs,
+    scaffoldBackgroundColor: fond,
+    textTheme: TextTheme(
+      headlineLarge: TextStyle(
+        fontSize: 32, height: 1.1, fontWeight: FontWeight.w800, color: encre, //
+      ),
+      titleMedium:
+          TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: encre),
+      bodyMedium: TextStyle(fontSize: 16, height: 1.45, color: encre),
+      bodySmall: TextStyle(fontSize: 14, height: 1.35, color: doux),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: encre,
+        foregroundColor: fond,
+        minimumSize: const Size.fromHeight(54),
+        shape: forme,
+        textStyle: texteBouton,
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: encre,
+        minimumSize: const Size(48, 48),
+        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+      ),
+    ),
+  );
+}
+
+ButtonStyle boutonCouleur(Color couleur) => FilledButton.styleFrom(
+      backgroundColor: couleur,
+      foregroundColor: Colors.white,
+    );
