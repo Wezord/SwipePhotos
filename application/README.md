@@ -17,6 +17,7 @@ Photos seulement. Glisser à gauche met la photo dans une liste ; rien ne bouge 
 | `lib/ecrans/` | Accueil, tri, relecture et bilan, corbeille, vos photos, habitudes |
 | `test/tri_test.dart` | Sûreté de la suppression et parcours, avec une fausse galerie |
 | `test/apprentissage_test.dart` | Règles des suggestions |
+| `test/confidentialite_test.dart` | Autorisations, Internet et sauvegarde dans le manifeste |
 
 ## Règles de sûreté
 
@@ -30,6 +31,7 @@ Photos seulement. Glisser à gauche met la photo dans une liste ; rien ne bouge 
 8. Une photo revenue de la corbeille est gardée. Une photo introuvable reste suivie 60 jours.
 9. Si l'enregistrement échoue (téléphone plein), l'application prévient, ne supprime rien et garde les choix en cours : la mémoire n'est lue qu'à l'ouverture.
 10. Une capture n'est suggérée qu'après une analyse sans code QR ni code-barres. Analyse en attente ou ratée : pas de suggestion. Un billet sans code n'est pas reconnu.
+11. Les aperçus gardés par l'application sont effacés à l'ouverture et après une suppression définitive.
 
 ## Lancer
 
