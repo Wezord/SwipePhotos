@@ -40,7 +40,7 @@ Rien n'est supprimé sans relecture ni confirmation du téléphone.
 | `critique/verifications/` | Scripts qui contrôlent les simulations, les données des stores et la sûreté du prototype |
 | `candide/` | Regard neuf sur la maquette (`retour-candide.md`), la fiche de store (`retour-fiche-store.md`), les vidéos (`retour-videos.md`) et essais simulés (`retour-essais-maquette.md`) |
 
-Les numéros renvoient aux sections `## N.` des documents. État : version 0.3.3 dans `main`, pas encore validée sur un vrai téléphone. Le développement continue sur la branche `ingenieur`.
+Les numéros renvoient aux sections `## N.` des documents. État : version 0.3.3 dans `main`, nom provisoire Photolège, relue par le critique, pas encore validée sur un vrai téléphone. Le développement continue sur la branche `ingenieur`.
 
 ## Économiser les tokens
 
