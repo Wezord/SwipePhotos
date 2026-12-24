@@ -1,6 +1,6 @@
 # Préparer le fichier pour Google Play, sous Windows
 
-Étapes techniques seulement. Les frais, le nom public et les tests obligatoires sont dans `marketing/publier-test-google-play.md`. **Le script n'envoie rien : c'est vous qui déposez le fichier.**
+Étapes techniques seulement. Les frais, le nom public et les tests obligatoires sont dans `marketing/publier-test-google-play.md`. **Le script n'envoie ni la clé ni l'application : c'est vous qui déposez le fichier.** La compilation peut télécharger des outils.
 
 ## 1. Avant le premier envoi : ce qui devient définitif
 
@@ -16,16 +16,26 @@ Le nom affiché, l'icône et les textes restent modifiables.
 
 1. Dans l'Explorateur, ouvrir le dossier du projet, celui qui contient `application` et `securite`.
 2. Cliquer dans la barre d'adresse, écrire `powershell`, puis Entrée.
-3. Coller cette ligne, en remplaçant `DOSSIER_PRIVE` par un dossier à vous, hors du projet :
+3. Coller cette ligne telle quelle. Elle range la clé dans `cle-swipe-photo`, dans votre dossier personnel Windows, hors du projet :
 
 ```
-powershell -ExecutionPolicy Bypass -File securite\google-play.ps1 cle -Dossier "DOSSIER_PRIVE"
+powershell -ExecutionPolicy Bypass -File securite\google-play.ps1 cle -Dossier "$env:USERPROFILE\cle-swipe-photo"
 ```
 
-4. Choisir un mot de passe et le taper deux fois. Rien ne s'affiche pendant la frappe, c'est normal.
-5. Faire tout de suite les sauvegardes de `signature.md`, section 3.
+4. Choisir un mot de passe nouveau, l'enregistrer d'abord dans un gestionnaire de mots de passe, puis le taper deux fois. La frappe est masquée, c'est normal. Ne jamais l'écrire dans la commande elle-même.
+5. La clé est prête quand « Clé créée » s'affiche en vert. Si « ARRÊT » s'affiche, lire la raison : aucune clé existante n'a été touchée.
+6. Copier tout de suite le fichier `publication.jks` à deux endroits hors du PC, par exemple deux clés USB rangées séparément. Ne pas noter le mot de passe à côté.
+7. Vérifier chaque copie en la branchant, puis en remplaçant `E:` par sa lettre :
+
+```
+& "$env:JAVA_HOME\bin\keytool.exe" -list -keystore "E:\publication.jks"
+```
+
+Taper le mot de passe : la réponse doit contenir `publication` et `PrivateKeyEntry`. Sinon, la copie ou le mot de passe n'est pas bon.
 
 Le script crée la clé et la déclare dans `application\android\key.properties`, ignoré par Git. Ce fichier contient le mot de passe en clair : **ne l'envoyer à personne, même pas à un agent.** Le script refuse de remplacer une clé existante.
+
+**Nouveau PC, ou `key.properties` perdu :** ne pas créer une autre clé. Remettre `publication.jks` dans un dossier privé, puis refaire `key.properties` à la main : `signature.md`, section 2.
 
 ## 3. Fabriquer le fichier
 
@@ -35,7 +45,7 @@ Dans la même fenêtre, en remplaçant `DOSSIER_OUTILS` par le dossier qui conti
 powershell -ExecutionPolicy Bypass -File securite\google-play.ps1 compiler -Outils "DOSSIER_OUTILS"
 ```
 
-Compter plusieurs minutes. Le script contrôle les autorisations, la version d'Android visée et la signature. À la fin, il affiche « prête à envoyer » et le chemin du fichier :
+Compter plusieurs minutes. Le script contrôle les autorisations, la sauvegarde automatique, la version d'Android visée et la signature. À la fin, il affiche « prête à envoyer » et le chemin du fichier :
 
 `application\build\app\outputs\bundle\release\app-release.aab`
 

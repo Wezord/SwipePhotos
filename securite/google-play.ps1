@@ -1,5 +1,6 @@
 ﻿<#
-Prépare l'envoi sur Google Play, sous Windows. N'envoie rien sur Internet.
+Prépare l'envoi sur Google Play, sous Windows. N'envoie ni la clé, ni le mot de
+passe, ni l'application. La compilation peut télécharger des outils.
 Marche à suivre : securite/envoyer-sur-google-play.md
 
   google-play.ps1 cle      -Dossier <dossier privé>   crée la clé et la déclare, une seule fois
@@ -40,6 +41,8 @@ function New-Cle {
     if (Test-Path -LiteralPath $declaration) {
         Stop-Ici "Une clé est déjà déclarée dans $declaration. Rien n'a été changé."
     }
+    # « "D:\dossier\" » arrive avec un guillemet en trop.
+    $Dossier = $Dossier.TrimEnd('"', ' ')
     $prive = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Dossier)
     # Un dossier parent contenant .git : la clé pourrait finir en public.
     for ($d = $prive; $d; $d = Split-Path $d) {
@@ -92,12 +95,15 @@ function Test-Fichier([string]$Fichier) {
     try { $manifeste = Read-Entree $archive 'base/manifest/AndroidManifest.xml' }
     finally { $archive.Dispose() }
 
-    $permises = 'READ_EXTERNAL_STORAGE', 'READ_MEDIA_IMAGES', 'READ_MEDIA_VIDEO', 'READ_MEDIA_VISUAL_USER_SELECTED'
-    # DUMP protège un composant d'Android : ce n'est pas une demande d'accès.
-    $enTrop = [regex]::Matches($manifeste, 'android\.permission\.([A-Z_]+)') |
-        ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique |
-        Where-Object { $_ -notin $permises -and $_ -ne 'DUMP' }
-    if ($enTrop) { Stop-Ici "autorisations en trop : $enTrop" }
+    # Toute demande compte, pas seulement celles d'Android : une bibliothèque de
+    # publicité ou d'achat a les siennes. Le nom suit l'élément qui la demande.
+    $demandees = @([regex]::Matches($manifeste, '(?s)uses-permission(?:(?!uses-permission).){0,250}?\x12\x04name\x1a.([\w.]+)') |
+        ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+    $attendues = @('READ_EXTERNAL_STORAGE', 'READ_MEDIA_IMAGES', 'READ_MEDIA_VIDEO', 'READ_MEDIA_VISUAL_USER_SELECTED' |
+        ForEach-Object { "android.permission.$_" }) +
+        'io.github.wezord.swipe_photos.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+    $ecart = Compare-Object $attendues $demandees
+    if ($ecart) { Stop-Ici "autorisations inattendues ou manquantes : $($ecart.InputObject)" }
     Write-Host 'OK : photos et vidéos seulement, pas d''accès à Internet'
 
     # Dans ce format, chaque nom est suivi de sa valeur en texte.
@@ -105,6 +111,8 @@ function Test-Fichier([string]$Fichier) {
     if ($cible -ne '36') { Stop-Ici "Android visé : « $cible » au lieu de 36." }
     Write-Host 'OK : vise Android 16 (API 36)'
     if ($manifeste -match 'debuggable\x1a\x04true') { Stop-Ici 'version de débogage.' }
+    if ($manifeste -notmatch 'allowBackup\x1a\x05false') { Stop-Ici 'sauvegarde automatique permise.' }
+    Write-Host 'OK : pas de sauvegarde automatique'
 
     $certificat = & (Get-Keytool) '-J-Duser.language=en' -printcert -jarfile $Fichier | Out-String
     if ($certificat -notmatch 'Owner: CN=' -or $certificat -match 'CN=Android Debug') {
@@ -114,6 +122,8 @@ function Test-Fichier([string]$Fichier) {
 }
 
 function New-Fichier {
+    # Flutter envoie sinon des statistiques d'usage à Google.
+    $env:FLUTTER_SUPPRESS_ANALYTICS = $env:DART_SUPPRESS_ANALYTICS = 'true'
     if ($Outils) {
         $env:ANDROID_HOME = $env:ANDROID_SDK_ROOT = Join-Path $Outils 'sdk'
         $env:ANDROID_USER_HOME = Join-Path $Outils 'android-user'
