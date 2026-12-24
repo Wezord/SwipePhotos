@@ -1,15 +1,15 @@
 # Étude marketing : attentes du public et lancement
 
-24 décembre 2026. Version 3, révisée après deux relectures du critique (réponses en section 10) et après deux décisions du porteur du projet : le but est de **libérer de la place** ; la première version trie les **photos seulement**, les vidéos viendront ensuite, au choix de l'utilisateur. Auteur : rôle marketing.
+24 décembre 2026. Version 4, révisée après trois relectures du critique (réponses en section 10) et après deux décisions du porteur du projet : le but est de **libérer de la place** ; la première version trie les **photos seulement**, les vidéos viendront ensuite, au choix de l'utilisateur. Deux décisions de coordination s'ajoutent : **Android d'abord**, et **aucun achat développé avant la bêta**. Auteur : rôle marketing.
 
 **Comment lire ce document.** « Constaté » renvoie à une source numérotée, listée à la fin. « Supposé » est mon interprétation, à vérifier. Les fiches des magasins n'affichent que 3 ou 4 avis chacune : les citations illustrent des plaintes, elles n'en mesurent pas la fréquence.
 
 ## 1. L'essentiel
 
 1. **Le besoin est réel, mais le geste de swipe n'est plus une nouveauté.** Un éditeur concurrent compte environ 1 000 applications de ce type sur l'App Store, par recherche de mots-clés [1]. Le leader, Swipewipe, a environ 109 000 notes aux États-Unis [2].
-2. **L'apprentissage existe déjà chez au moins deux concurrents iPhone,** Flic [3] et EASY Photo Cleaner [4]. L'annoncer ne suffit pas à nous distinguer.
-3. **Différence proposée : un apprentissage que l'on voit et que l'on corrige.** Ni Flic ni EASY ne décrivent la raison d'une suggestion, ni un écran pour relire ce qui a été appris. **À confirmer en testant les deux applications** avant de figer ce choix.
-4. **Offre proposée :** swipe et suggestions gratuits, sans quota ni publicité ; paiement unique pour des outils de tri en masse.
+2. **L'apprentissage existe déjà chez au moins quatre concurrents iPhone :** Flic [3], EASY Photo Cleaner [4], PhotoDeclutter [25] et Cool Cleaner [26]. L'annoncer ne suffit pas à nous distinguer.
+3. **Différence proposée, plus étroite : expliquer chaque suggestion par les choix de la personne** (« vous en avez supprimé 9 sur 10 ») **et lui permettre de relire et corriger ce qui a été retenu.** Aucune fiche lue ne décrit cette combinaison. Rien ne prouve encore qu'elle fasse choisir une application.
+4. **Offre :** la première version est gratuite, sans quota ni publicité. Un achat unique reste une hypothèse pour la suite (section 7).
 5. **La confiance est une condition d'entrée, pas la différence.** Elle répond aux plaintes, mais se copie facilement.
 6. **But fixé par le porteur du projet : libérer de la place,** photos d'abord, vidéos ensuite. C'est le terrain le plus disputé, et Flic y est déjà. La première version ne doit pas promettre un nombre de Go (section 5).
 
@@ -41,7 +41,7 @@ Notes et prix américains, sauf mention contraire. Une fiche liste souvent plusi
 | Picnic (MWM) | iPhone | 4,8 (12 000) | 4,99 à 39,99 $ ; 100 swipes gratuits par jour | Non indiqué [13] |
 | Sponge | iPhone, Android | 4,8 (33) ; Android 4,7 (6 190), 500 000+ installations | iPhone : 9,99 $/an ou 14,99 $ à vie ; Android : 3,49 $ une fois | Non indiqué [14][15][16] |
 | Flic | iPhone | 4,5 (1 100) | 9,99 $/semaine, 39,99 $/an, 49,99 $ à vie | **Oui** [3][17] |
-| EASY Photo Cleaner | iPhone | 4,7 (19) | 2,99 $ | **Oui** [4] |
+| EASY Photo Cleaner | iPhone | 4,7 (19) | Gratuit au 24 décembre, d'après le critique | **Oui** [4] |
 
 **Constaté**
 
@@ -51,10 +51,10 @@ Notes et prix américains, sauf mention contraire. Une fiche liste souvent plusi
 
 **Supposé**
 
-- Je n'ai pas trouvé d'application Android qui annonce apprendre des swipes. Ma recherche n'est pas exhaustive. Ce n'est pas une raison d'en faire le pari principal : Google y est chez lui.
+- Je n'ai pas trouvé d'application Android qui annonce apprendre des swipes. Le critique n'en a pas trouvé non plus parmi 94 fiches Google Play, avec des mots anglais. **La bêta vise donc Android d'abord.** Le risque demeure : Google y est chez lui.
 - Google menace les deux plateformes, mais n'offre pas encore, à ma connaissance, de tri complet de la galerie qui apprend des choix.
 
-### Flic et EASY de plus près
+### Les applications qui apprennent, de plus près
 
 D'après leurs pages publiques seulement. **Je n'ai pas utilisé ces applications.** « Non décrit » ne veut pas dire « absent ».
 
@@ -65,13 +65,16 @@ D'après leurs pages publiques seulement. **Je n'ai pas utilisé ces application
 | Raison de chaque suggestion | Non décrite | Non décrite | **Affichée** |
 | Relire et corriger ce qui est appris | Non décrit | Non décrit | **Écran « Vos habitudes »** |
 | Objectif d'espace, grosses vidéos | Oui, par exemple « 5 GB » | Grosses vidéos | Photos d'abord ; vidéos dans une version suivante. **Retard sur les deux** |
-| Gratuit | 50 swipes par jour | Pas de version gratuite indiquée | Swipe et suggestions illimités |
-| Prix | 6,99 $/mois, 39,99 $/an, 49,99 $ à vie | 2,99 $ | Voir section 7 |
+| Gratuit | 50 swipes par jour | Oui, d'après le critique le 24 décembre | Toute la première version |
+| Prix | 6,99 $/mois, 39,99 $/an, 49,99 $ à vie, avec une offre à 24,99 $ | Gratuit (2,99 $ sur une copie de la fiche lue plus tôt) | Voir section 7 |
 | Android | Non mentionné | Non mentionné | Oui |
 
 - Le site de Flic annonce « no weekly plans », mais sa fiche App Store liste une offre à 9,99 $ par semaine. Elle peut être ancienne : ne pas s'en servir contre eux.
 - Flic vise déjà la place à libérer, avec un objectif en Go et les grosses vidéos. Il est notre concurrent le plus proche.
-- Je n'ai trouvé aucun avis qui juge la qualité des suggestions de l'un ou de l'autre.
+- **PhotoDeclutter** (iPhone) apprend et affiche un pourcentage de confiance sur chaque photo [25]. Sa fiche ne dit pas pourquoi une photo est proposée.
+- **Cool Cleaner** (iPhone) apprend dans sa version payante et laisse choisir des catégories jamais présélectionnées [26]. Sa fiche ne décrit pas d'écran montrant ce qui a été appris.
+- **AirCleaner** (iPhone et Android) explique pourquoi une photo est gardée dans un groupe de semblables, sans annoncer apprendre des choix [27].
+- Je n'ai trouvé aucun avis qui juge la qualité de ces suggestions.
 
 ## 4. Ce que disent les utilisateurs
 
@@ -90,7 +93,7 @@ D'après leurs pages publiques seulement. **Je n'ai pas utilisé ces application
 
 ## 5. Positionnement proposé
 
-> **Faites de la place sans tout trier vous-même. Elle apprend quelles photos vous encombrent, vous montre pourquoi, et vous la corrigez.**
+> **Faites de la place sans tout trier vous-même. Elle propose d'après vos propres choix, vous dit lesquels, et vous la corrigez.**
 
 **La différence, en une capture d'écran :** une photo avec « Vous avez supprimé 9 captures d'écran sur 10 », et l'écran « Vos habitudes » avec un interrupteur par type. Le design l'a déjà dessiné. C'est aussi l'argument que je propose à l'ingénieur face à la règle d'Apple sur les applications trop semblables ; rien ne garantit qu'il suffise.
 
@@ -115,7 +118,7 @@ D'après leurs pages publiques seulement. **Je n'ai pas utilisé ces application
 - garder la version 1 pour la bêta, et attendre les vidéos avant une promotion large sur le thème de la place ;
 - garder l'ordre du paquet, des photos récentes aux plus anciennes avec au moins un quart de photos au hasard ; le poids sert seulement à classer les suggestions déjà jugées probables.
 
-**À ne pas dire :** « la première qui apprend » (faux), « la seule qui explique » (non vérifié), un nombre de Go promis d'avance, « libérés » avant que la corbeille du téléphone soit vidée, ou « nettoie votre téléphone » tant que les vidéos manquent.
+**À ne pas dire :** « la première qui apprend » (faux), « la seule qui explique » (faux pour les groupes de photos semblables), un nombre de Go promis d'avance, « libérés » avant que la corbeille du téléphone soit vidée, ou « nettoie votre téléphone » tant que les vidéos manquent.
 
 **Nom :** éviter « Swipe », « Clean » et « Wipe », déjà partout dans les résultats. Vérifier marques et domaines avant tout choix.
 
@@ -145,22 +148,19 @@ D'après leurs pages publiques seulement. **Je n'ai pas utilisé ces application
 
 ## 7. Offre et prix proposés
 
-| Offre | Contenu | Prix |
-|---|---|---|
-| Gratuit | Swipe illimité, **suggestions et apprentissage sans quota**, lots de suggestions à la demande pendant le tri, groupes de photos semblables rencontrés dans le paquet, « Vos habitudes », relecture, annulation | 0 € |
-| Outils, une seule fois | Lancer un tri sur **toute** la galerie : par type, par période, tous les groupes semblables d'un coup, rangement en albums | **9,99 €** (hypothèse) |
+**Première version : gratuite, sans quota ni publicité.** Tri mois par mois, tri des captures d'écran, suggestions, groupes de photos semblables, « Vos habitudes », relecture, annulation. La fiche ne promet pas que tout restera gratuit.
 
-**Vidéos, quand elles arriveront :** je propose de garder leur swipe gratuit. Faire payer ce qui libère le plus de place contredirait la promesse. Leur tri par taille sur toute la galerie rejoindrait les outils payants. À revoir après la bêta.
+**Achat unique : une hypothèse, à tester pendant la bêta et pas avant.** L'ancienne liste payante contredisait la fiche : elle comprenait le tri par type et par période, que d'autres donnent. Restent candidats : traiter tous les groupes semblables de la galerie d'un coup, et ranger dans des albums. La question à poser aux testeurs : « que paieriez-vous, et pour quoi ? » Je recommande de faire payer des ajouts, pas ce qui était gratuit au lancement : c'est ce que des avis reprochent à d'autres. Le choix appartient au porteur du projet.
 
-Le quota d'un lot par jour est abandonné. Il empêchait de voir l'application progresser et ressemblait aux limites que les utilisateurs reprochent aux concurrents.
+**Vidéos, quand elles arriveront :** garder leur tri gratuit. Faire payer ce qui libère le plus de place contredirait la promesse.
 
-**Pourquoi un paiement unique**
+**Pourquoi un paiement unique plutôt qu'un abonnement**
 
 - L'abonnement tient mal dans notre catégorie. Le renouvellement médian « Photo & Video » est de 23 % à l'année et de 45 % à la semaine ; celui des utilitaires, de 35 % et 49 % [23]. Les concurrents se répartissent entre ces deux catégories.
 - L'analyse sur le téléphone évite un coût de serveur par utilisateur.
-- Repères de prix à vie : EASY 2,99 $, Sponge 14,99 $ sur iPhone, Flic 49,99 $.
+- Repères d'achat unique sur Android : Sponge, 3,49 $. Sur iPhone : Sponge 14,99 $, Clever Cleaner 39,99 $ hors promotion, Flic 49,99 $. **À 9,99 €, nous serions bas sur iPhone, mais environ trois fois plus chers que Sponge sur Android,** où nous commençons.
 
-**Ce que cela rapporte.** Hypothèses : 2 % d'acheteurs, TVA de 20 %, commission de 15 %. Une vente laisse environ 7,08 €.
+**Ce que cela rapporterait.** Hypothèses : prix de 9,99 €, 2 % d'acheteurs, TVA de 20 %, commission de 15 %. Une vente laisse environ 7,08 €.
 
 | Installations | Ventes | Reste avant impôts et frais |
 |---|---|---|
@@ -170,7 +170,7 @@ Le quota d'un lot par jour est abandonné. Il empêchait de voir l'application p
 
 À 2 % d'acheteurs, une installation rapporte environ 0,14 €. La publicité payante n'est donc rentable que si une installation coûte moins. **Ce modèle convient à un projet personnel, pas à une activité qui doit faire vivre quelqu'un.** Si le but est un revenu, il faudra revoir l'offre, par exemple avec un abonnement annuel. Une offre gratuite aussi complète peut aussi faire baisser le taux de 2 %.
 
-L'achat intégré et sa restauration ne sont pas encore dans le plan de l'ingénieur. Ils peuvent attendre la fin de la bêta.
+L'achat intégré ne sera développé que si la bêta montre pour quoi les gens paieraient.
 
 ## 8. Attirer les premiers utilisateurs
 
@@ -178,11 +178,25 @@ L'achat intégré et sa restauration ne sont pas encore dans le plan de l'ingén
 1. Tester Flic et EASY sur une vraie galerie, sur iPhone (EASY demande iOS 26). À relever : la raison est-elle affichée ? peut-on relire, corriger ou effacer ce qui est appris ? après combien de swipes les suggestions deviennent-elles utiles ?
 2. Si l'un des deux fait déjà tout cela, la différence proposée tombe et cette section est à refaire.
 
+**Les 100 premiers utilisateurs, sur Android**
+
+| | Choix (supposé) |
+|---|---|
+| À qui | Personnes sur Android dont la galerie déborde et qui n'ont **encore installé aucun trieur** |
+| Message | « Elle remarque ce que vous supprimez, vous le montre, et vous demande avant d'en proposer d'autres. » |
+| Canal 1 : 15 à 20 personnes | Entourage et relais, pour couvrir le test fermé de Google Play et observer de près |
+| Canal 2 : jusqu'à 50 | Forums et groupes Android francophones, en respectant leurs règles et en se présentant comme l'auteur |
+| Canal 3 : jusqu'à 100 | Cinq vidéos courtes montrant une suggestion et sa raison, avec des photos de démonstration |
+| Seuil d'arrêt | Après 4 semaines, moins de 30 testeurs actifs, ou moins de 1 sur 3 qui revient trier une deuxième fois : arrêter la promotion et revoir le message ou le produit |
+| À comparer | Deux premières images : « Vous avez supprimé 9 captures d'écran sur 10 » contre « Vos vieilles captures, triées en quelques minutes » (seulement si la bêta le confirme) |
+
+Dérush, gratuit et respectueux, n'avait aucune note quatre mois après sa sortie selon le critique : être un bon produit gratuit ne suffit pas. Chaque canal demande l'accord du porteur du projet avant toute publication.
+
 **Avant le lancement**
 1. Interroger 10 à 15 personnes en les regardant trier leurs propres photos, avec la maquette.
 2. Ouvrir une seule bêta de 50 à 100 personnes, qui couvre aussi le test fermé exigé par Google Play (12 testeurs, 14 jours, selon l'architecture).
 
-**Au lancement**
+**Au lancement, sans promotion large avant l'arrivée des vidéos**
 1. **Vidéos courtes (TikTok, Reels, Shorts), canal principal.** C'est là que Swipewipe a percé [18]. Trois formats : « l'appli devine ce que je vais supprimer », « ce qu'elle a compris de moi », « 10 000 photos en une semaine ». Utiliser des photos de démonstration ou consenties.
 2. **Fiches des magasins.** Français d'abord, puis anglais. Requêtes à viser : « trier photos », « supprimer photos », « photos en double », puis « libérer espace » quand les vidéos seront là. Première capture : une suggestion et sa raison. Deuxième : « Vos habitudes ».
 3. **Partage intégré.** Une carte « 1 240 photos triées, 310 mises de côté », sans aucune photo.
@@ -240,7 +254,20 @@ Reste payant le fait de lancer ces outils sur toute la galerie d'un coup.
 
 **Deuxième relecture.** Le critique accepte cette réponse sur B4. J'adopte ses recommandations C1 (critère commun, 30 personnes), C2 (première suggestion, lots, ordre des photos, « Passer »), C3 (tailles « environ ») et C4 (captures encore utiles).
 
-**Encore ouvert :** projet personnel ou revenu, et le test de Flic et EASY, que je ne peux pas faire sans iPhone.
+**Troisième relecture, sur le marché.** Je suis d'accord avec tout.
+
+| Point | Ce qui change |
+|---|---|
+| G1, gratuit contredit par le payant | Tri par mois et par type gratuits ; l'achat est reporté |
+| G2, différence entamée | Décrite plus étroitement ; PhotoDeclutter, Cool Cleaner et AirCleaner ajoutés |
+| G3, aucune preuve que l'apprentissage attire | Écrit clairement ; deux premières images à comparer |
+| G4, se faire connaître | Plan pour les 100 premiers utilisateurs, avec seuil d'arrêt |
+| I1, prix | Repères corrigés ; 9,99 € n'est plus affiché |
+| I2, Android | Retenu comme première plateforme |
+| I3, suivi publicitaire | « Aucune donnée collectée » visé, voir section 6 |
+| I4, vidéos | Aucune promotion large avant leur arrivée |
+
+**Encore ouvert :** projet personnel ou revenu, et le test des applications iPhone citées. Avec Android d'abord, ce test est moins urgent.
 
 ## Sources
 
@@ -270,3 +297,6 @@ Consultées le 24 décembre 2026, parfois dans une copie enregistrée entre octo
 22. [Google Play, règles d'accès aux photos](https://support.google.com/googleplay/android-developer/answer/14115180)
 23. [RevenueCat, taux de renouvellement par catégorie](https://www.revenuecat.com/blog/growth/average-subscription-renewal-rates-by-app-category)
 24. [Android Police, tri par swipe dans Google One](https://www.androidpolice.com/google-one-new-swipe-storage-ui/)
+25. [PhotoDeclutter, App Store](https://apps.apple.com/gh/app/photodeclutter-photo-cleaner/id6760254174)
+26. [Cool Cleaner, App Store](https://apps.apple.com/mo/app/cool-cleaner-ai-photo-cleanup/id6450886310?l=en-GB)
+27. [AirCleaner, site officiel](https://www.aircleaner.app/)
