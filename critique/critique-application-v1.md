@@ -123,3 +123,18 @@ Différences de `d8734a0` à `36efeea`, lues ; tous les cas précédents et troi
 - **« Lecture impossible »** (rejoué) : le rappel survit à la fermeture et s'efface après une lecture réussie. Il est affiché aussi avant la suppression définitive (lu).
 
 Reste à essayer sur un vrai téléphone : vraies vidéos, et suppression avec Google Photos actif, en commençant par une seule photo sans importance.
+
+### Vérification de la version 0.3.2
+
+Différences de `36efeea` à `a66798d`, lues ; les cas précédents rejoués, avec les mêmes résultats, et trois nouveaux (`verifications/surete_application_v032.dart`). Le code Android est seulement lu, pas exécuté. **Avis : à poster.** Aucun nouveau risque de suppression, aucun conflit avec `main`.
+
+- **Code Android** (lu) : deux lectures, aucune écriture. Les réglages utilisés existent depuis Android 11, la version minimale. Une erreur, une table vide ou trois secondes sans réponse donnent un résultat vide : les poids sont alors lus fichier par fichier, et le texte dit « en général au bout de 30 jours ». En accès partiel, Android ne rend que les lignes autorisées ; il suffit qu'une date manque pour revenir à cette phrase.
+- **Vidéos rangées après coup** (rejoué, poids rendus après 2,5 s) : la vidéo à l'écran et celle du dessous ne changent pas, seule la suite est rangée. Un choix visant une autre vidéo que celle à l'écran est refusé. Les 16 vidéos sont vues une fois, la passée revient en dernier.
+- **Place libérée** (rejoué) : rien n'est compté à la corbeille ; 700 la première fois, puis 1 000 au total, gardé même sans accès aux vidéos. L'écran ajoute photos et vidéos (lu).
+- **Textes** (lu) : « Reprendre » et « Laisser dans la corbeille » disent ce que fait l'application. « Écarté » aussi, à une nuance près, ci-dessous.
+
+Trois points mineurs, non bloquants :
+
+1. « Écartées : N » ne compte pas les captures écartées dans un groupe de semblables, alors que la phrase au-dessus dit qu'écarter, c'est mettre dans la liste. Ajouter « hors photos semblables ».
+2. Une vidéo prête pendant que l'application est quittée est notée comme lue sans avoir été jouée : le rappel « lecture impossible » s'efface. Ne le noter qu'au démarrage réel de la lecture.
+3. Si le téléphone ne donne pas les poids et que des fichiers ne répondent pas, la suppression les attend 15 secondes par groupe de 16. Rien n'est perdu, mais l'attente peut être longue.
