@@ -1,10 +1,11 @@
 # Politique de confidentialité
 
-> **BROUILLON, non publié et non relu par un juriste.** D'après le code de la version 0.3.1 (branche `ingenieur`, 36efeea). À relire sur l'APK distribué, puis retirer cet encadré.
-> À compléter : [NOM DE L'APPLICATION], [DÉVELOPPEUR, tel qu'affiché sur Google Play], [E-MAIL DE CONTACT], [DATE].
+> **BROUILLON, non publié et non relu par un juriste.** D'après le code de la branche `ingenieur` (cf5c195, après la 0.3.3). À relire sur l'APK distribué, puis retirer cet encadré.
+> Nom **provisoire** : Photolège, marque non vérifiée (`inspirations.md`, section 8).
+> À compléter hors du dépôt public, par le porteur du projet : [DÉVELOPPEUR, tel qu'affiché sur Google Play], [E-MAIL DE CONTACT], [DATE].
 > **Référence : l'écran « Confidentialité » de l'application** (`application/lib/ecrans/confidentialite.dart`). Les six premières parties en reprennent le texte mot pour mot. Les trois dernières n'existent que sur la page web.
 
-**[NOM DE L'APPLICATION]**, éditée par [DÉVELOPPEUR]. En vigueur le [DATE].
+**Photolège**, éditée par [DÉVELOPPEUR]. En vigueur le [DATE].
 
 ## En bref
 
@@ -33,8 +34,6 @@ Tout cela se trouve dans l’espace privé de l’application, sans être chiffr
 ## Ce qui est partagé
 
 L’application n’envoie rien, ni à nous ni à d’autres.
-
-Quand vous regardez une vidéo, le lecteur transmet à Android des mesures techniques, par exemple si la lecture a échoué. Si vous partagez avec Google les données d’utilisation et de diagnostic de votre téléphone, Google peut les recueillir. La vidéo elle-même n’est pas envoyée.
 
 ## Durée et effacement
 
