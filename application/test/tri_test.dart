@@ -941,56 +941,80 @@ void main() {
       final gardee = galerie.contenu[1];
       expect(tri.dernieresDeLeurGroupe(tri.liste), isEmpty);
       await toutSupprimer();
-      for (final effacees in [false, true]) {
-        if (effacees) {
-          await tri.effacer(tri.corbeille);
+      for (final etape in ['corbeille', 'effacées', 'réouverture']) {
+        if (etape == 'effacées') await tri.effacer(tri.corbeille);
+        if (etape == 'réouverture') {
           tri = nouveau();
           await tri.demarrer();
         }
         tri.changer(gardee, supprimer: true);
-        expect(ids(tri.dernieresDeLeurGroupe(tri.liste)), ['1']);
+        expect(ids(tri.dernieresDeLeurGroupe(tri.liste)), ['1'], reason: etape);
         tri.changer(gardee, supprimer: false);
         await pumpEventQueue();
       }
     });
 
-    test('après « Tout oublier », jamais de dernière copie suggérée', () async {
-      // Une paire identique, puis des captures seules.
-      await serie(
-        [for (var i = 0; i < 60; i++) i < 2 ? 0 : i],
-        type: TypePhoto.capture,
-        moment: (i) => i < 2 ? i : i * 600,
-      );
-      tri.separer();
-      final premiere = swipe(true);
-      await toutSupprimer();
-      await tri.effacer(tri.corbeille);
-      tri.toutOublier();
-      await pumpEventQueue();
-      expect(jsonEncode(memoire.corbeille), isNot(contains('400x300')));
-      tri = nouveau();
-      await tri.demarrer();
-      await pumpEventQueue();
-      final copie = premiere == '0' ? '1' : '0';
-      // La copie attend la fin, quand les suggestions sont actives.
-      final suggerees = <String>{};
-      while (tri.courante != null) {
-        if (tri.question != null) {
-          tri.repondre(TypePhoto.capture, Reponse.oui);
-        }
-        if (tri.courante!.id == copie &&
-            tri.restantes > 1 &&
-            tri.etatType(TypePhoto.capture) != EtatType.actif) {
-          tri.passer();
-          continue;
-        }
-        if (tri.suggestion != null) suggerees.add(tri.courante!.id);
-        swipe(true);
-        await pumpEventQueue();
+    for (final tout in [true, false]) {
+      for (final ailleurs in [true, false]) {
+        test('après « ${tout ? 'Tout oublier' : 'Oublier'} », jamais de '
+            'dernière copie suggérée, supprimée '
+            '${ailleurs ? 'ailleurs' : 'ici'}', () async {
+          // Douze paires identiques, puis des captures seules.
+          await serie(
+            [for (var i = 0; i < 60; i++) i < 24 ? i ~/ 2 : i],
+            type: TypePhoto.capture,
+            moment: (i) => i < 24 ? i ~/ 2 * 600 + i % 2 : i * 600,
+          );
+          bool copie(Photo p) {
+            final n = int.parse(p.id);
+            return n < 24 && n.isOdd;
+          }
+
+          // Les copies et les autres n'arrivent qu'ensuite.
+          final toutes = galerie.contenu;
+          galerie.contenu = [
+            for (final p in toutes)
+              if (int.parse(p.id) < 24 && !copie(p)) p,
+          ];
+          tri = nouveau();
+          await tri.demarrer();
+          while (tri.courante != null) {
+            if (tri.question != null) {
+              tri.repondre(TypePhoto.capture, Reponse.non);
+            }
+            swipe(true);
+            await pumpEventQueue();
+          }
+          if (!ailleurs) {
+            await toutSupprimer();
+            await tri.effacer(tri.corbeille);
+          }
+          tout ? tri.toutOublier() : tri.oublier(TypePhoto.capture);
+          await pumpEventQueue();
+          if (tout && !ailleurs) {
+            expect(jsonEncode(memoire.corbeille), isNot(contains('400x300')));
+          }
+          galerie.contenu = [
+            for (final p in toutes)
+              if (int.parse(p.id) >= 24 || copie(p)) p,
+          ];
+          tri = nouveau();
+          await tri.demarrer();
+          await pumpEventQueue();
+          final suggerees = <Photo>[];
+          while (tri.courante != null) {
+            if (tri.question != null) {
+              tri.repondre(TypePhoto.capture, Reponse.oui);
+            }
+            if (tri.suggestion != null) suggerees.add(tri.courante!);
+            swipe(true);
+            await pumpEventQueue();
+          }
+          expect(suggerees, isNotEmpty);
+          expect(ids(suggerees.where(copie).toList()), isEmpty);
+        });
       }
-      expect(suggerees, isNotEmpty);
-      expect(suggerees, isNot(contains(copie)));
-    });
+    }
 
     testWidgets('un appui trop rapide ne supprime pas tout un groupe', (
       t,

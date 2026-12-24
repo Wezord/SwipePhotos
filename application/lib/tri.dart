@@ -160,6 +160,7 @@ class Tri extends ChangeNotifier {
   }
 
   void oublier(TypePhoto type) {
+    _retenirMoments(_habitudes.choix.where((c) => c.type == type));
     _habitudes.oublier(type);
     _apresHabitudes();
   }
@@ -1100,6 +1101,8 @@ class Tri extends ChangeNotifier {
       {Lieu.absente},
       (photo) {
         octetsLiberes += _poids[photo.id] ?? 0;
+        // Sinon elle passerait encore pour une copie qui reste.
+        _photos.removeWhere((_, p) => p.empreinte == photo.empreinte);
         if (photo.type.suggerable) {
           _momentsRetenus.add(_moment(photo.date.millisecondsSinceEpoch));
         }
