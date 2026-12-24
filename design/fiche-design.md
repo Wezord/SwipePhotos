@@ -1,0 +1,142 @@
+# Fiche design : proposition
+
+24 décembre 2026. Version 3, après les critiques v1 et v2 et le test à l'aveugle de l'agent candide.
+
+**But du projet :** libérer de la place sur le téléphone. Photos d'abord ; les vidéos sont proposées ensuite.
+
+## 1. Le principe
+
+Faire de la place, un geste par photo, et rien ne disparaît par surprise. À gauche, la photo va dans une liste « à supprimer ». À droite, elle reste. La vraie suppression se fait une seule fois, en lot, après relecture.
+
+L'étude marketing place la peur de se tromper parmi les principales plaintes. L'architecture impose de toute façon une confirmation du téléphone. Les deux mènent au même parcours.
+
+## 2. Le parcours
+
+| Étape | Ce que voit la personne | Pourquoi |
+|---|---|---|
+| Accueil | Une photo barrée, une photo entourée, un bouton | Le geste se comprend avant de lire |
+| Accès aux photos | La demande du téléphone, avec accès partiel ou refus | Les trois réponses mènent à un écran utile |
+| Tri | Une photo entière, jamais recadrée | On ne juge pas une photo coupée |
+| Photos presque identiques | Les 3 ensemble, « semble la plus nette » en conseil, **rien de coché** | Des avis sur Swipewipe regrettent de ne pas pouvoir comparer [1] |
+| Suggestion | « Vous avez supprimé 3 captures d'écran sur 3 » | La raison est vérifiable |
+| Question | « Voulez-vous être averti quand une photo ressemble à celles-ci ? » | L'application demande avant de conclure |
+| Lot de suggestions | Un lien « Les voir », jamais un écran imposé. Validation possible après avoir tout fait défiler | Gagner du temps sans valider à l'aveugle |
+| Relecture | Photos entières, petite croix dans le coin. Toucher la photo l'agrandit, toucher la croix la garde | Dernier filet avant la suppression. Le bouton « Supprimer » n'apparaît qu'après avoir tout fait défiler |
+| Bilan | Place mise à la corbeille, puis aide pour la vider | La place n'est pas libérée tant que la corbeille est pleine |
+| Vidéos | Proposées après la première place libérée | Les photos d'abord, une fois que tout fonctionne |
+| Vos photos | Compteur de place, rappel de la liste en attente, les plus lourdes d'abord, tri par mois | Une galerie de 5 000 photos se trie par morceaux |
+| Vos habitudes | Ce que l'application a retenu, avec un interrupteur par type | L'apprentissage est visible et réversible |
+
+## 3. Compter la place honnêtement
+
+Le compteur a trois cases : **à vérifier**, **dans la corbeille**, **libérés**. La place n'est jamais annoncée comme libérée tant que les photos sont dans la corbeille.
+
+| | Android | iPhone |
+|---|---|---|
+| Récupérer la place | « Supprimer définitivement », irréversible, jamais mis en avant. Les photos concernées sont montrées avant | Guide pour vider « Supprimés récemment » |
+| Case « libérés » | Après une suppression définitive confirmée | N'existe pas : l'application ne peut pas le vérifier |
+
+**Tailles :** toujours « environ », tant que le poids annoncé par l'iPhone n'est pas vérifié (critique v2, C3).
+
+La maquette joue la version Android. Règles tirées de l'architecture, version 2.
+
+## 4. Rendre l'apprentissage visible
+
+1. **Au début**, aucune suggestion.
+2. **Quand un type est presque toujours supprimé**, l'application demande si elle peut le signaler. Un refus coupe ces suggestions.
+3. **Après un oui**, chaque photo de ce type porte sa suggestion et sa raison. Une seule photo gardée n'arrête pas les suggestions.
+4. **À partir de 4 photos semblables**, un lien propose de les voir ensemble.
+5. **Les photos validées en lot ne comptent pas** dans l'apprentissage, pour qu'il ne se confirme pas lui-même.
+
+6. **Jamais suggérées :** les captures de moins de 30 jours (seuil à tester) et les images où un code QR est visible. L'application dit pourquoi elle s'abstient.
+7. **Composition, règle de l'ingénieur :** sur 8 photos, 2 au hasard et 5 suggestions au plus, jamais plus de 3 d'affilée. Le reste va des plus récentes aux plus anciennes. Le lot, ouvert à la demande, échappe à cette règle.
+8. **« Les plus lourdes d'abord »** reste un choix de la personne, avec la même part de hasard.
+
+**Maquette simplifiée :** une photo sur quatre est tirée au hasard et signalée à l'écran, avec 3 suggestions d'affilée au plus. Le plafond de 5 sur 8 n'y est pas appliqué.
+
+**Seuil :** la maquette pose la question après 3 choix, pour qu'on la voie vite, et le dit. Dans l'application, il en faut 8 du même type. Le comptage de la maquette n'est pas l'algorithme de l'ingénieur, et les types y sont étiquetés à la main.
+
+## 5. Identité visuelle
+
+**L'idée : le crayon bicolore rouge et bleu**, celui des corrections sur papier. Rouge on barre, bleu on entoure. Il sert de bouton double en bas de l'écran, et ses traits se dessinent sur la photo pendant le geste.
+
+| Élément | Choix |
+|---|---|
+| Supprimer | Rouge `#cf2318`, une croix, toujours à gauche |
+| Garder | Bleu `#1b48c4`, un cercle, toujours à droite |
+| Fond | Blanc `#ffffff` ; sombre `#161719` selon le réglage du téléphone |
+| Texte | `#17181a` ; secondaire `#595d63` |
+| Police | Schibsted Grotesk (Google Fonts) |
+| Titres / texte / petit texte | 32 / 16 / 14 px |
+| Ton | Vouvoiement, phrases courtes, un verbe sur chaque bouton |
+
+Le bleu remplace le vert habituel : le couple rouge et vert se distingue mal en cas de daltonisme. La forme (croix ou cercle) dit la même chose que la couleur.
+
+## 6. Règles pour le développement
+
+- **Seuil du geste :** 95 px, ou un mouvement rapide d'au moins 36 px. En dessous, la photo revient. À régler sur de vrais téléphones.
+- **Boutons équivalents au geste :** tout est faisable sans glisser. Zones de toucher d'au moins 44 px.
+- **Annuler :** un toucher, sans limite dans la session. S'arrête à la suppression réelle.
+- **Animations :** coupées si le téléphone demande de les réduire.
+- **Retour Android :** un geste depuis le bord de l'écran déclenche le retour du système. La photo laisse 18 px de marge ; à tester avec de vraies personnes.
+- **Refus de la confirmation système :** retour à la relecture, liste intacte.
+
+## 7. Pas encore dans la maquette
+
+- **Avertissement iCloud** avant la première suppression sur iPhone : décrit à l'écran de relecture, pas encore dessiné comme étape. Obligatoire avant tout essai sur une vraie galerie.
+- **Durée de corbeille :** la maquette n'en donne plus. Afficher 30 jours sur iPhone, et la date donnée par le système sur Android.
+- **Tri des vidéos :** seule la proposition est dessinée.
+- **Fin de session :** le rappel existe dans « Vos photos », pas encore de notification.
+- **Favoris jamais suggérés, visages traités avec prudence** (demande du marketing).
+- **Suggestions par ressemblance visuelle** et part de photos au hasard (architecture, section 5). L'écran « Vos habitudes » devra les expliquer sans jargon.
+- **Une très grande galerie :** chargement, analyse en cours, découpage en paquets.
+- Vidéos, albums, carte de partage, écran de paiement, icône.
+- **Nom :** « Swipe Photo » est provisoire. Le marketing conseille d'éviter « Swipe ».
+
+## 8. Réponses à la critique v1
+
+| Point | Réponse |
+|---|---|
+| B6, relecture | Corrigé : photos entières, croix dans le coin, agrandissement, validation du lot après défilement |
+| B1, doublons | Rien n'est coché d'avance. « N'en garder aucune » reste possible, mais c'est un choix explicite |
+| M10, seuil trop bas | Une question remplace l'affirmation, et 8 choix minimum dans l'application |
+| M11, auto-confirmation | Les lots ne comptent plus |
+| M12, habitudes | L'écran par type reste la base |
+| M13, liste oubliée | Rappel en tête de « Vos photos » |
+| M14, refus d'accès | Bouton « Ouvrir les réglages » |
+| « Mettre de côté » pour le lot | **Non suivi :** l'expression peut se comprendre comme « garder ». Le bouton dit « Ajouter 4 photos à la liste » |
+
+### Réponses à la critique v2
+
+| Point | Réponse |
+|---|---|
+| C2, règles communes | Suivies : 8 choix puis la question, lot à la demande, choix en lot non comptés, 2 photos sur 8 au hasard, « Passer » |
+| C3, poids peu fiable | « Environ » partout, tailles arrondies |
+| C4, billet de train suggéré | Corrigé : captures récentes et codes QR exclus |
+| Relecture finale sans défilement | Corrigé : même règle que pour le lot |
+| Suppression définitive sans voir les photos | Corrigé : grille affichée, chaque photo peut rester dans la corbeille |
+| « Ne sont envoyées nulle part » | Phrase gardée. À retirer si un outil de mesure est ajouté, même en bêta |
+
+### Réponses au test de l'agent candide
+
+| Remarque | Réponse |
+|---|---|
+| Impossible d'agrandir | Défaut réel : au doigt, l'agrandissement se refermait aussitôt. Corrigé, et ajouté dans toutes les grilles |
+| Où vont mes photos ? | Dit sur l'accueil, avant la demande d'accès. **Vrai seulement si l'application n'a ni serveur ni outil de statistiques** |
+| Suppression déjà cochée | Plus rien n'est coché |
+| Photo gardée introuvable | Un mois déjà trié se rouvre, et chaque choix peut être changé |
+| Phrases fausses dans « Vos habitudes » | Corrigées |
+| Annonce invisible | Remplacée par une question, toujours affichée |
+| Ordre qui paraît aléatoire | Les plus récentes d'abord, tirages au hasard signalés, avec le nombre restant |
+| Un mois déborde sur un autre | Écran de pause à la fin du mois |
+| Pas de « je ne sais pas » | Lien « Passer » : la photo revient à la fin et ne compte pas |
+
+## 9. Ce qui a été vérifié
+
+Version 3 : parcours complet joué automatiquement dans Chrome, écran de 360 px de large (et 393 px en version 2), au doigt simulé et par les boutons. **Pas encore testé sur un vrai téléphone ni par une personne.**
+
+## Sources
+
+1. [Avis sur Swipewipe, JustUseApp](https://justuseapp.com/en/app/1583884012/swipewipe/reviews)
+
+Photos d'exemple : Flickr, licence CC BY 2.0, auteurs et liens dans `maquette/CREDITS.md`. Les captures, tickets et papiers sont fictifs.

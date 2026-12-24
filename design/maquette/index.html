@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Maquette Swipe Photo</title>
+<meta name="claude:search" content="Maquette interactive d'une application mobile de tri de photos. On glisse chaque photo à gauche pour la supprimer ou à droite pour la garder, comme dans Tinder, et l'application propose peu à peu celles à supprimer. Fond blanc, crayon bicolore rouge et bleu, photos d'exemple.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161719);--desk:light-dark(#dfe1e3,#0b0c0d);--ink:light-dark(#17181a,#f3f3f1);--soft:light-dark(#595d63,#a9adb3);--line:light-dark(#dcdee1,#34373b);--fill:light-dark(#f0f1f2,#232528);
+--red:#cf2318;--blue:#1b48c4;--redt:light-dark(#c01f15,#ff8a7c);--bluet:light-dark(#1b48c4,#9db6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow:hidden}
+h1,h2,p{margin:0}p{text-wrap:pretty}h1{font-size:32px;line-height:1.08;font-weight:800;letter-spacing:-.02em;text-wrap:balance}h2{font-size:19px;line-height:1.2;font-weight:700}
+.soft{color:var(--soft)}small,.small{font-size:14px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--bluet);outline-offset:3px}
+#app{position:relative;height:100%;overflow:hidden;background:var(--bg)}
+@media(min-width:620px) and (min-height:560px){body{background:var(--desk);display:grid;place-items:center}#app{width:412px;height:min(880px,calc(100% - 32px));border-radius:32px;box-shadow:0 20px 60px #0004}}
+.view{position:absolute;inset:0;display:flex;flex-direction:column}
+.body{flex:1;overflow-y:auto;padding:4px 20px 24px}
+.foot{padding:12px 20px 18px;display:grid;gap:8px;border-top:1px solid var(--line);text-align:center}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 4px;min-height:60px;text-align:center}
+.ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none}.lab{border-radius:8px;width:56px;align-content:center;font-size:13px;line-height:1.1}.ic:disabled{opacity:.28;cursor:default}
+svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn{min-height:54px;padding:8px 20px;border-radius:12px;font-weight:700;font-size:17px;background:var(--ink);color:var(--bg);width:100%}
+.btn.r{background:var(--red);color:#fff}.btn.b{background:var(--blue);color:#fff}.btn.q{background:none;color:var(--ink);min-height:46px}
+.btn:disabled{opacity:.4}
+img{display:block;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+.print{border-radius:3px;box-shadow:0 1px 2px #0005,0 10px 24px #0003}
+/* marques au crayon */
+.mk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.mk path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:var(--o,0)}
+.mk .h{stroke:#fff;stroke-width:11}.mk.x .c{stroke:#dc2a1e;stroke-width:6.5}.mk.o .c{stroke:#2354dd;stroke-width:6.5}
+.mk path.two{stroke-dashoffset:var(--o2,var(--o,0))}
+/* tri */
+#deck{position:relative;flex:1;margin:4px 18px 0;touch-action:none}
+.card{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;will-change:transform}
+.card>div{position:relative;pointer-events:auto;cursor:grab;touch-action:none}.card img{width:100%;height:100%}
+.card.under{z-index:0;opacity:.32}.card.top{z-index:2}.card.ghost{z-index:3;transition:transform .32s cubic-bezier(.4,0,.8,.6),opacity .32s}
+.card.ghost>div{pointer-events:none}
+.card .mk{inset:auto;left:50%;top:50%;width:min(64%,190px);height:auto;aspect-ratio:1;transform:translate(-50%,-50%)}
+#say{min-height:58px;padding:8px 20px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;line-height:1.3}
+#say p{max-width:32ch}#say b{color:var(--redt)}#say svg{width:32px;height:32px;position:static;flex:none}
+#say.hint{text-align:center;font-weight:500}
+.lk{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px;flex:none}
+.pencil{display:grid;grid-template-columns:1fr 1fr;height:66px;margin:0 6px;filter:drop-shadow(0 3px 3px #0004)}
+.pencil button{position:relative;color:#fff;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(#ffffff38 0 26%,#fff0 26% 72%,#0003 72%) var(--c)}
+.pencil button:active{filter:brightness(1.15)}
+.pencil .r{--c:var(--red);clip-path:polygon(0 50%,46px 0,100% 0,100% 100%,46px 100%);padding-left:40px;border-right:3px solid #e9c46a}
+.pencil .b{--c:var(--blue);clip-path:polygon(100% 50%,calc(100% - 46px) 0,0 0,0 100%,calc(100% - 46px) 100%);padding-right:40px;border-left:3px solid #e9c46a}
+.pencil button::before{content:"";position:absolute;top:0;bottom:0;width:50px;background:linear-gradient(#f3d9b0 0 26%,#e5c08d 26% 72%,#c99f68 72%)}
+.pencil button::after{content:"";position:absolute;top:0;bottom:0;width:17px;background:var(--c)}
+.pencil .r::before,.pencil .r::after{left:0}.pencil .b::before,.pencil .b::after{right:0}
+.pencil .r::before{clip-path:polygon(0 0,100% 0,84% 13%,100% 26%,84% 49%,100% 72%,84% 86%,100% 100%,0 100%)}
+.pencil .b::before{clip-path:polygon(100% 0,0 0,16% 13%,0 26%,16% 49%,0 72%,16% 86%,0 100%,100% 100%)}
+.pencil svg,.pencil span{position:relative}
+#tray{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:8px 20px 12px;text-align:left}
+.fan{display:flex;padding-left:14px;flex:none}.fan img{width:30px;height:36px;object-fit:cover;margin-left:-14px;border:2px solid var(--bg);border-radius:4px}
+#tray span{flex:1}#tray u{font-weight:700;text-underline-offset:4px}
+/* accueil du premier lancement */
+.hero{position:relative;flex:1;min-height:240px;overflow:hidden;background:var(--fill)}
+.hero div{position:absolute;aspect-ratio:var(--a)}.hero img{width:100%;height:100%}.hero .mk{inset:12%;width:76%;height:76%}
+.intro{padding:24px 22px 18px;display:grid;gap:12px}
+/* grilles */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pick{position:relative;aspect-ratio:3/4;background:var(--fill);border-radius:6px;padding:6px}
+.pick .v{display:block;width:100%;height:100%}.pick .v img{width:100%;height:100%;object-fit:contain}
+.pick.keep{box-shadow:0 0 0 3px var(--blue)}
+.pick .t{position:absolute;right:0;bottom:0;min-width:52px;height:52px;padding:6px;display:grid;place-items:center}
+.pick .t span{display:flex;align-items:center;justify-content:center;gap:5px;min-width:38px;height:38px;border-radius:19px;background:#fff;color:#17181a;box-shadow:0 1px 5px #0006;font-size:14px;font-weight:700}
+.pick .t svg{width:24px;height:24px;stroke-width:3.4;stroke:#cf2318}.pick.keep .t svg{stroke:#1b48c4}
+.serie{display:grid;gap:10px;flex:1;padding:8px 20px 14px;grid-template-columns:2fr 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);min-height:0}
+.serie .pick{aspect-ratio:auto;height:100%}.serie .pick:first-child{grid-row:span 2}
+.serie.wide{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr))}.serie.wide .pick:first-child{grid-row:auto}
+.serie .t span{padding:0 12px 0 8px}.serie .t svg{stroke:#8a8f96}
+.tag{position:absolute;left:8px;top:8px;pointer-events:none;background:#fff;color:#17181a;font-size:14px;font-weight:700;padding:3px 9px;border-radius:4px}
+section{padding-top:22px}section>h2{margin-bottom:10px}section>p{margin:-4px 0 10px}
+/* galerie */
+.resume{display:block;width:100%;text-align:left;background:var(--blue);color:#fff;border-radius:14px;overflow:hidden;padding:18px 18px 0;margin-top:16px}
+.resume b{font-size:22px;line-height:1.15;display:block}
+.resume div{display:flex;gap:10px;height:130px;margin-top:14px;overflow:hidden}.resume img{height:180px;flex:none;border-radius:3px 3px 0 0}
+.place{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:16px}.place div{background:var(--fill);padding:12px 10px;color:var(--soft)}.place div:first-child{border-radius:12px 0 0 12px}.place div:last-child{border-radius:0 12px 12px 0}.place b{display:block;font-size:19px;line-height:1.2}.place small{line-height:1.2;display:block}.place .on{color:var(--ink)}.place .p2.on{background:var(--blue);color:#fff}
+ol{margin:0;padding-left:22px;display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 0;border-bottom:1px solid var(--line);text-align:left}
+.row>span:first-of-type{flex:1}.row b{display:block}.row img{width:44px;height:44px;object-fit:cover;border-radius:3px}
+.row .n{font-weight:700;font-size:18px}
+.ratio{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--fill);margin:8px 0 6px}.ratio i{background:var(--red)}.ratio i+i{background:var(--blue)}
+.hab{padding:18px 0;border-bottom:1px solid var(--line)}.hab label{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.sw{appearance:none;width:52px;height:32px;border-radius:16px;background:var(--soft);position:relative;flex:none;margin:0;cursor:pointer}.sw::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:4px;left:4px;transition:left .15s}.sw:checked{background:var(--blue)}.sw:checked::after{left:24px}
+.wait{display:grid;gap:12px;margin-top:16px;padding:18px;border-radius:14px;border:3px solid var(--red)}.wait b{font-size:20px;line-height:1.2;display:block}
+.two .btn{padding:6px 8px;line-height:1.15}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#zoom .ch{position:absolute;left:16px;right:16px;bottom:18px}#zoom .nav{color:#fff;position:absolute;top:22px;left:20px;font-weight:700}
+/* question */
+.ask{background:var(--bg);border-radius:20px;padding:22px 20px 14px;display:grid;gap:12px}.trio{display:flex;gap:8px;height:110px}.trio img{height:100%;border-radius:3px;object-fit:contain}
+/* fenêtre du téléphone, visionneuse, message */
+.veil{position:absolute;inset:0;background:#0009;display:grid;align-items:end;padding:16px;z-index:20}
+.sys{background:light-dark(#f1f1f4,#2b2d31);border-radius:26px;padding:24px 18px 14px;text-align:center;font-family:system-ui,sans-serif;display:grid;gap:8px}
+.sys p{font-size:18px;line-height:1.35;padding:0 6px 8px}.sys button{min-height:50px;border-radius:14px;background:light-dark(#dfe3ee,#3d4149);font-weight:600}
+#zoom{position:absolute;inset:0;background:#0b0c0d;z-index:15;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr)}#zoom img{max-width:100%;max-height:100%;margin:auto;min-height:0}#zoom.has{padding:68px 0 92px}#zoom .cl{position:absolute;top:10px;right:10px;background:#fff;color:#111}
+#live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.end{flex:1;overflow-y:auto;padding:28px 22px;display:grid;align-content:center;gap:14px}
+.pile{position:relative;height:210px;margin-bottom:14px}.pile img{position:absolute;height:150px;top:26px;left:50%}
+details{margin-top:26px;font-size:14px;color:var(--soft)}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline}details a{color:inherit}
+@media(max-height:620px){h1{font-size:27px}.pencil{height:58px}#say{min-height:50px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main id="app"></main>
+<script>
+{
+const DIM={"chat":[820,547],"corgi":[820,615],"gateau":[768,768],"barque":[820,597],"montagne":[820,615],"pizza":[820,547],"glace":[820,820],"cafe":[615,820],"magnolia":[547,820],"couchant":[615,820],"lac":[820,549],"chien":[820,615],"papillon":[615,820],"croissant":[820,615],"riviere":[820,583],"velos":[820,820],"f-spitz":[764,493],"f-rue":[760,596],"f-route":[549,754],"f-velo":[764,489],"f-jardin":[754,447],"s1-a":[565,820],"s1-b":[559,820],"s1-c":[529,784],"s2-a":[820,615],"s2-b":[820,615],"s2-c":[820,630],"c-billet":[540,1110],"c-carte":[540,1110],"c-chat":[540,1110],"c-code":[540,1110],"c-meteo":[540,1110],"c-recette":[540,1110],"c-score":[540,1110],"p-colis":[800,1000],"p-courses":[800,1000],"p-ticket":[800,1000],"p-wifi":[800,1000]};
+const CAT={capture:['Captures d’écran','capture d’écran','captures d’écran','supprimées'],floue:['Photos floues','photo floue','photos floues','supprimées'],papier:['Tickets et papiers','ticket ou papier','papiers et tickets','supprimés'],serie:['Photos en double','photo en double','photos en double','supprimées'],photo:['Autres photos','photo','photos','supprimées']};
+const IT={};
+const add=(id,cat,date,mo,lieu)=>IT[id]={id,cat,date,mo,lieu};
+[['chat','photo','2025-07-23',3.1,'Maison'],['c-code','capture','2025-04-09',.4],['barque','photo','2025-07-19',4.2,'Vacances'],['f-rue','floue','2025-07-21',2.8],['c-billet','capture','2025-06-14',.6],['corgi','photo','2025-06-08',2.9],['f-route','floue','2025-07-18',2.6],['c-carte','capture','2025-07-20',.8],
+['c-meteo','capture','2025-07-17',.5],['couchant','photo','2025-07-22',3.4,'Vacances'],['p-ticket','papier','2025-05-12',2.1],['f-velo','floue','2025-07-10',2.7],['c-chat','capture','2025-06-06',.4],
+['gateau','photo','2025-05-24',3.0,'Maison'],['p-courses','papier','2025-03-03',2.0],['montagne','photo','2025-07-12',4.8,'Vacances'],['p-wifi','papier','2025-07-11',1.9],['c-recette','capture','2025-03-15',.7],['pizza','photo','2025-05-12',2.7],['f-spitz','floue','2025-06-08',2.4],['glace','photo','2025-07-20',3.3,'Vacances'],['p-colis','papier','2025-03-20',2.2],['magnolia','photo','2025-03-29',2.8],['c-score','capture','2025-07-22',.5],['lac','photo','2025-06-28',4.1],['f-jardin','floue','2025-04-13',2.9],['cafe','photo','2025-04-27',2.2],['chien','photo','2025-04-13',3.6],['croissant','photo','2025-05-25',2.5],['papillon','photo','2025-06-21',2.3],['riviere','photo','2025-06-28',4.4],['velos','photo','2025-04-26',3.9]].forEach(a=>add(...a));
+[['s1-a',3.2],['s1-b',3.1],['s1-c',2.6],['s2-a',2.9],['s2-b',2.8],['s2-c',2.9]].forEach(([i,m])=>add(i,'serie',i[1]=='1'?'2025-06-01':'2025-05-12',m));
+const SER={s1:['s1-a','s1-b','s1-c'],s2:['s2-a','s2-b','s2-c']};
+const dt=q=>IT[(SER[q]||[q])[0]].date;
+const ORDER=[...Object.keys(IT).filter(i=>IT[i].cat!='serie'),'s1','s2'].sort((a,b)=>dt(b).localeCompare(dt(a)));
+/* Une photo sur quatre est tirée plus loin dans la liste (tirage fixe dans la maquette). */
+const mix=l=>{const p=[...l],o=[],h={};for(let i=0;p.length;i++){const k=i%4==3&&p.length>3?3+(i*7)%(p.length-3):0,q=p.splice(k,1)[0];if(k)h[q]=1;o.push(q)}return[o,h]};
+const TOTAL=Object.keys(IT).length;
+const fresh=()=>({view:'intro',queue:mix(ORDER)[0],hasard:mix(ORDER)[1],serie:0,dec:{},hist:[],gone:[],freed:[],vid:'',mute:{},ask:{},bulk:{},forget:{},month:'',last:0});
+let S=fresh(),sel={},sysCb=null,busy=0,hintT=0;
+const app=document.getElementById('app'),$=s=>app.querySelector(s);
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fr=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:1});
+const pl=(n,w)=>n+' '+w.split(' ').map(x=>n>1?x+'s':x).join(' ');
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const mon=k=>{const[y,m]=k.split('-');return cap(MOIS[m-1])+' '+y};
+const day=d=>{const[y,m,j]=d.split('-');return(+j==1?'1er':+j)+' '+MOIS[m-1]+' '+y};
+const ids=s=>SER[s]||[s],src=i=>`img/${i}.jpg`,img=(i,alt='')=>`<img src="${src(i)}" alt="${alt}" draggable="false">`;
+const alt=i=>cap(CAT[IT[i].cat][1])+' du '+day(IT[i].date);
+const X='<path d="M14 17C34 38 60 62 87 84"/>',X2='<path class="two" d="M85 13C62 36 38 62 13 88"/>',O='<path d="M66 13C36 3 9 24 9 52 9 78 32 93 55 91 80 88 93 68 90 45 87 24 68 9 42 14"/>';
+const mk=(k,st='')=>{const p=k=='x'?X+X2:O,q=c=>p.replace(/<path( class="two")?/g,(m,t)=>`<path pathLength="1" class="${c}${t?' two':''}"`);return `<svg class="mk ${k}" viewBox="0 0 100 100" aria-hidden="true" style="${st}">${q('h')}${q('c')}</svg>`};
+const ico=(d)=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const I={home:ico('<rect x="4" y="4" width="7" height="7"/><rect x="14" y="4" width="6" height="7"/><rect x="4" y="14" width="7" height="6"/><rect x="14" y="14" width="6" height="6"/>'),undo:ico('<path d="M8 5L4 9l4 4M4 9h10a5.5 5.5 0 010 11h-4"/>'),back:ico('<path d="M15 5l-7 7 7 7"/>'),x:ico('<path d="M6 6l12 12M18 6L6 18"/>'),o:ico('<circle cx="12" cy="12" r="7.5"/>'),go:ico('<path d="M9 5l7 7-7 7"/>')};
+
+/* Apprentissage : simple comptage par type de photo. */
+const stat=c=>{let d=0,n=0;for(const i in S.dec)if(IT[i].cat==c&&!S.forget[i]&&!S.bulk[i]){n++;if(S.dec[i]=='del')d++}return{d,n}};
+/* Démonstration : SEUIL vaut 3 pour voir la question vite. Dans l'application, au moins 8. */
+const SEUIL=3;
+const usual=c=>{if(c=='photo'||c=='serie'||S.mute[c])return false;const{d,n}=stat(c);return n>=SEUIL&&(d+1)/(n+2)>=.75};
+/* Après un oui, une seule photo gardée ne suffit pas à tout arrêter. */
+const learned=c=>{const{d,n}=stat(c);return S.ask[c]=='oui'&&!S.mute[c]&&(d+1)/(n+2)>=.5};
+/* Une capture de moins de 30 jours ou une image avec un code QR sert peut-être encore. */
+const JOUR='2025-07-23',QR=['c-billet','p-wifi'];
+const utile=q=>QR.includes(q)?'Un code QR est visible':IT[q].cat=='capture'&&(new Date(JOUR)-new Date(IT[q].date))/864e5<30?'Cette capture est récente':'';
+const sugg=q=>!SER[q]&&learned(IT[q].cat)&&!utile(q);
+const predicted=()=>S.queue.filter(sugg);
+const tray=()=>Object.keys(S.dec).filter(i=>S.dec[i]=='del'&&!S.gone.includes(i));
+const mo=l=>(x=>fr(x<10?x:Math.round(x)))(l.reduce((a,i)=>a+IT[i].mo,0))+'\u00a0Mo';
+const left=()=>S.queue.reduce((a,q)=>a+ids(q).length,0);
+
+let note='';const live=document.createElement('div');live.id='live';live.setAttribute('role','status');document.body.append(live);
+const toast=t=>{note=t;live.textContent=t};
+const go=v=>{S.view=v;draw()};
+const set=h=>{stopHint();const g=[...app.querySelectorAll('.ghost')];app.innerHTML=h;return g};
+
+const voir=y=>{const B=$('.body');B.scrollTop=y;const ck=()=>{if(!sel.seen&&B.scrollTop+B.clientHeight>=B.scrollHeight-30){sel.seen=1;draw()}};B.onscroll=ck;ck()};
+const V={
+intro(){set(`<div class="view"><div class="hero" aria-hidden="true">
+<div style="--a:4/3;width:74%;left:-13%;top:5%;transform:rotate(-7deg)"><img class="print" src="${src('f-rue')}" alt="">${mk('x')}</div>
+<div style="--a:4/3;width:84%;right:-9%;bottom:5%;transform:rotate(4deg)"><img class="print" src="${src('corgi')}" alt="">${mk('o')}</div></div>
+<div class="intro"><h1>Faites de la place sur votre téléphone</h1><p>Triez vos photos d’un geste : à gauche, vous supprimez ; à droite, vous gardez. L’application apprend à vous signaler celles à supprimer.</p>
+<p><b>Vos photos restent sur votre téléphone.</b> Elles ne sont envoyées nulle part.</p><button class="btn" data-a="start">Commencer</button><p class="small soft">Maquette avec ${TOTAL} photos d’exemple. Vos vraies photos ne sont pas touchées.</p></div></div>`)},
+refus(){set(`<div class="view"><div class="end"><h1>Aucune photo à trier pour l’instant</h1><p>L’application a besoin de voir vos photos pour vous les présenter une par une. Elles restent sur votre téléphone. Rien n’est supprimé sans votre accord.</p><button class="btn" data-a="regl">Ouvrir les réglages</button><p class="small soft">Dans les réglages, touchez « Photos », puis autorisez l’accès.</p></div></div>`)},
+tri(){
+ if(S.month&&!S.queue.some(q=>IT[ids(q)[0]].date.startsWith(S.month)))return V.pause();
+ if(!S.queue.length)return V.fini();
+ if(S.serie>=3&&sugg(S.queue[0])){const k=S.queue.findIndex(q=>!sugg(q));if(k>0)S.queue.unshift(S.queue.splice(k,1)[0])}
+ if(S.month){const k=q=>IT[ids(q)[0]].date.startsWith(S.month);if(!k(S.queue[0]))S.queue=[...S.queue.filter(k),...S.queue.filter(q=>!k(q))]}
+ const q=S.queue[0],T=tray(),it=IT[ids(q)[0]];
+ const top=(h,s)=>`<div class="bar"><button class="ic lab" data-a="gal">${I.home}<span>Photos</span></button><div><h2>${h}</h2><p class="small soft">${s}</p></div><button class="ic" data-a="undo" aria-label="Annuler le dernier choix" ${S.hist.length?'':'disabled'}>${I.undo}</button></div>`;
+ const bas=`<button id="tray" data-a="tray" ${T.length?'':'disabled'}>${T.length?`<i class="fan">${T.slice(-3).map(i=>img(i)).join('')}</i><span><b>Environ ${mo(T)} à récupérer</b><br><small class="soft">${pl(T.length,'photo')} à supprimer</small></span><u>Vérifier</u>`:`<span class="soft small" style="text-align:center">Rien n’est supprimé tant que vous n’avez pas confirmé.</span>`}</button>`;
+ if(SER[q]){
+  const L=SER[q],wide=DIM[L[0]][0]>DIM[L[0]][1];if(sel.q!=q)sel={q,k:{}};
+  const n=L.filter(i=>sel.k[i]).length;
+  const g=set(`<div class="view">${top('3 photos presque identiques','Choisissez celles que vous gardez')}<div class="serie ${wide?'wide':''}">${L.map((i,j)=>`<div class="pick ${sel.k[i]?'keep':''}"><button class="v" data-a="big" data-i="${i}" aria-label="Agrandir la photo ${j+1}">${img(i)}</button><button class="t" data-a="ser" data-i="${i}" aria-pressed="${!!sel.k[i]}" aria-label="Garder la photo ${j+1}"><span>${I.o}${sel.k[i]?'Gardée':'Garder'}</span></button>${j?'':'<span class="tag">Semble la plus nette</span>'}</div>`).join('')}</div><div class="foot" style="border:0;padding-bottom:4px">${n?`<button class="btn" data-a="serok">${n==3?'Garder les 3':`Garder ${n}, supprimer ${3-n}`}</button>`:`<div class="two"><button class="btn q" data-a="ser0">N’en garder aucune</button><button class="btn b" data-a="ser3">Garder les 3</button></div>`}</div>${bas}</div>`);
+  g.forEach(e=>app.append(e));return}
+ const sug=sugg(q),ut=learned(it.cat)&&utile(q),st=stat(it.cat),first=!S.hist.length&&!S.gone.length,pn=predicted().length,lotn=!sug&&!ut&&!note&&!first&&!S.month&&pn>=4?pn:0;
+ const skip=S.queue.length>1?'<button class="lk" data-a="passer">Passer</button>':'';
+ const nx=S.queue.slice(1,2).reverse().map((n,j,a)=>`<div class="card under" style="transform:rotate(${(a.length-j)%2?2.5:-2}deg) scale(.96)"><div data-f="${ids(n)[0]}">${img(ids(n)[0])}</div></div>`).join('');
+ const g=set(`<div class="view">${top(day(it.date),fr(it.mo)+' Mo, '+(S.hasard[q]&&!S.month?'au hasard, ':'')+'encore '+left()+' à voir')}
+ <div id="deck">${nx}<div class="card top"><div data-f="${q}">${img(q,alt(q))}${mk('x','--o:1;opacity:0')}${mk('o','--o:1;opacity:0')}</div></div></div>
+ <div id="say" class="${sug?'':'hint'}">${lotn?`<p>${lotn} photos ressemblent à celles que vous supprimez.</p><button data-a="lot" class="lk">Les voir</button>`:sug?`<p><b>Suggestion : supprimer.</b> Vous avez supprimé ${st.d} ${CAT[it.cat][2]} sur ${st.n}.</p>${skip}`:(note?`<p>${note}</p>`:ut?`<p>${ut}, donc pas de suggestion.</p>`:first?'<p>Glissez la photo à gauche pour supprimer, à droite pour garder.</p>':'')+skip}</div>
+ <div class="pencil"><button class="r" data-a="del">${I.x}<span>Supprimer</span></button><button class="b" data-a="keep"><span>Garder</span>${I.o}</button></div>${bas}</div>`);
+ if(sug||note)note='';g.forEach(e=>$('#deck').append(e));fit();grab();if(first&&!calm())hint()},
+pause(){const T=tray();set(`<div class="view"><div class="end"><h1>${mon(S.month)} est trié</h1><p>${T.length?`Environ ${mo(T)} à récupérer, à vérifier quand vous voulez.`:'Rien à supprimer pour ce mois.'}</p>${T.length?'<button class="btn r" data-a="tray">Vérifier et supprimer</button>':''}${S.queue.length?`<button class="btn ${T.length?'q':''}" data-a="tri">Continuer avec les autres mois</button>`:''}<button class="btn q" data-a="gal">Retour à vos photos</button></div></div>`)},
+mois(){const L=Object.keys(IT).filter(i=>IT[i].date.startsWith(sel.m)&&!S.gone.includes(i)),R=new Set(S.queue.flatMap(ids)),n=L.filter(i=>R.has(i)).length,y=$('.body')?.scrollTop||0;
+ set(`<div class="view"><div class="bar"><button class="ic" data-a="gal" aria-label="Retour">${I.back}</button></div><div class="body"><h1>${mon(sel.m)}</h1><p class="soft" style="margin:10px 0 18px">${L.length?'Touchez une photo pour l’agrandir ou changer d’avis.':'Toutes les photos de ce mois sont supprimées.'}</p><div class="grid">${L.map(i=>R.has(i)?`<div class="pick"><button class="v" data-a="big" data-i="${i}" aria-label="Agrandir : ${alt(i)}">${img(i)}</button><span class="tag">À trier</span></div>`:pick(i,S.dec[i]=='keep','trayp')).join('')}</div></div>${n?`<div class="foot"><button class="btn" data-a="trimois">Trier ${n>1?`ces ${n} photos`:'cette photo'}</button></div>`:''}</div>`);$('.body').scrollTop=y},
+fini(){const T=tray();set(`<div class="view"><div class="end"><div class="pile" aria-hidden="true">${['lac','gateau','chat'].map((i,j)=>`<img class="print" src="${src(i)}" alt="" style="transform:translateX(-50%) translateX(${(j-1)*66}px) rotate(${(j-1)*8}deg)">`).join('')}</div><h1>Tout est trié</h1><p>${T.length?`Il reste à confirmer la suppression de ${pl(T.length,'photo')}.`:'Aucune photo n’attend votre avis.'}</p>${T.length?'<button class="btn r" data-a="tray">Vérifier et supprimer</button>':''}<button class="btn ${T.length?'q':''}" data-a="gal">Retour à vos photos</button></div></div>`)},
+lot(){
+ const L=sel.lot,cs=[...new Set(L.map(i=>IT[i].cat))],n=L.filter(i=>!sel.k[i]).length;
+ const y=$('.body')?.scrollTop||0;
+ set(`<div class="view"><div class="bar"><button class="ic" data-a="later" aria-label="Retour au tri">${I.back}</button></div><div class="body"><h1>${L.length>1?L.length+' photos ressemblent':'1 photo ressemble'} à celles que vous supprimez</h1><p class="soft" style="margin-top:10px">Touchez une photo pour l’agrandir, la croix pour la garder.</p>${cs.map(c=>{const s=stat(c);return`<section><h2>${CAT[c][0]}</h2><p class="small soft">Vous en avez supprimé ${s.d} sur ${s.n}.</p><div class="grid two">${L.filter(i=>IT[i].cat==c).map(i=>pick(i,sel.k[i],'lotp')).join('')}</div></section>`}).join('')}</div>
+ <div class="foot"><button class="btn" data-a="${sel.seen?'lotok':'suite'}">${!sel.seen?'Voir la suite':n?`Ajouter ${pl(n,'photo')} à la liste`:'Tout garder'}</button><button class="btn q" data-a="later">Les voir une par une</button><p class="small soft">${sel.seen?'La liste à supprimer se vérifie à la fin.':'Regardez toutes les photos avant de valider.'}</p></div></div>`);voir(y)},
+tray(){
+ const L=sel.tray,D=L.filter(i=>S.dec[i]=='del'),y=$('.body')?.scrollTop||0;
+ set(`<div class="view"><div class="bar"><button class="ic" data-a="back" aria-label="Retour">${I.back}</button></div><div class="body"><h1>${D.length?pl(D.length,'photo')+' à supprimer':'Rien à supprimer'}</h1>${D.length?`<p style="margin-top:8px">Environ ${mo(D)} à récupérer.</p>`:''}<p class="soft" style="margin:10px 0 18px">Touchez une photo pour l’agrandir, la croix pour la garder.</p><details style="margin:-10px 0 12px"><summary>Sur iPhone, avec Photos iCloud</summary><p>Un avertissement s’affiche avant la première suppression : ces photos disparaîtront de tous vos appareils reliés au même compte.</p></details><div class="grid">${L.map(i=>pick(i,S.dec[i]!='del','trayp')).join('')}</div></div>
+ <div class="foot">${sel.seen||!D.length?`<button class="btn r" data-a="purge" ${D.length?'':'disabled'}>Supprimer ${pl(D.length,'photo')}</button>`:'<button class="btn" data-a="suite">Voir la suite</button>'}<p class="small soft">${sel.seen?'Elles iront dans la corbeille du téléphone. Vous pourrez encore les récupérer.':'Regardez toutes les photos avant de supprimer.'}</p></div></div>`);voir(y)},
+bilan(){const L=S.lastGone||[];set(`<div class="view"><div class="end"><div class="pile" aria-hidden="true">${L.slice(-3).map((i,j,a)=>`<img class="print" src="${src(i)}" alt="" style="transform:translateX(-50%) translateX(${(j-(a.length-1)/2)*74}px) rotate(${(j-(a.length-1)/2)*9}deg)">`).join('')}${mk('x','inset:auto;left:50%;top:20px;width:170px;height:170px;transform:translateX(-50%)')}</div>
+ <h1>Environ ${mo(L)} dans la corbeille</h1><p>${pl(L.length,'photo')} que vous pouvez encore récupérer. La place n’est pas encore libérée.</p><button class="btn" data-a="vider">Récupérer la place</button>${S.queue.length?`<button class="btn q" data-a="tri">Continuer le tri</button>`:''}<button class="btn q" data-a="gal">Retour à vos photos</button></div></div>`)},
+vider(){const C=S.gone.filter(i=>!S.freed.includes(i)),D=C.filter(i=>!sel.k[i]),y=$('.body')?.scrollTop||0;set(`<div class="view"><div class="bar"><button class="ic" data-a="gal" aria-label="Retour">${I.back}</button></div><div class="body"><h1>Récupérer la place maintenant</h1><p style="margin-top:10px">Ces photos occupent encore environ ${mo(C)} dans la corbeille. Elle se vide seule après un délai fixé par le téléphone.</p><p style="margin:10px 0"><b>Supprimer définitivement</b> rend la place tout de suite, mais vous ne pourrez plus récupérer ces photos. Touchez la croix pour laisser une photo dans la corbeille.</p><details style="margin:0 0 12px"><summary>Et sur iPhone ?</summary><p>L’application ne peut pas vider la corbeille à votre place. Elle vous guide : ouvrez Photos, puis l’album « Supprimés récemment », et supprimez tout. Elle n’annonce pas la place comme libérée, car elle ne peut pas le vérifier.</p></details><div class="grid">${C.map(i=>pick(i,sel.k[i],'viderp')).join('')}</div></div><div class="foot"><button class="btn" data-a="gal">Tout laisser dans la corbeille</button>${sel.seen?`<button class="btn q" style="color:var(--redt)" data-a="vide" ${D.length?'':'disabled'}>Supprimer définitivement (${D.length})</button>`:'<button class="btn q" data-a="suite">Voir la suite</button>'}</div></div>`);voir(y)},
+libre(){set(`<div class="view"><div class="end"><h1>Environ ${mo(S.freed)} libérés</h1><p>La place est de nouveau disponible sur votre téléphone.</p>${S.vid?'':`<div class="wait" style="border-color:var(--blue);margin:8px 0"><div><b>Et vos vidéos ?</b>Elles prennent souvent bien plus de place que les photos.</div><button class="btn b" data-a="video">Ajouter mes vidéos au tri</button></div>`}<button class="btn q" data-a="${S.queue.length?'tri':'gal'}">${S.queue.length?'Continuer avec les photos':'Retour à vos photos'}</button></div></div>`)},
+gal(){
+ const T=tray(),P=predicted(),M={};Object.keys(IT).forEach(i=>{const k=IT[i].date.slice(0,7);(M[k]??=[]).push(i)});const R=new Set(S.queue.flatMap(ids)),nx=S.queue.slice(0,5).map(q=>ids(q)[0]);
+ set(`<div class="view"><div class="body" style="padding-top:22px"><h1>Vos photos</h1>${place()}${T.length?`<div class="wait"><div><b>Environ ${mo(T)} à récupérer</b>${pl(T.length,'photo')} encore sur votre téléphone.</div><button class="btn r" data-a="tray">Vérifier et supprimer</button></div>`:''}
+ ${S.queue.length?`<button class="resume" data-a="tri"><b>Continuer le tri</b>${pl(left(),'photo')} à voir. Les plus récentes d’abord, avec quelques photos au hasard.<div>${nx.map(i=>img(i)).join('')}</div></button>`:'<p style="margin-top:10px">Tout est trié.</p>'}
+ <section>${P.length?`<button class="row" data-a="lot">${img(P[0])}<span><b>Suggestions</b><small class="soft">Comme celles que vous supprimez</small></span><span class="n">${P.length}</span>${I.go}</button>`:''}
+ ${S.queue.length>1?`<button class="row" data-a="lourd"><span><b>Les plus lourdes d’abord</b><small class="soft">Pour gagner de la place plus vite</small></span>${I.go}</button>`:''}
+ ${S.gone.length>S.freed.length?`<button class="row" data-a="vider"><span><b>Récupérer la place</b><small class="soft">${mo(S.gone.filter(i=>!S.freed.includes(i)))} encore occupés</small></span>${I.go}</button>`:''}
+ ${S.gone.length?`<button class="row" data-a="video"><span><b>Ajouter vos vidéos</b><small class="soft">${S.vid?'Demandé. Arrivera après la première version.':'Elles prennent souvent plus de place'}</small></span>${I.go}</button>`:''}
+ <button class="row" data-a="hab"><span><b>Vos habitudes</b><small class="soft">Ce que l’application a retenu de vos choix</small></span>${I.go}</button></section>
+ <section><h2>Trier un mois</h2>${Object.keys(M).sort().reverse().map(k=>{const n=M[k].filter(i=>R.has(i)).length;return`<button class="row" data-a="mois" data-i="${k}">${img(M[k].find(i=>IT[i].cat=='photo')||M[k][0])}<span><b>${mon(k)}</b><small class="soft">${n?pl(n,'photo')+' à voir':'Tout est trié'}</small></span>${I.go}</button>`}).join('')}</section>
+ <details><summary>Crédits des photos d’exemple</summary><p>Photos Flickr sous licence <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, recadrées, certaines rendues floues ou assombries : <a href="https://www.flickr.com/photos/aschaf/15392704144">Andrea Schaffer</a>, <a href="https://www.flickr.com/photos/anko3-gaku_ula/526529703">anko.gaku_ula</a>, <a href="https://www.flickr.com/photos/andersekstrom/8027138433">Anders Ekström</a>, <a href="https://www.flickr.com/photos/dennisredfield/2498407390/">cloud2013</a>, <a href="https://www.flickr.com/photos/dash-dot/38167246">Dash - Dot</a>, <a href="https://www.flickr.com/photos/triller/2800056925">@felixtriller</a>, <a href="https://www.flickr.com/photos/upsticksngo/19985115658">UpSticksNGo Crew</a>, <a href="https://www.flickr.com/photos/betsyweber/246244041">Betsy Weber</a>, <a href="https://www.flickr.com/photos/13975275@N00/5581785739">Osamu Uchida</a>, <a href="https://www.flickr.com/photos/tommybart2000/2582232660/">Thomas Barthelet</a>, <a href="https://www.flickr.com/photos/buyalex/3879262357">buyalex</a>, <a href="https://www.flickr.com/photos/aegidian/14409775264">Giles Williams</a>, <a href="https://www.flickr.com/photos/dhruvaraj/5043835834">Dhruvaraj S</a>, <a href="https://www.flickr.com/photos/pacomarias/11959208835">Francisco Martinez Arias</a>, <a href="https://www.flickr.com/photos/alpha6studios/5740804257">alpha6006</a>, <a href="https://www.flickr.com/photos/83015819@N00/20174786236">Jon Worth</a>, <a href="https://www.flickr.com/photos/poisonbabyfood/2602213760">craigfinlay</a>, <a href="https://www.flickr.com/photos/jacksonwest/4686657706">Jackson West</a>, <a href="https://www.flickr.com/photos/jelaninemorivagus/10007308345">Sven Gaedtke</a>, <a href="https://www.flickr.com/photos/nyuhuhuu/2404595209">nyuhuhuu</a>, <a href="https://www.flickr.com/photos/briska8/7128045327">briska8</a>, <a href="https://www.flickr.com/photos/100504007@N05/16771522374">Norbert Seeböck</a>, <a href="https://www.flickr.com/photos/mccun934/1925758802">Mike McCune</a>.</p></details>
+ <button class="btn q" data-a="reset" style="margin-top:12px">Recommencer la démonstration</button></div></div>`)},
+hab(){
+ set(`<div class="view"><div class="bar"><button class="ic" data-a="gal" aria-label="Retour">${I.back}</button></div><div class="body"><h1>Vos habitudes</h1><p style="margin-top:10px">L’application compte vos choix par type de photo. Quand vous supprimez presque toujours un type, elle vous demande si elle peut vous le signaler. Les photos ajoutées en groupe ne comptent pas.</p>
+ ${['capture','floue','papier','serie','photo'].map(c=>{const{d,n}=stat(c),l=learned(c),can=c!='serie'&&c!='photo';const t=c=='serie'?'Toujours présentées ensemble pour les comparer.':c=='photo'?'Pas de suggestion dans cette maquette.':S.mute[c]?'Vous avez désactivé ces suggestions.':l?'Suggestions actives.':S.ask[c]=='non'?'Vous avez refusé ces suggestions.':n<SEUIL?'Pas encore assez de choix.':d/n<.5?'Vous les gardez le plus souvent, donc pas de suggestion.':S.ask[c]=='oui'?'Vous en gardez de plus en plus : suggestions en pause.':'Vos choix varient, donc pas de suggestion.';
+ return`<div class="hab">${can?`<label for="sw-${c}"><h2>${CAT[c][0]}</h2><input class="sw" type="checkbox" role="switch" id="sw-${c}" data-c="${c}" aria-label="Suggérer : ${CAT[c][0]}" ${S.mute[c]?'':'checked'}></label>`:`<h2>${CAT[c][0]}</h2>`}<div class="ratio" aria-hidden="true">${n?`<i style="width:${d/n*100}%"></i><i style="width:${(n-d)/n*100}%"></i>`:''}</div><p class="small">${n?`${d} ${d>1?CAT[c][3]:CAT[c][3].slice(0,-1)}, ${n-d} ${(c=='papier'?'gardé':'gardée')+(n-d>1?'s':'')}`:'Aucun choix pour l’instant'}. <span class="soft">${t}</span></p></div>`}).join('')}
+ <button class="btn q" data-a="oubli" style="margin-top:14px">Oublier mes habitudes</button><p class="small soft" style="text-align:center">Vos choix de tri sont conservés.</p></div></div>`)}
+};
+const place=()=>{const T=tray(),C=S.gone.filter(i=>!S.freed.includes(i)),F=S.freed;return T.length+C.length+F.length?`<div class="place">${[['À vérifier',T],['Dans la corbeille',C],['Libérés',F]].map(([n,l],i)=>`<div class="${l.length?'on':''} p${i}"><b>${mo(l)}</b><small>${n}</small></div>`).join('')}</div><p class="small soft" style="margin-top:6px">Tailles approximatives.</p>`:''};
+const pick=(i,k,a)=>`<div class="pick ${k?'keep':''}"><button class="v" data-a="big" data-i="${i}" aria-label="Agrandir : ${alt(i)}">${img(i)}</button><button class="t" data-a="${a}" data-i="${i}" aria-pressed="${!!k}" aria-label="Garder : ${alt(i)}"><span>${k?I.o:I.x}</span></button></div>`;
+const draw=()=>V[S.view]();
+
+/* La photo entière est toujours visible : on ajuste, on ne recadre pas. */
+const fit=()=>{const d=$('#deck');if(!d)return;const W=d.clientWidth,H=d.clientHeight-14;d.querySelectorAll('[data-f]').forEach(e=>{const[w,h]=DIM[e.dataset.f],k=Math.min(W/w,H/h);e.style.width=w*k+'px';e.style.height=h*k+'px';e.firstChild.className='print'})};
+const ro=new ResizeObserver(fit);ro.observe(app);
+
+const drag=(c,x,y=0)=>{c.style.transform=`translate(${x}px,${y}px) rotate(${x/22}deg)`;const p=Math.min(1,Math.abs(x)/105),[a,b]=c.querySelectorAll('.mk');a.style.opacity=x<-4?1:0;b.style.opacity=x>4?1:0;a.style.setProperty('--o',1-Math.min(1,p*2));a.style.setProperty('--o2',1-Math.max(0,p*2-1));b.style.setProperty('--o',1-p)};
+const stopHint=()=>{cancelAnimationFrame(hintT);hintT=0};
+const hint=()=>{const c=$('.card.top'),t0=performance.now()+700;const f=t=>{const s=(t-t0)/1000;if(s>0){const x=s<1.3?80*Math.sin(s/1.3*Math.PI):s<1.6?0:s<2.9?-80*Math.sin((s-1.6)/1.3*Math.PI):0;drag(c,x);if(s>5)return hintT=0}hintT=requestAnimationFrame(f)};hintT=requestAnimationFrame(f)};
+const grab=()=>{const c=$('.card.top'),e=c.firstElementChild;let p=null,tap=0;
+ e.onpointerdown=v=>{if(p)return;stopHint();p={id:v.pointerId,x:v.clientX,y:v.clientY,t:v.timeStamp,m:0};e.setPointerCapture(v.pointerId);c.style.transition=''};
+ e.onpointermove=v=>{if(p?.id!=v.pointerId)return;const x=v.clientX-p.x,y=v.clientY-p.y;p.m=Math.max(p.m,Math.hypot(x,y));drag(c,x,y*.35)};
+ e.onpointerup=v=>{if(p?.id!=v.pointerId)return;const x=v.clientX-p.x,s=Math.abs(x)/Math.max(1,v.timeStamp-p.t),m=p.m;p=null;if(Math.abs(x)>95||(Math.abs(x)>36&&s>.45))choose(x<0?'del':'keep');else{c.style.transition='transform .2s';drag(c,0);tap=m<8}};
+ e.onclick=()=>{if(tap)zoom(S.queue[0]);tap=0};
+ e.onpointercancel=()=>{p=null;c.style.transition='transform .2s';drag(c,0)}};
+const zoom=(i,ch)=>{const z=document.createElement('div');z.id='zoom';const D=S.view=='tray'||S.view=='mois',kept=()=>D?S.dec[i]!='del':sel.k[i];
+ z.className=ch?'has':'';z.innerHTML=(ch?`<span class="nav">${day(IT[i].date)}</span>`:'')+img(i,alt(i))+`<button class="ic cl" aria-label="Fermer">${I.x}</button>`+(ch?`<div class="ch two"><button class="btn r" data-z="0">${kept()?'Supprimer':'À supprimer'}</button><button class="btn b" data-z="1">Garder</button></div>`:'');
+ z.onclick=e=>{const b=e.target.closest('[data-z]');if(b){const k=b.dataset.z=='1';if(D)S.dec[i]=k?'keep':'del';else sel.k[i]=k;draw()}z.remove()};app.append(z);z.querySelector('.cl').focus()};
+
+const record=(steps,ch)=>{S.hist.push({steps,ids:Object.keys(ch)});Object.assign(S.dec,ch);S.queue=S.queue.filter(q=>!steps.includes(q))};
+const after=()=>{const c=['capture','floue','papier'].find(c=>usual(c)&&!S.ask[c]&&S.queue.some(q=>IT[q]?.cat==c&&!utile(q)));if(!c)return;
+ S.ask[c]='vu';setTimeout(()=>{const{d,n}=stat(c);if(S.view!='tri'||!usual(c)){delete S.ask[c];return}
+ app.insertAdjacentHTML('beforeend',`<div class="veil"><div class="ask" role="dialog" aria-modal="true" aria-label="Une question"><h2>Voulez-vous être averti quand une photo ressemble à celles‑ci ?</h2><div class="trio">${Object.keys(S.dec).filter(i=>IT[i].cat==c&&S.dec[i]=='del').slice(-3).map(i=>img(i)).join('')}</div><p>Vous avez supprimé ${d} ${CAT[c][2]} sur ${n}. L’application peut vous signaler les suivantes. Vous déciderez à chaque fois.</p><p class="small soft">Question posée après 3 choix dans la maquette, après 8 dans l’application.</p><button class="btn" data-a="oui" data-c="${c}">Oui, me les signaler</button><button class="btn q" data-a="non" data-c="${c}">Non merci</button></div></div>`);app.querySelector('.ask button').focus()},calm()?0:520)};
+function choose(a){
+ if(busy||$('.veil')||S.view!='tri'||!S.queue.length||SER[S.queue[0]])return;stopHint();
+ const c=$('.card.top'),q=S.queue[0],s=a=='del'?-1:1;S.serie=sugg(q)?S.serie+1:0;
+ 
+ c.className='card ghost';drag(c,s*110);
+ record([q],{[q]:a});after();draw();
+ if(calm())c.remove();else{busy=1;setTimeout(()=>{c.style.transform=`translate(${s*560}px,40px) rotate(${s*24}deg)`;busy=0},110);setTimeout(()=>c.remove(),460)}
+ try{navigator.vibrate?.(12)}catch{}}
+const sys=(t,b)=>{const v=document.createElement('div');v.className='veil';v.innerHTML=`<div class="sys" role="dialog" aria-modal="true" aria-label="Demande du téléphone"><p>${t}</p>${b.map(([l],i)=>`<button data-s="${i}">${l}</button>`).join('')}</div>`;v.onclick=e=>{const k=e.target.dataset.s;if(k==null)return;v.remove();b[k][1]?.()};app.append(v);v.querySelector('button').focus()};
+const A={
+oui(){const c=$('.ask .btn').dataset.c;S.ask[c]='oui';toast(`C’est noté. Vous pouvez changer d’avis dans « Vos habitudes ».`);draw()},
+non(){const c=$('.ask .btn').dataset.c;S.ask[c]='non';S.mute[c]=1;draw()},
+regl(){sys('Réglages du téléphone (simulés)<br>Accès aux photos pour <b>Swipe Photo</b>',[['Autoriser toutes les photos',()=>go('tri')],['Ne pas autoriser']])},
+passer(){const q=S.queue.shift();S.queue.push(q);S.hist.push({steps:[q],ids:[]});note='Photo passée. Elle reviendra à la fin.';draw()},
+start(){sys('Autoriser <b>Swipe Photo</b> à accéder aux photos de cet appareil ?',[['Tout autoriser',()=>go('tri')],['Choisir des photos',()=>{toast(`Vous triez seulement les ${TOTAL} photos choisies. Glissez à gauche pour supprimer, à droite pour garder.`);go('tri')}],['Ne pas autoriser',()=>go('refus')]])},
+del(){choose('del')},keep(){choose('keep')},
+undo(){const h=S.hist.pop();if(!h)return;S.queue=S.queue.filter(q=>!h.steps.includes(q));h.ids.forEach(i=>delete S.bulk[i]);h.ids.forEach(i=>delete S.dec[i]);S.queue=[...h.steps,...S.queue];sel={};note='';go('tri');live.textContent='Choix annulé'},
+big(i){zoom(i,S.view!='vider'&&!(S.view=='mois'&&!S.dec[i]))},
+ser(i){sel.k[i]=!sel.k[i];draw()},
+ser0(){sel.k={};A.serok()},ser3(){SER[S.queue[0]].forEach(i=>sel.k[i]=1);A.serok()},
+serok(){const q=S.queue[0],ch={};SER[q].forEach(i=>ch[i]=sel.k[i]?'keep':'del');record([q],ch);sel={};after();draw()},
+lot(){sel={lot:predicted(),k:{}};go('lot')},lotp(i){sel.k[i]=!sel.k[i];draw()},
+lotok(){const ch={};sel.lot.forEach(i=>S.bulk[i]=1);sel.lot.forEach(i=>ch[i]=sel.k[i]?'keep':'del');const n=sel.lot.filter(i=>!sel.k[i]).length;record([...sel.lot],ch);sel={};if(n)toast(`${n>1?n+' photos ajoutées':'1 photo ajoutée'} à la liste. Rien n’est encore supprimé.`);go('tri')},
+suite(){$('.body').scrollBy({top:$('.body').clientHeight*.8,behavior:calm()?'auto':'smooth'})},
+later(){sel={};go('tri')},
+tray(){sel={tray:tray(),from:S.view};go('tray')},trayp(i){S.dec[i]=S.dec[i]=='del'?'keep':'del';draw()},
+back(){go(sel.from=='gal'?'gal':'tri')},
+purge(){const L=tray();sys(`Autoriser <b>Swipe Photo</b> à placer ${pl(L.length,'photo')} dans la corbeille ?`,[['Autoriser',()=>{S.gone.push(...L);S.lastGone=L;S.hist=[];go('bilan')}],['Refuser']])},
+gal(){S.month='';go('gal')},tri(){S.month='';go('tri')},mois(k){sel={m:k};go('mois')},trimois(){S.month=sel.m;go('tri')},hab(){go('hab')},
+oubli(){Object.keys(S.dec).forEach(i=>S.forget[i]=1);S.ask={};draw();live.textContent='Habitudes oubliées'},
+vider(){sel={k:{}};go('vider')},viderp(i){sel.k[i]=!sel.k[i];draw()},vide(){const D=S.gone.filter(i=>!S.freed.includes(i)&&!sel.k[i]);sys(`Autoriser <b>Swipe Photo</b> à supprimer définitivement ${pl(D.length,'photo')} ?`,[['Autoriser',()=>{S.freed.push(...D);go('libre')}],['Refuser']])},
+lourd(){S.month='';const m=q=>Math.max(...ids(q).map(i=>IT[i].mo));[S.queue,S.hasard]=mix(S.queue.sort((a,b)=>m(b)-m(a)));toast('Les photos les plus lourdes passent d’abord.');go('tri')},
+video(){sys('Autoriser <b>Swipe Photo</b> à accéder aux vidéos de cet appareil ?<br><small>La première version trie seulement les photos. Cet écran montre la suite prévue.</small>',[['Autoriser',()=>{S.vid='oui';go('gal')}],['Plus tard',()=>go('gal')]])},
+reset(){S=fresh();sel={};draw()}};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,i=b.dataset.i;A[a](i);if(i){const n=app.querySelector(`[data-a="${a}"][data-i="${i}"]`);n?.focus({preventScroll:true})}});
+app.addEventListener('change',e=>{const c=e.target.dataset.c;if(c){S.mute[c]=!e.target.checked;S.ask[c]=e.target.checked?'oui':'non';const id=e.target.id;const y=$('.body').scrollTop;draw();$('.body').scrollTop=y;document.getElementById(id).focus({preventScroll:true})}});
+addEventListener('keydown',e=>{if(e.key=='Escape')document.getElementById('zoom')?.remove();if(S.view!='tri'||$('.veil')||$('#zoom'))return;if(e.key=='ArrowLeft')choose('del');if(e.key=='ArrowRight')choose('keep')});
+const h=window.claude?.hot;h?.snapshot?.(()=>S);
+const boot=d=>{if(d?.queue&&d.view){S={...fresh(),...d};if(['lot','tray','mois','vider'].includes(S.view))S.view='tri'}draw()};
+h?.ready?h.ready(boot):boot(h?.data);
+Object.keys(IT).forEach((i,n)=>setTimeout(()=>{new Image().src=src(i)},400+n*40));
+}
+</script></body></html>
