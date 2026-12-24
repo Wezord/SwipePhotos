@@ -1,8 +1,8 @@
 # Politique de confidentialité
 
-> **BROUILLON, non publié et non relu par un juriste.** D'après le code de la version 0.3.0 (branche `ingenieur`, d8734a0). À relire sur l'APK distribué, puis retirer cet encadré.
+> **BROUILLON, non publié et non relu par un juriste.** D'après le code de la version 0.3.1 (branche `ingenieur`, 36efeea). À relire sur l'APK distribué, puis retirer cet encadré.
 > À compléter : [NOM DE L'APPLICATION], [DÉVELOPPEUR, tel qu'affiché sur Google Play], [E-MAIL DE CONTACT], [DATE].
-> **Référence : l'écran « Confidentialité » de l'application** (`application/lib/ecrans/confidentialite.dart`). Les six premières parties en reprennent le texte mot pour mot, sauf le paragraphe sur l'accord pour les vidéos, à ajouter à l'écran. Les trois dernières n'existent que sur la page web.
+> **Référence : l'écran « Confidentialité » de l'application** (`application/lib/ecrans/confidentialite.dart`). Les six premières parties en reprennent le texte mot pour mot. Les trois dernières n'existent que sur la page web.
 
 **[NOM DE L'APPLICATION]**, éditée par [DÉVELOPPEUR]. En vigueur le [DATE].
 
@@ -12,7 +12,7 @@ Vos photos et vos vidéos restent sur votre téléphone. L’application ne dema
 
 ## Ce que l’application consulte
 
-Avec votre autorisation, elle lit les photos de votre téléphone. Elle lit aussi vos vidéos, seulement si vous les avez ajoutées. Vous pouvez n’en partager que certaines.
+Avec votre autorisation, elle lit les photos de votre téléphone. Elle lit aussi vos vidéos, seulement si vous les avez ajoutées. À partir d’Android 14, vous pouvez n’en partager que certaines.
 
 Si vous avez déjà autorisé l’accès à toutes vos photos, Android donne accès aux vidéos sans rien afficher. C’est donc le bouton « Ajouter mes vidéos » de l’application qui recueille votre accord : sans lui, elle ne lit aucune vidéo.
 
@@ -24,7 +24,7 @@ Elle ne demande pas la position enregistrée dans vos photos.
 
 ## Ce qu’elle garde sur votre téléphone
 
-Vos choix, avec l’identifiant, la date et les dimensions de chaque photo ou vidéo ; ce qu’elle a retenu de vos habitudes ; les photos semblables que vous avez triées ensemble ; la liste de ce qu’elle a mis à la corbeille ; votre réponse sur l’ajout des vidéos.
+Vos choix, avec l’identifiant, la date et les dimensions de chaque photo ou vidéo ; ce qu’elle a retenu de vos habitudes ; les photos semblables que vous avez triées ensemble ; la liste de ce qu’elle a mis à la corbeille ; les vidéos qu’elle n’a pas pu lire ; votre réponse sur l’ajout des vidéos.
 
 Des aperçus temporaires, effacés à l’ouverture de l’application et après une suppression définitive.
 
@@ -32,13 +32,15 @@ Tout cela se trouve dans l’espace privé de l’application, sans être chiffr
 
 ## Ce qui est partagé
 
-Rien. L’application n’envoie aucune donnée, ni à nous ni à d’autres.
+L’application n’envoie rien, ni à nous ni à d’autres.
+
+Quand vous regardez une vidéo, le lecteur transmet à Android des mesures techniques, par exemple si la lecture a échoué. Si vous partagez avec Google les données d’utilisation et de diagnostic de votre téléphone, Google peut les recueillir. La vidéo elle-même n’est pas envoyée.
 
 ## Durée et effacement
 
-Quand une photo ou une vidéo a disparu du téléphone depuis 90 jours, ses choix ne permettent plus de l’identifier. Restent des totaux et l’heure approximative des suppressions. Avec un accès limité à certaines photos, ce délai ne court pas.
+Quand une photo ou une vidéo a disparu du téléphone depuis 90 jours, ses choix ne permettent plus de l’identifier. Si l’application l’a mise à la corbeille, comptez environ cinq mois après ce moment. Le nettoyage se fait à l’ouverture de l’application. Restent des totaux et l’heure approximative des suppressions. Avec un accès limité à certaines photos, ce délai ne court pas.
 
-« Tout oublier », dans « Vos habitudes », efface ce que l’application a appris. Vos choix, la liste de la corbeille et l’heure approximative des suppressions restent.
+« Tout oublier », dans « Vos habitudes », efface ce que l’application a appris. Restent vos choix, les photos semblables que vous avez triées ensemble, la liste de la corbeille, les vidéos impossibles à lire, l’heure approximative des suppressions et votre réponse sur l’ajout des vidéos.
 
 Pour tout effacer, désinstallez l’application ou effacez ses données dans les réglages d’Android. Vos photos et vos vidéos ne sont pas touchées.
 

@@ -26,7 +26,7 @@
 ## 3. Ce que l'équipe peut préparer
 
 - L'application au format **Android App Bundle**, exigé pour une nouvelle application [7], visant Android 16 (API 36), obligatoire depuis le 31 août 2026 [8].
-- Le contrôle de sécurité de la version 0.3.0.
+- Le contrôle de sécurité de la version distribuée.
 - Les réponses : `declarations-google-play.md`.
 - Le texte de la politique : `politique-confidentialite.md`, aussi affiché dans l'application.
 - La fiche, l'icône et des captures avec des photos de démonstration.
@@ -60,7 +60,7 @@ Google prévoit d'étendre à tous les pays, en 2027, la vérification des déve
 
 ## 6. Recommandation
 
-1. Corriger d'abord les trois points de `declarations-google-play.md`, section 4.
+1. Contrôler l'APK de la version envoyée. La question ouverte de `declarations-google-play.md`, section 1, est à trancher avant un test fermé, pas avant l'envoi à des proches.
 2. Créer la clé définitive, puis envoyer l'APK à 3 à 5 proches. Cela ne coûte rien et n'engage à rien.
 3. Payer les 25 $ seulement si ce premier essai ne montre aucune photo perdue et si l'affichage du nom est accepté.
 

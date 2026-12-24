@@ -1,18 +1,28 @@
 # Déclarations Google Play : réponses préparées
 
-**Brouillon du 24 décembre 2026. Rien n'est envoyé.** D'après le code de la version 0.3.0 (branche `ingenieur`, d8734a0), `securite/rapport-securite.md` (versions précédentes) et les pages d'aide de Google. **À relire sur l'APK distribué.**
+**Brouillon du 24 décembre 2026. Rien n'est envoyé.** D'après le code de la version 0.3.1 (branche `ingenieur`, 36efeea), `securite/rapport-securite.md` et les pages d'aide de Google. **À relire sur l'APK distribué.**
 
 ## 1. Sécurité des données
 
 | Question | Réponse proposée | Pourquoi |
 |---|---|---|
-| L'application collecte-t-elle ou partage-t-elle des données ? | **Non** | Google appelle « collecte » l'envoi de données hors de l'appareil, bibliothèques comprises. Un traitement uniquement sur l'appareil n'est pas à déclarer [1] |
+| L'application collecte-t-elle ou partage-t-elle des données ? | **Non, sous réserve de la question ouverte ci-dessous** | Google appelle « collecte » l'envoi de données hors de l'appareil, bibliothèques comprises. Un traitement uniquement sur l'appareil n'est pas à déclarer [1] |
 | Chiffrement pendant l'envoi | Sans objet | Aucun envoi |
 | Demande de suppression | Sans objet | Nous ne détenons rien |
 
 **Preuves :** l'autorisation Internet est retirée du manifeste ; un test automatique le vérifie ; `securite/verifier_apk.sh` le contrôle sur l'APK ; aucune bibliothèque de publicité ou de mesure dans `pubspec.yaml`.
 
-**Ce que l'application garde sur l'appareil ne change pas la réponse :** les choix, les habitudes, la présence d'un code sur une capture (oui ou non, jamais son contenu), les photos semblables triées ensemble et la réponse sur l'ajout des vidéos ne sont jamais envoyés.
+**Ce que l'application garde sur l'appareil ne change pas la réponse :** les choix, les habitudes, la présence d'un code sur une capture (oui ou non, jamais son contenu), les photos semblables triées ensemble, les vidéos impossibles à lire et la réponse sur l'ajout des vidéos ne sont jamais envoyés.
+
+### Question ouverte : les mesures du lecteur vidéo
+
+**À trancher avant d'envoyer le formulaire.** Je n'ai trouvé aucune page de Google qui traite ce cas.
+
+- **Le fait.** Le lecteur Media3 transmet à Android des mesures de lecture : durée, dimensions, format et langue de la vidéo, erreurs, images perdues. D'après sa documentation, Google peut les recueillir si la personne partage les données d'utilisation et de diagnostic de son téléphone [5]. Dans le code lu, ni l'image ni le nom de la vidéo n'en font partie.
+- **Pour « Non ».** L'application remet ces mesures au système, sur l'appareil. L'envoi éventuel vient d'Android, selon un réglage du téléphone, et nous ne recevons rien.
+- **Pour « Oui ».** Google compte aussi ce que les bibliothèques envoient hors de l'appareil depuis l'application, et range les performances de l'application dans « Diagnostics » [1]. La page ne prévoit pas d'exception pour un envoi fait par Android.
+
+**Proposition :** poser la question à l'assistance Google Play. Sans réponse claire, deux solutions : couper ces mesures, ce que Media3 permet mais pas `video_player` aujourd'hui, ou déclarer « Diagnostics » comme donnée collectée. La politique de confidentialité mentionne déjà ces mesures.
 
 **La réponse devient fausse** si l'on ajoute l'accès à Internet, une mesure d'usage, un rapport de plantage envoyé, une publicité ou un partage de données vers une autre application.
 
@@ -50,7 +60,7 @@ Je n'ai pas pu lire les questions exactes de la Play Console ni leurs limites de
 >
 > **Accès limité.** La personne peut ne partager que certaines photos ; le tri fonctionne alors sur celles-ci. En cas de refus, l'application explique pourquoi elle a besoin des photos et ouvre les réglages.
 >
-> **Protection.** Traitement sur l'appareil, sans accès à Internet. Toute suppression passe par la confirmation d'Android.
+> **Protection.** Traitement sur l'appareil. L'application ne demande pas l'accès à Internet. Toute suppression passe par la confirmation d'Android.
 
 ### Pour réduire le risque de refus
 
@@ -73,13 +83,10 @@ La console peut afficher d'autres questions. Répondre d'après l'application, p
 
 ## 4. À corriger dans l'application avant un test fermé
 
-1. **Refaire le contrôle de sécurité** sur l'APK de la 0.3.0. Le script accepte maintenant `READ_MEDIA_VIDEO`.
-2. **Ajouter à l'écran « Confidentialité »** le paragraphe sur l'accord pour les vidéos (`politique-confidentialite.md`, deuxième partie).
-3. **Préciser deux phrases de cet écran**, puis de la politique :
-   - le partage de certaines photos seulement n'existe qu'à partir d'Android 14 ;
-   - « Tout oublier » laisse aussi les groupes de photos semblables et la réponse sur les vidéos.
+1. **Trancher la question ouverte** sur les mesures du lecteur vidéo (section 1).
+2. **Contrôler l'APK distribué** avec `securite/verifier_apk.sh`, une fois signé avec la clé définitive.
 
-Déjà présents dans le code de la 0.3.0 : la politique dans l'application, exigée par Google [4], et l'avertissement sur Google Photos avant la première suppression.
+Déjà présents dans le code de la 0.3.1 : la politique dans l'application, exigée par Google [4], et l'avertissement sur Google Photos avant la première suppression.
 
 ## Sources
 
@@ -89,3 +96,4 @@ Pages de Google lues le 24 décembre 2026, parfois dans une copie enregistrée p
 2. [Règle sur les autorisations photo et vidéo](https://support.google.com/googleplay/android-developer/answer/16935362?hl=en)
 3. [Détails de cette règle](https://support.google.com/googleplay/android-developer/answer/14115180)
 4. [Données utilisateur et politique de confidentialité](https://support.google.com/googleplay/android-developer/answer/10144311)
+5. [Code de Media3, réglage `setUsePlatformDiagnostics`](https://github.com/androidx/media/blob/release/libraries/exoplayer/src/main/java/androidx/media3/exoplayer/ExoPlayer.java)
