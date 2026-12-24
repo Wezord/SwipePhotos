@@ -33,7 +33,8 @@ class MemoireTelephone implements Memoire {
     final texte = await _prefs.getString(_cle);
     if (texte == null) return {};
     try {
-      return (jsonDecode(texte) as Map<String, dynamic>).cast<String, bool>();
+      // Pas de `cast` : il ne vérifierait les valeurs que plus tard, hors du try.
+      return Map<String, bool>.from(jsonDecode(texte) as Map);
     } on Object {
       // Données illisibles : on repart de zéro, aucune photo n'est touchée.
       return {};

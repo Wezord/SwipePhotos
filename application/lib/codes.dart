@@ -13,6 +13,8 @@ import 'package:zxing_lib/zxing.dart';
 /// ni envoyé. Calcul long, à lancer hors du fil de l'écran.
 bool contientUnCode(int largeur, int hauteur, Uint8List luminances) {
   final source = RGBLuminanceSource.orig(largeur, hauteur, luminances);
+  // Nos repères d'abord, plus tolérants que la bibliothèque. L'image inversée
+  // sert aux codes clairs sur fond sombre.
   for (final vue in <LuminanceSource>[source, source.invert()]) {
     final BitMatrix points;
     try {

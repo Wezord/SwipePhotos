@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../apparence.dart';
 import '../carte.dart';
-import '../galerie.dart';
 import '../case_photo.dart';
+import '../galerie.dart';
 import '../tri.dart';
 import 'accueil.dart';
 import 'corbeille.dart';
@@ -116,13 +116,7 @@ class _EcranRelectureState extends State<EcranRelecture> {
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                   sliver: SliverGrid.builder(
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          childAspectRatio: 3 / 4,
-                          mainAxisSpacing: 8,
-                          crossAxisSpacing: 8,
-                        ),
+                    gridDelegate: grillePhotos,
                     itemCount: _photos.length,
                     itemBuilder: (_, i) => _case(_photos[i]),
                   ),

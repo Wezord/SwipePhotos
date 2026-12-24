@@ -81,6 +81,9 @@ class Tri extends ChangeNotifier {
 
   /// Identifiants des photos passées, qui reviennent après toutes les autres.
   final _passees = <String>{};
+
+  /// D'où viennent les dernières places, pour ne pas enchaîner trop de
+  /// suggestions d'un paquet à l'autre.
   final _sources = <Source>[];
 
   final _choix = <String, bool>{}; // identifiant -> à supprimer
@@ -212,6 +215,8 @@ class Tri extends ChangeNotifier {
       _sources.add(p.source);
     }
     if (_sources.length > 16) _sources.removeRange(0, _sources.length - 8);
+    // Le mois ne contenait qu'une photo : on enchaîne sur le suivant, pour
+    // toujours avoir une carte dessous.
     if (_paquet.length < 2) _completer();
     unawaited(_analyser());
   }
@@ -581,6 +586,7 @@ class Tri extends ChangeNotifier {
         return;
       }
       final photos = await galerie.photos();
+      // Une écriture en cours pourrait finir après la lecture.
       await _ecriture;
       // La mémoire du téléphone n'est lue qu'à l'ouverture. Ensuite, les choix
       // en cours font foi : si le téléphone est plein, elle garde d'anciens
@@ -659,6 +665,7 @@ class Tri extends ChangeNotifier {
       }
     }
     final lues = <Photo>[];
+    final idsLus = <String>{};
     final enCours = <String>{};
     if (json is Map) {
       if (json['liberes'] case final int octets) octetsLiberes = octets;
@@ -666,7 +673,7 @@ class Tri extends ChangeNotifier {
         if (json[cle] case final List liste) {
           for (final entree in liste) {
             final photo = Photo.depuisJson(entree);
-            if (photo == null || lues.any((p) => p.id == photo.id)) continue;
+            if (photo == null || !idsLus.add(photo.id)) continue;
             lues.add(photo);
             if (cle == 'enCours') enCours.add(photo.empreinte);
             if (entree case {'octets': final int octets}) {
@@ -908,7 +915,7 @@ class Tri extends ChangeNotifier {
     notifyListeners();
     var nombre = 0;
     try {
-      final demandees = photos.where(_corbeille.contains).toList();
+      final demandees = photos.where(_corbeille.toSet().contains).toList();
       for (var i = 0; i < demandees.length; i += tailleLot) {
         final lot = demandees.skip(i).take(tailleLot).toList();
         final ids = await demander(lot);
@@ -916,12 +923,13 @@ class Tri extends ChangeNotifier {
         final lieux = await _lieux(
           lot.where((p) => ids.contains(p.id)).toList(),
         );
-        for (final e in lieux.entries) {
-          if (!attendus.contains(e.value)) continue;
-          _corbeille.remove(e.key);
-          appliquer(e.key);
-          nombre++;
-        }
+        final faites = {
+          for (final e in lieux.entries)
+            if (attendus.contains(e.value)) e.key,
+        };
+        _corbeille.removeWhere(faites.contains);
+        faites.forEach(appliquer);
+        nombre += faites.length;
         await _enregistrerMaintenant();
       }
     } on Object catch (e) {
@@ -943,15 +951,18 @@ class Tri extends ChangeNotifier {
       }
     }
 
-    final lieux = <Photo, Lieu>{};
-    for (var i = 0; i < photos.length; i += 16) {
-      final groupe = photos.skip(i).take(16).toList();
-      lieux.addAll(
-        Map.fromIterables(groupe, await Future.wait(groupe.map(lire))),
-      );
-    }
-    return lieux;
+    return Map.fromIterables(photos, await _parGroupes(photos, lire));
   }
+
+  /// Applique [lire] à toutes les [photos], quelques-unes à la fois : une par
+  /// une serait lent, toutes ensemble noierait le système de demandes.
+  static Future<List<T>> _parGroupes<T>(
+    List<Photo> photos,
+    Future<T> Function(Photo) lire,
+  ) async => [
+    for (var i = 0; i < photos.length; i += 16)
+      ...await Future.wait(photos.skip(i).take(16).map(lire)),
+  ];
 
   // Poids et mémoire.
 
@@ -961,16 +972,17 @@ class Tri extends ChangeNotifier {
 
   Future<bool> _peserTout(List<Photo> photos) async {
     final inconnues = photos.where((p) => !_poids.containsKey(p.id)).toList();
-    for (final p in inconnues) {
+    await _parGroupes(inconnues, (p) async {
       try {
         _poids[p.id] = await galerie.poids(p);
       } on Object catch (e) {
         debugPrint('Poids illisible : $e');
       }
-    }
+    });
     return inconnues.isNotEmpty;
   }
 
+  /// Vrai après la première lecture complète. Voir [_charger].
   bool _memoireLue = false;
 
   Map<String, bool> _choixAEcrire() => {
@@ -997,6 +1009,8 @@ class Tri extends ChangeNotifier {
     };
   }
 
+  /// La fin de la dernière écriture demandée. N'échoue jamais : l'échec est
+  /// signalé par [memoireEnPanne].
   Future<void> _ecriture = Future.value();
   bool _ecritureDemandee = false;
 
@@ -1010,6 +1024,9 @@ class Tri extends ChangeNotifier {
   }
 
   /// Une seule écriture à la fois ; les demandes rapprochées sont regroupées.
+  ///
+  /// L'état est relu au moment d'écrire, pas au moment de la demande : une
+  /// écriture regroupée contient donc toujours le dernier choix.
   void _enregistrer() {
     if (_ecritureDemandee) return;
     _ecritureDemandee = true;

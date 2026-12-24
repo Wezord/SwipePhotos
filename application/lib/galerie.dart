@@ -11,7 +11,7 @@ import 'semblables.dart';
 
 /// Une photo de la galerie, sans dépendance à la bibliothèque utilisée.
 class Photo {
-  const Photo({
+  Photo({
     required this.id,
     required this.date,
     required this.largeur,
@@ -32,6 +32,10 @@ class Photo {
   /// comparée juste avant une suppression : une retouche peut garder la date de
   /// prise de vue et les dimensions.
   final int modifiee;
+
+  /// Faux aussi après une retouche, qui garde souvent l'identifiant.
+  bool memeImage(Photo autre) =>
+      empreinte == autre.empreinte && modifiee == autre.modifiee;
 
   double get proportions =>
       largeur > 0 && hauteur > 0 ? largeur / hauteur : 3 / 4;
@@ -68,7 +72,10 @@ class Photo {
 
   /// Android peut réattribuer un identifiant quand sa base est reconstruite.
   /// Un choix enregistré n'est donc repris que si toute l'empreinte correspond.
-  String get empreinte =>
+  ///
+  /// Gardée après le premier calcul : chaque enregistrement relit l'empreinte
+  /// de toutes les photos triées.
+  late final String empreinte =
       '$id|${date.millisecondsSinceEpoch}|${largeur}x$hauteur';
 }
 
@@ -137,8 +144,11 @@ class GalerieTelephone implements Galerie {
       mediaLocation: false,
     ),
   );
+
+  /// Une grande galerie est lue par pages, pour borner chaque réponse du système.
   static const _page = 2000;
 
+  /// Les photos chargées, sous la forme attendue par la bibliothèque.
   final _entites = <String, AssetEntity>{};
 
   Acces _lire(PermissionState etat) => switch (etat) {
@@ -175,6 +185,8 @@ class GalerieTelephone implements Galerie {
       type: RequestType.image,
       filterOption: filtre,
     );
+    // Par identifiant : si la galerie change entre deux pages, une photo peut
+    // apparaître dans les deux.
     final trouvees = <String, AssetEntity>{};
     for (var debut = 0; debut < total; debut += _page) {
       final page = await PhotoManager.getAssetListRange(
@@ -215,8 +227,9 @@ class GalerieTelephone implements Galerie {
 
   @override
   Future<Uint8List?> miniature(Photo photo, int cotePx) {
-    final cle = '${photo.empreinte}|$cotePx';
+    final cle = '${photo.empreinte}|${photo.modifiee}|$cotePx';
     final connue = _recentes[cle];
+    // Réponse immédiate : un vrai Future laisserait un cadre vide à l'écran.
     if (connue != null) return SynchronousFuture(connue);
     return _lireMiniature(photo, cotePx).then((octets) {
       if (octets != null && cotePx >= 1000) {
