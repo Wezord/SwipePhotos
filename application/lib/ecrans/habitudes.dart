@@ -29,10 +29,43 @@ class EcranHabitudes extends StatelessWidget {
           ),
           for (final type in TypePhoto.values)
             if (type.suggerable) _type(context, type),
+          const Divider(height: 48),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: tri.occupe ? null : () => _toutOublier(context),
+              child: const Text('Tout oublier'),
+            ),
+          ),
         ],
       ),
     ),
   );
+
+  Future<void> _toutOublier(BuildContext context) async {
+    final oui = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Tout oublier ?'),
+        content: const Text(
+          'L’application efface ce qu’elle a appris et repart de zéro. Aucune '
+          'photo n’est supprimée. Votre liste à vérifier et la corbeille ne '
+          'changent pas.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Annuler'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Tout oublier'),
+          ),
+        ],
+      ),
+    );
+    if (oui ?? false) tri.toutOublier();
+  }
 
   Widget _type(BuildContext context, TypePhoto type) {
     final c = tri.comptage(type);

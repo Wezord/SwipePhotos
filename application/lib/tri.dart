@@ -164,6 +164,18 @@ class Tri extends ChangeNotifier {
     _apresHabitudes();
   }
 
+  /// Efface ce qui a été appris et tout ce qui concerne des photos que l'on ne
+  /// voit plus. Les choix sur les photos visibles et la corbeille restent.
+  void toutOublier() {
+    if (occupe) return;
+    _habitudes.toutOublier();
+    _ailleurs.clear();
+    _disparues.clear();
+    _codes.clear();
+    _codesAEcrire = true;
+    _apresHabitudes();
+  }
+
   void _apresHabitudes() {
     // La photo affichée ne change pas ; les suivantes sont réordonnées.
     if (_paquet.length > 1) {
@@ -330,6 +342,62 @@ class Tri extends ChangeNotifier {
     }
   }
 
+  // Photos disparues.
+
+  /// Durée pendant laquelle un choix sur une photo disparue reste identifiable :
+  /// assez pour remettre une carte SD, ou retrouver un accès réduit.
+  static const conservation = Duration(days: 90);
+
+  /// Photo que l'on ne voit plus (empreinte) -> première ouverture sans elle.
+  final _disparues = <String, DateTime>{};
+
+  void _oublierDisparues() {
+    // Avec un accès partiel, une photo invisible n'a pas disparu.
+    if (partiel) return;
+    final connues = {
+      for (final p in [..._photos.values, ..._corbeille, ..._horsDeVue])
+        p.empreinte,
+    };
+    final suivies = {
+      ..._ailleurs.keys,
+      for (final c in _habitudes.choix) c.id,
+    }.where((e) => e.contains('|') && !connues.contains(e)).toSet();
+    _disparues.removeWhere((e, _) => !suivies.contains(e));
+    final maintenant = _horloge();
+    for (final e in suivies) {
+      _disparues.putIfAbsent(e, () => maintenant);
+    }
+    // Une photo prise au même moment est encore là : ce souvenir évite de
+    // suggérer la dernière copie.
+    final moments = {
+      for (final p in _ordre)
+        if (p.type.suggerable) _moment(p.date.millisecondsSinceEpoch),
+    };
+    final anciennes = {
+      for (final e in _disparues.entries)
+        if (maintenant.difference(e.value) >= conservation &&
+            !_autour(_momentDe(e.key)).any(moments.contains))
+          e.key,
+    };
+    anciennes.forEach(_ailleurs.remove);
+    anciennes.forEach(_disparues.remove);
+    _habitudes.anonymiser(anciennes);
+  }
+
+  static int _moment(int ms) => ms ~/ ecartMaximal.inMilliseconds;
+
+  /// Le moment d'une photo d'après son empreinte, ou nul.
+  static int? _momentDe(String empreinte) => switch (empreinte.split('|')) {
+    [_, final date, _] => switch (int.tryParse(date)) {
+      final int ms => _moment(ms),
+      null => null,
+    },
+    _ => null,
+  };
+
+  static List<int> _autour(int? moment) =>
+      moment == null ? const [] : [moment - 1, moment, moment + 1];
+
   // Photos semblables.
 
   /// Toutes les photos chargées, par date, pour trouver vite les voisines.
@@ -417,9 +485,8 @@ class Tri extends ChangeNotifier {
   /// Une photo prise au même moment a déjà été supprimée ici, même il y a
   /// longtemps : celle-ci pourrait être la dernière copie.
   bool _voisineSupprimee(Photo photo) {
-    final pas = ecartMaximal.inMilliseconds;
-    final moment = photo.date.millisecondsSinceEpoch ~/ pas;
-    return [-1, 0, 1].any((d) => _momentsSupprimes.contains(moment + d));
+    final moment = _moment(photo.date.millisecondsSinceEpoch);
+    return _autour(moment).any(_momentsSupprimes.contains);
   }
 
   /// Nul tant que toutes les comparaisons ne sont pas faites.
@@ -441,14 +508,10 @@ class Tri extends ChangeNotifier {
       ..clear()
       ..addAll([
         for (final c in _habitudes.choix)
-          if (c.supprimer)
-            ?switch (c.id.split('|')) {
-              [_, final date, _] => switch (int.tryParse(date)) {
-                final int ms => ms ~/ ecartMaximal.inMilliseconds,
-                null => null,
-              },
-              _ => null,
-            },
+          if (c.supprimer) ?_momentDe(c.id),
+        // Sans dépendre des habitudes, que l'on peut effacer.
+        for (final p in [..._corbeille, ..._horsDeVue])
+          _moment(p.date.millisecondsSinceEpoch),
       ]);
   }
 
@@ -634,6 +697,7 @@ class Tri extends ChangeNotifier {
       });
       await _lireCorbeille(corbeille);
       _memoireLue = true;
+      _oublierDisparues();
       _reste = [
         for (final p in photos)
           if (!_choix.containsKey(p.id)) p,
@@ -657,6 +721,14 @@ class Tri extends ChangeNotifier {
 
   /// Compare ce qui avait été envoyé à la corbeille avec le téléphone.
   Future<void> _lireCorbeille(Object? json) async {
+    _disparues.clear();
+    if (json case {'disparues': final Map disparues}) {
+      for (final e in disparues.entries) {
+        if (e case MapEntry(key: final String photo, value: final int ms)) {
+          _disparues[photo] = DateTime.fromMillisecondsSinceEpoch(ms);
+        }
+      }
+    }
     _copies.clear();
     if (json case {'copies': final Map copies}) {
       for (final e in copies.entries) {
@@ -1006,6 +1078,10 @@ class Tri extends ChangeNotifier {
         for (final p in [..._corbeille, ..._horsDeVue]) entree(p),
       ],
       'enCours': [for (final p in _enCours) entree(p)],
+      'disparues': {
+        for (final e in _disparues.entries)
+          e.key: e.value.millisecondsSinceEpoch,
+      },
       'copies': {
         for (final c in _choixAEcrire().entries)
           if (c.value) c.key: ?_copies[c.key],
