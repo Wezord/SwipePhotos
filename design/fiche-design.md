@@ -1,6 +1,6 @@
 # Fiche design : proposition
 
-24 décembre 2026. Version 4, après les critiques v1 et v2 et le test à l'aveugle de l'agent candide.
+24 décembre 2026. Version 5, après les critiques v1 et v2, le test de l'agent candide et dix essais simulés (quatre du candide, six du critique).
 
 **But du projet :** libérer de la place sur le téléphone. Photos d'abord ; les vidéos sont proposées ensuite.
 
@@ -21,10 +21,10 @@ L'étude marketing place la peur de se tromper parmi les principales plaintes. L
 | Suggestion | « Vous avez supprimé 3 captures d'écran sur 3 » | La raison est vérifiable |
 | Question | « Voulez-vous être averti quand une photo ressemble à celles-ci ? » | L'application demande avant de conclure |
 | Lot de suggestions | Un lien « Les voir », jamais un écran imposé. Validation possible après avoir tout fait défiler | Gagner du temps sans valider à l'aveugle |
-| Relecture | Photos entières, petite croix dans le coin. Toucher la photo l'agrandit, toucher la croix la garde | Dernier filet avant la suppression. Le bouton « Supprimer » n'apparaît qu'après avoir tout fait défiler |
-| Avertissement iCloud, iPhone seulement | « Ces photos partiront aussi de vos autres appareils », avant la première suppression | L'application écrit « si vous utilisez Photos iCloud ». L'étape s'affiche une fois, et « Revoir la liste » ramène à la relecture |
-| Bilan | Place mise à la corbeille, puis aide pour la vider | La place n'est pas libérée tant que la corbeille est pleine |
-| Vidéos | Proposées après la première place libérée | Les photos d'abord, une fois que tout fonctionne |
+| Relecture | Photos entières, croix rouge sur celles qui partent, bouton écrit « Garder » sous chacune. Toucher la photo l'agrandit | Dernier filet avant la suppression. Le bouton « Supprimer » n'apparaît qu'après avoir tout fait défiler |
+| Avertissement iCloud, iPhone seulement | « Ces photos partiront aussi de vos autres appareils », avant la première suppression | L'application écrit « si vous utilisez Photos iCloud ». Un rappel figure dès l'accueil et dans la relecture. L'étape revient tant qu'aucune suppression n'a abouti, et « Revoir la liste » ramène à la relecture |
+| Bilan | « Étape 1 faite », puis « Étape 2 : libérer la place ». Un lien à part, « Retrouver une photo regrettée » | La place n'est pas libérée tant que la corbeille est pleine |
+| Vidéos | Une ligne « Bientôt », sans bouton | Les photos d'abord. Ne rien proposer qui n'existe pas |
 | Vos photos | Compteur de place, rappel de la liste en attente, les plus lourdes d'abord, tri par mois | Une galerie de 5 000 photos se trie par morceaux |
 | Vos habitudes | Ce que l'application a retenu, avec un interrupteur par type | L'apprentissage est visible et réversible |
 
@@ -47,14 +47,14 @@ La maquette joue la version Android, ou iPhone si on l'ouvre sur un iPhone. Un b
 2. **Quand un type est presque toujours supprimé**, l'application demande si elle peut le signaler. Un refus coupe ces suggestions.
 3. **Après un oui**, chaque photo de ce type porte sa suggestion et sa raison. Une seule photo gardée n'arrête pas les suggestions.
 4. **À partir de 4 photos semblables**, un lien propose de les voir ensemble.
-5. **Les photos validées en lot ne comptent pas** dans l'apprentissage, pour qu'il ne se confirme pas lui-même.
+5. **Accepter un lot ne compte pas** dans l'apprentissage, pour qu'il ne se confirme pas lui-même. **Garder une photo suggérée compte.**
 
 6. **Jamais suggérées :** les captures de moins de 30 jours (seuil à tester) et les images où un code QR est visible. L'application dit pourquoi elle s'abstient.
-7. **Composition, règle de l'ingénieur :** sur 8 photos, 2 au hasard et 5 suggestions au plus, jamais plus de 3 d'affilée. Le reste va des plus récentes aux plus anciennes. Le lot, ouvert à la demande, échappe à cette règle.
+7. **Composition, règle de l'ingénieur :** sur 8 photos, 2 au hasard et 5 suggestions au plus, jamais plus de 3 d'affilée. Le reste va des plus récentes aux plus anciennes. Le lot, ouvert à la demande, échappe à cette règle. Une photo tirée au hasard ne porte jamais de suggestion et ne figure dans aucun lot.
 8. **Tri d'un mois :** les 2 photos au hasard sur 8 sont tirées dans le mois en cours.
 9. **« Les plus lourdes d'abord »** reste un choix de la personne, avec la même part de hasard.
 
-**Maquette simplifiée :** une photo sur quatre est tirée au hasard et signalée à l'écran, avec 3 suggestions d'affilée au plus. Le plafond de 5 sur 8 n'y est pas appliqué.
+**Maquette simplifiée :** une photo sur quatre est tirée au hasard et expliquée à l'écran, avec 3 suggestions d'affilée au plus. Le plafond de 5 sur 8 n'y est pas appliqué.
 
 **Seuil :** la maquette pose la question après 3 choix, pour qu'on la voie vite, et le dit. Dans l'application, il en faut 8 du même type. Le comptage de la maquette n'est pas l'algorithme de l'ingénieur, et les types y sont étiquetés à la main.
 
@@ -81,12 +81,15 @@ Le bleu remplace le vert habituel : le couple rouge et vert se distingue mal en 
 - **Annuler :** un toucher, sans limite dans la session. S'arrête à la suppression réelle.
 - **Animations :** coupées si le téléphone demande de les réduire.
 - **Retour Android :** un geste depuis le bord de l'écran déclenche le retour du système. La photo laisse 18 px de marge ; à tester avec de vraies personnes.
+- **Question sur les suggestions :** elle s'ouvre avec la photo suivante, jamais pendant un geste. Ses deux boutons ont le même poids et attendent 0,7 seconde.
+- **Mots réservés :** « libérer » pour la place, « récupérer » ou « retrouver » pour une photo. La croix rouge veut toujours dire supprimer.
 - **Refus de la confirmation système :** retour à la relecture, liste intacte.
 
 ## 7. Pas encore dans la maquette
 
 - **Durée de corbeille :** la maquette n'en donne plus. Afficher 30 jours sur iPhone, et la date donnée par le système sur Android.
-- **Tri des vidéos :** seule la proposition est dessinée.
+- **Tri des vidéos :** pas dessiné.
+- **Relecture de très longues listes :** les vignettes passent à trois colonnes dès 9 photos. Pour plusieurs centaines, prévoir une relecture par type.
 - **Fin de session :** le rappel existe dans « Vos photos », pas encore de notification.
 - **Favoris jamais suggérés, visages traités avec prudence** (demande du marketing).
 - **Suggestions par ressemblance visuelle** et part de photos au hasard (architecture, section 5). L'écran « Vos habitudes » devra les expliquer sans jargon.
@@ -118,6 +121,18 @@ Le bleu remplace le vert habituel : le couple rouge et vert se distingue mal en 
 | Suppression définitive sans voir les photos | Corrigé : grille affichée, chaque photo peut rester dans la corbeille |
 | « Ne sont envoyées nulle part » | Phrase gardée. À retirer si un outil de mesure est ajouté, même en bêta |
 
+### Réponses aux essais simulés de la version 4
+
+| Point | Réponse |
+|---|---|
+| Geste perdu quand la question s'ouvre | Corrigé. 23 gestes rapides simulés, aucun perdu |
+| Avertissement iCloud absent après un refus, et trop tardif | Corrigé, avec un rappel dès l'accueil |
+| Photo regrettée sans solution | Écran « Retrouver une photo », séparé de la suppression définitive |
+| Croix rouge ambiguë | Corrigé partout |
+| « J'ai terminé » sans effet sur iPhone | L'accueil écrit « Vous avez indiqué avoir vidé l'album », sans annoncer de place libérée |
+| « Voir la suite » bloqué | Non reproduit. Le défilement est maintenant immédiat, et le bouton ne peut plus rester sans effet |
+| Tri d'un mois | Compteur du mois, photo passée en fin de mois, annulation limitée au mois |
+
 ### Réponses au test de l'agent candide
 
 | Remarque | Réponse |
@@ -132,9 +147,20 @@ Le bleu remplace le vert habituel : le couple rouge et vert se distingue mal en 
 | Un mois déborde sur un autre | Écran de pause à la fin du mois |
 | Pas de « je ne sais pas » | Lien « Passer » : la photo revient à la fin et ne compte pas |
 
-## 9. Ce qui a été vérifié
+## 9. À reprendre par l'ingénieur
 
-Version 4 : parcours Android et iPhone joués automatiquement dans Chrome, écran de 360 px de large (et 393 px en version 2), au doigt simulé et par les boutons. **Pas encore testé sur un vrai téléphone ni par une personne.**
+1. Enregistrer chaque choix tout de suite. L'annulation remonte dans la session, et dans le mois si l'on trie un mois.
+2. Ouvrir la question sur les suggestions entre deux photos, jamais pendant un geste.
+3. Exclure des suggestions et des lots : photos au hasard, captures de moins de 30 jours, codes QR visibles.
+4. Compter une suggestion gardée, pas un lot accepté.
+5. iPhone : considérer l'avertissement iCloud comme vu seulement après une suppression réussie.
+6. Séparer les états : à vérifier, dans la corbeille, libéré. « Libéré » n'existe que sur Android, après une suppression définitive confirmée.
+7. Exiger d'avoir vu toute la liste avant « Supprimer » et « Supprimer définitivement ».
+8. Ne demander aucun accès aux vidéos tant que leur tri n'existe pas.
+
+## 10. Ce qui a été vérifié
+
+Version 5 : parcours Android et iPhone joués automatiquement dans Chrome, écran de 360 px de large (et 393 px en version 2), au doigt simulé et par les boutons. **Pas encore testé sur un vrai téléphone ni par une personne.**
 
 ## Sources
 
