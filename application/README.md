@@ -8,6 +8,7 @@ Photos seulement. Glisser à gauche met la photo dans une liste ; rien ne bouge 
 |---|---|
 | `lib/tri.dart` | Tout l'état : paquet en cours, liste d'attente, annulation, suppression |
 | `lib/apprentissage.dart` | Suggestions : comptages, question, ordre du paquet. Dart pur, ne supprime rien |
+| `lib/codes.dart` | Repère codes QR et codes-barres sur une image. Dans le doute, répond oui |
 | `lib/galerie.dart` | Seul accès à la galerie du téléphone (`photo_manager`) |
 | `lib/memoire.dart` | Choix et habitudes gardés entre deux ouvertures |
 | `lib/carte.dart` | Le geste, la carte qui part, les marques au crayon |
@@ -28,6 +29,7 @@ Photos seulement. Glisser à gauche met la photo dans une liste ; rien ne bouge 
 7. Chaque demande est notée avant d'être faite. Après une fermeture brutale, le démarrage compare avec le téléphone.
 8. Une photo revenue de la corbeille est gardée. Une photo introuvable reste suivie 60 jours.
 9. Si l'enregistrement échoue (téléphone plein), l'application prévient, ne supprime rien et garde les choix en cours : la mémoire n'est lue qu'à l'ouverture.
+10. Une capture n'est suggérée qu'après une analyse sans code QR ni code-barres. Analyse en attente ou ratée : pas de suggestion. Un billet sans code n'est pas reconnu.
 
 ## Lancer
 
@@ -41,7 +43,7 @@ flutter run
 
 ## Pas encore là
 
-Groupes de photos semblables, vidéos, tri d'un mois choisi, codes QR, détection des visages (une capture avec un visage peut donc être suggérée), iPhone. Seules les captures d'écran sont reconnues.
+Groupes de photos semblables, vidéos, tri d'un mois choisi, détection des visages (une capture avec un visage peut donc être suggérée), iPhone. Seules les captures d'écran sont reconnues.
 
 ## Essayé sur un émulateur Android 16
 

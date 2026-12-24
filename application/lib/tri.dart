@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -184,14 +185,7 @@ class Tri extends ChangeNotifier {
     };
     final places = _habitudes
         .composer(
-          candidates.values.map(
-            (p) => PhotoATrier(
-              id: p.id,
-              date: p.date,
-              type: p.type,
-              favori: p.favori,
-            ),
-          ),
+          candidates.values.map((p) => _aTrier(p, code: _codes[_cleCode(p)])),
           hasard: _hasard,
           maintenant: _horloge(),
           precedentes: _sources,
@@ -209,6 +203,76 @@ class Tri extends ChangeNotifier {
     }
     if (_sources.length > 16) _sources.removeRange(0, _sources.length - 8);
     if (_paquet.length < 2) _completer();
+    unawaited(_analyser());
+  }
+
+  static PhotoATrier _aTrier(Photo p, {bool? code}) => PhotoATrier(
+    id: p.id,
+    date: p.date,
+    type: p.type,
+    favori: p.favori,
+    code: code,
+  );
+
+  // Codes QR et codes-barres.
+
+  /// Captures analysées -> montre un code. Une capture absente d'ici n'est
+  /// jamais suggérée.
+  final _codes = <String, bool>{};
+
+  /// Analyses en échec : pas suggérées, réessayées à la prochaine ouverture.
+  final _analysesRatees = <String>{};
+  bool _analyseEnCours = false;
+
+  /// Captures sans code à garder d'avance : assez pour plusieurs paquets, sans
+  /// analyser toute la galerie.
+  static const analysesDAvance = 24;
+
+  static String _cleCode(Photo p) => '${p.empreinte}|${p.modifiee}';
+
+  Photo? _aAnalyser() {
+    var pretes = 0;
+    for (final p in _reste) {
+      if (_passees.contains(p.id) ||
+          _habitudes.etat(p.type) == EtatType.coupe ||
+          !Apprentissage.suggestionPermise(
+            _aTrier(p, code: false),
+            _horloge(),
+          )) {
+        continue;
+      }
+      final cle = _cleCode(p);
+      if (_analysesRatees.contains(cle)) continue;
+      final code = _codes[cle];
+      if (code == null) return p;
+      if (!code && ++pretes >= analysesDAvance) return null;
+    }
+    return null;
+  }
+
+  /// Une capture à la fois, en arrière-plan.
+  Future<void> _analyser() async {
+    if (_analyseEnCours) return;
+    _analyseEnCours = true;
+    var nouvelles = 0;
+    for (var p = _aAnalyser(); p != null; p = _aAnalyser()) {
+      final cle = _cleCode(p);
+      try {
+        _codes[cle] = await galerie.contientUnCode(p);
+        nouvelles++;
+      } on Object catch (e) {
+        debugPrint('Analyse impossible : $e');
+        _analysesRatees.add(cle);
+      }
+    }
+    _analyseEnCours = false;
+    if (nouvelles == 0) return;
+    try {
+      await memoire.ecrireCodes({..._codes});
+    } on Object catch (e) {
+      // Sans danger : ces captures seront analysées de nouveau.
+      debugPrint('Analyses non enregistrées : $e');
+    }
   }
 
   // Accès et chargement.
@@ -251,6 +315,17 @@ class Tri extends ChangeNotifier {
           : await memoire.lireCorbeille();
       if (!_memoireLue) {
         _habitudes = Apprentissage.depuisJson(await memoire.lireHabitudes());
+        if (await memoire.lireCodes() case final Map codes) {
+          final connues = {for (final p in photos) _cleCode(p)};
+          for (final e in codes.entries) {
+            if (e case MapEntry(
+              key: final String cle,
+              value: final bool code,
+            ) when connues.contains(cle)) {
+              _codes[cle] = code;
+            }
+          }
+        }
       }
       partiel = acces == Acces.partiel;
       _photos

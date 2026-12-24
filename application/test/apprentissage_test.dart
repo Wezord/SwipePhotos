@@ -12,6 +12,7 @@ PhotoATrier photo(
   int age = 100,
   bool favori = false,
   bool? visage,
+  bool? code = false,
   bool passee = false,
 }) => PhotoATrier(
   id: '$i',
@@ -19,6 +20,7 @@ PhotoATrier photo(
   type: type,
   favori: favori,
   visage: visage,
+  code: code,
   passee: passee,
 );
 
@@ -217,9 +219,13 @@ void main() {
     expect(permise(photo(0, type: capture, age: -5)), isFalse);
     expect(permise(photo(0, type: capture, favori: true)), isFalse);
     expect(permise(photo(0, type: capture, visage: true)), isFalse);
+    expect(permise(photo(0, type: capture, code: true)), isFalse);
+    expect(permise(photo(0, type: capture, code: null)), isFalse);
     expect(permise(photo(0)), isFalse);
     expect(
-      permise(PhotoATrier(id: '0', date: DateTime(1970), type: capture)),
+      permise(
+        PhotoATrier(id: '0', date: DateTime(1970), type: capture, code: false),
+      ),
       isFalse,
     );
   });

@@ -53,6 +53,10 @@ class FausseGalerie implements Galerie {
   bool verificationPlante = false;
   bool illisible = false;
   Uint8List? apercu = pixel;
+  final avecCode = <String>{};
+  final sansAnalyse = <String>{};
+  final analysees = <String>[];
+  Completer<void>? lenteur;
   Completer<void>? fermeture;
   Set<String> recalcitrantes = {};
   Set<String> orphelines = {};
@@ -79,6 +83,14 @@ class FausseGalerie implements Galerie {
   Future<int> poids(Photo photo) async => 2000000;
   @override
   Future<Uint8List?> miniature(Photo photo, int cotePx) async => apercu;
+  @override
+  Future<bool> contientUnCode(Photo photo) async {
+    analysees.add(photo.id);
+    await lenteur?.future;
+    if (sansAnalyse.contains(photo.id)) throw StateError('analyse');
+    return avecCode.contains(photo.id);
+  }
+
   @override
   Future<Lieu> lieu(Photo photo) async {
     if (illisible || orphelines.contains(photo.id)) return Lieu.inconnu;
@@ -134,6 +146,11 @@ class FausseMemoire implements Memoire {
   Object? habitudes;
   bool pleine = false;
   Object? corbeille;
+  Object? codes;
+  @override
+  Future<Object?> lireCodes() async => codes;
+  @override
+  Future<void> ecrireCodes(Object c) async => codes = jsonDecode(jsonEncode(c));
   @override
   Future<Object?> lireCorbeille() async => corbeille;
   @override
@@ -174,10 +191,15 @@ void main() {
   Tri nouveau() =>
       Tri(galerie, memoire, hasard: Random(1), horloge: () => maintenant);
 
-  Future<void> preparer(int nombre, {TypePhoto type = TypePhoto.autre}) async {
+  Future<void> preparer(
+    int nombre, {
+    TypePhoto type = TypePhoto.autre,
+    void Function()? regler,
+  }) async {
     galerie = FausseGalerie([
       for (var i = 0; i < nombre; i++) photo(i, type: type),
     ]);
+    regler?.call();
     memoire = FausseMemoire();
     tri = nouveau();
     await tri.demarrer();
@@ -675,8 +697,9 @@ void main() {
   });
 
   group('suggestions', () {
-    Future<void> apprendre() async {
-      await preparer(60, type: TypePhoto.capture);
+    Future<void> apprendre({void Function()? regler}) async {
+      await preparer(60, type: TypePhoto.capture, regler: regler);
+      await pumpEventQueue(); // l'analyse des codes
       for (var i = 0; i < Apprentissage.choixMinimum; i++) {
         expect(tri.question, isNull);
         expect(tri.suggestion, isNull);
@@ -702,6 +725,68 @@ void main() {
         expect(suggerees, greaterThan(5));
       },
     );
+
+    /// Trie tout et rend les photos suggérées en chemin.
+    Future<Set<String>> suggereesJusquAuBout() async {
+      final suggerees = <String>{};
+      while (tri.courante != null) {
+        if (tri.suggestion != null) suggerees.add(tri.courante!.id);
+        swipe(true);
+        await pumpEventQueue();
+      }
+      return suggerees;
+    }
+
+    test('un billet, ou une capture mal lue, n’est jamais suggéré', () async {
+      await apprendre(
+        regler: () {
+          for (var i = 0; i < 60; i++) {
+            if (i % 3 == 0) galerie.avecCode.add('$i');
+            if (i % 3 == 1) galerie.sansAnalyse.add('$i');
+          }
+        },
+      );
+      tri.repondre(TypePhoto.capture, Reponse.oui);
+      final suggerees = await suggereesJusquAuBout();
+      expect(suggerees, isNotEmpty);
+      expect({for (final id in suggerees) int.parse(id) % 3}, {2});
+      expect(tri.liste, hasLength(60), reason: 'toutes montrées quand même');
+    });
+
+    test('une capture pas encore analysée n’est pas suggérée', () async {
+      await apprendre(regler: () => galerie.lenteur = Completer());
+      tri.repondre(TypePhoto.capture, Reponse.oui);
+      expect(await suggereesJusquAuBout(), isEmpty);
+    });
+
+    test('l’analyse prend un peu d’avance et sert au redémarrage', () async {
+      await apprendre();
+      await pumpEventQueue();
+      expect(galerie.analysees.length, lessThan(40));
+      expect(galerie.analysees.toSet(), hasLength(galerie.analysees.length));
+      final faites = {...galerie.analysees};
+      galerie.analysees.clear();
+      final suivant = nouveau();
+      await suivant.demarrer();
+      await pumpEventQueue();
+      expect(faites.intersection(galerie.analysees.toSet()), isEmpty);
+
+      // Retouchées depuis : à analyser de nouveau.
+      galerie.contenu = [
+        for (final p in galerie.contenu)
+          photo(int.parse(p.id), type: TypePhoto.capture, modifiee: 9),
+      ];
+      galerie.analysees.clear();
+      await nouveau().demarrer();
+      await pumpEventQueue();
+      expect(faites.intersection(galerie.analysees.toSet()), isNotEmpty);
+    });
+
+    test('seules les captures sont analysées', () async {
+      await preparer(20);
+      await pumpEventQueue();
+      expect(galerie.analysees, isEmpty);
+    });
 
     test('un non, ou tout garder, ne suggère rien', () async {
       await apprendre();

@@ -1,9 +1,12 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
+
 import 'package:flutter/foundation.dart';
 
 import 'package:photo_manager/photo_manager.dart';
 
 import 'apprentissage.dart';
+import 'codes.dart' as codes;
 
 /// Une photo de la galerie, sans dépendance à la bibliothèque utilisée.
 class Photo {
@@ -97,6 +100,10 @@ abstract class Galerie {
   Future<List<Photo>> photos();
   Future<int> poids(Photo photo);
   Future<Uint8List?> miniature(Photo photo, int cotePx);
+
+  /// Vrai si la photo montre un code QR ou un code-barres. Lève une exception
+  /// si l'on ne peut pas le savoir. Tout se passe sur le téléphone.
+  Future<bool> contientUnCode(Photo photo);
 
   Future<Lieu> lieu(Photo photo);
 
@@ -218,6 +225,45 @@ class GalerieTelephone implements Galerie {
     final entite = _entites[photo.id] ?? await AssetEntity.fromId(photo.id);
     return entite?.thumbnailDataWithSize(taille, quality: 90);
   }
+
+  /// Assez pour lire un code, sans analyser l'image entière.
+  static const _petitCote = 800;
+  static const _grandCoteMax = 5000;
+
+  @override
+  Future<bool> contientUnCode(Photo photo) async {
+    final petit = math.min(photo.largeur, photo.hauteur);
+    final grand = math.max(photo.largeur, photo.hauteur);
+    if (petit <= 0) throw StateError('dimensions inconnues');
+    final cote = (grand * math.min(1, _petitCote / petit)).round();
+    if (cote > _grandCoteMax) throw StateError('capture trop longue');
+    final octets = await _lireMiniature(photo, cote);
+    if (octets == null) throw StateError('aperçu impossible');
+    final codec = await ui.instantiateImageCodec(octets);
+    final ui.Image image;
+    try {
+      image = (await codec.getNextFrame()).image;
+    } finally {
+      codec.dispose();
+    }
+    final largeur = image.width, hauteur = image.height;
+    final ByteData? rgba;
+    try {
+      rgba = await image.toByteData();
+    } finally {
+      image.dispose();
+    }
+    if (rgba == null) throw StateError('pixels illisibles');
+    // Dans un autre fil, pour que les gestes restent fluides.
+    return compute(_chercherCode, (
+      largeur,
+      hauteur,
+      rgba.buffer.asUint8List(),
+    ));
+  }
+
+  static bool _chercherCode((int, int, Uint8List) i) =>
+      codes.contientUnCode(i.$1, i.$2, codes.luminancesDepuisRgba(i.$3));
 
   @override
   Future<Lieu> lieu(Photo photo) async {

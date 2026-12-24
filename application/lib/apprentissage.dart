@@ -13,7 +13,7 @@ enum TypePhoto {
 
   final bool suggerable;
 
-  /// En dessous, jamais suggérée : une capture récente peut être un billet.
+  /// En dessous, jamais suggérée : une capture récente sert peut-être encore.
   final Duration ageMinimal;
 }
 
@@ -58,6 +58,7 @@ class PhotoATrier {
     this.type = TypePhoto.autre,
     this.favori = false,
     this.visage,
+    this.code,
     this.passee = false,
   });
 
@@ -68,6 +69,10 @@ class PhotoATrier {
 
   /// Nul tant que l'information n'est pas connue.
   final bool? visage;
+
+  /// Vrai si elle montre un code QR ou un code-barres. Nul tant qu'elle n'a pas
+  /// été analysée, et alors jamais suggérée : ce peut être un billet.
+  final bool? code;
 
   /// « Passer » : elle attend que toutes les autres aient été montrées.
   final bool passee;
@@ -237,6 +242,7 @@ class Apprentissage {
       photo.type.suggerable &&
       !photo.favori &&
       photo.visage != true &&
+      photo.code == false &&
       // Une date absente devient souvent 1970 : la photo semblerait ancienne.
       photo.date.year >= 2000 &&
       maintenant.difference(photo.date) >= photo.type.ageMinimal;

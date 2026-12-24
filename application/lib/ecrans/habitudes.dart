@@ -69,8 +69,9 @@ class EcranHabitudes extends StatelessWidget {
             EtatType.apprend => 'Vos choix varient, donc pas de suggestion.',
             EtatType.aDemander => 'Suggestions possibles, si vous voulez.',
             EtatType.actif =>
-              'Suggestions actives, sauf pour les favoris et '
-                  'les captures de moins de 30 jours.',
+              'Suggestions actives, sauf pour les favoris, les captures de '
+                  'moins de 30 jours et celles avec un code QR ou un '
+                  'code-barres, comme un billet.',
             EtatType.enPause =>
               'Vous en gardez de plus en plus : '
                   'suggestions en pause.',

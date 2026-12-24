@@ -15,12 +15,17 @@ abstract class Memoire {
   /// Photos envoyées à la corbeille par l'application, et place libérée.
   Future<Object?> lireCorbeille();
   Future<void> ecrireCorbeille(Object corbeille);
+
+  /// Captures déjà analysées -> montre un code. Peut se perdre sans danger.
+  Future<Object?> lireCodes();
+  Future<void> ecrireCodes(Object codes);
 }
 
 class MemoireTelephone implements Memoire {
   static const _cle = 'choix_v1';
   static const _cleHabitudes = 'habitudes_v1';
   static const _cleCorbeille = 'corbeille_v1';
+  static const _cleCodes = 'codes_v1';
   final _prefs = SharedPreferencesAsync();
 
   @override
@@ -62,4 +67,11 @@ class MemoireTelephone implements Memoire {
   @override
   Future<void> ecrireCorbeille(Object corbeille) =>
       _prefs.setString(_cleCorbeille, jsonEncode(corbeille));
+
+  @override
+  Future<Object?> lireCodes() => _lire(_cleCodes);
+
+  @override
+  Future<void> ecrireCodes(Object codes) =>
+      _prefs.setString(_cleCodes, jsonEncode(codes));
 }
