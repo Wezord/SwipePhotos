@@ -120,8 +120,10 @@ const add=(id,cat,date,mo,lieu)=>IT[id]={id,cat,date,mo,lieu};
 const SER={s1:['s1-a','s1-b','s1-c'],s2:['s2-a','s2-b','s2-c']};
 const dt=q=>IT[(SER[q]||[q])[0]].date;
 const ORDER=[...Object.keys(IT).filter(i=>IT[i].cat!='serie'),'s1','s2'].sort((a,b)=>dt(b).localeCompare(dt(a)));
+/* Une photo sur quatre est tirée plus loin dans la liste (tirage fixe dans la maquette). */
+const mix=l=>{const p=[...l],o=[],h={};for(let i=0;p.length;i++){const k=i%4==3&&p.length>3?3+(i*7)%(p.length-3):0,q=p.splice(k,1)[0];if(k)h[q]=1;o.push(q)}return[o,h]};
 const TOTAL=Object.keys(IT).length;
-const fresh=()=>({view:'intro',queue:[...ORDER],dec:{},hist:[],gone:[],freed:[],vid:'',mute:{},ask:{},bulk:{},forget:{},month:'',last:0});
+const fresh=()=>({view:'intro',queue:mix(ORDER)[0],hasard:mix(ORDER)[1],serie:0,dec:{},hist:[],gone:[],freed:[],vid:'',mute:{},ask:{},bulk:{},forget:{},month:'',last:0});
 let S=fresh(),sel={},sysCb=null,busy=0,hintT=0;
 const app=document.getElementById('app'),$=s=>app.querySelector(s);
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -145,9 +147,13 @@ const SEUIL=3;
 const usual=c=>{if(c=='photo'||c=='serie'||S.mute[c])return false;const{d,n}=stat(c);return n>=SEUIL&&(d+1)/(n+2)>=.75};
 /* Après un oui, une seule photo gardée ne suffit pas à tout arrêter. */
 const learned=c=>{const{d,n}=stat(c);return S.ask[c]=='oui'&&!S.mute[c]&&(d+1)/(n+2)>=.5};
-const predicted=()=>S.queue.filter(q=>!SER[q]&&learned(IT[q].cat));
+/* Une capture de moins de 30 jours ou une image avec un code QR sert peut-être encore. */
+const JOUR='2025-07-23',QR=['c-billet','p-wifi'];
+const utile=q=>QR.includes(q)?'Un code QR est visible':IT[q].cat=='capture'&&(new Date(JOUR)-new Date(IT[q].date))/864e5<30?'Cette capture est récente':'';
+const sugg=q=>!SER[q]&&learned(IT[q].cat)&&!utile(q);
+const predicted=()=>S.queue.filter(sugg);
 const tray=()=>Object.keys(S.dec).filter(i=>S.dec[i]=='del'&&!S.gone.includes(i));
-const mo=l=>fr(l.reduce((a,i)=>a+IT[i].mo,0))+'\u00a0Mo';
+const mo=l=>(x=>fr(x<10?x:Math.round(x)))(l.reduce((a,i)=>a+IT[i].mo,0))+'\u00a0Mo';
 const left=()=>S.queue.reduce((a,q)=>a+ids(q).length,0);
 
 let note='';const live=document.createElement('div');live.id='live';live.setAttribute('role','status');document.body.append(live);
@@ -155,6 +161,7 @@ const toast=t=>{note=t;live.textContent=t};
 const go=v=>{S.view=v;draw()};
 const set=h=>{stopHint();const g=[...app.querySelectorAll('.ghost')];app.innerHTML=h;return g};
 
+const voir=y=>{const B=$('.body');B.scrollTop=y;const ck=()=>{if(!sel.seen&&B.scrollTop+B.clientHeight>=B.scrollHeight-30){sel.seen=1;draw()}};B.onscroll=ck;ck()};
 const V={
 intro(){set(`<div class="view"><div class="hero" aria-hidden="true">
 <div style="--a:4/3;width:74%;left:-13%;top:5%;transform:rotate(-7deg)"><img class="print" src="${src('f-rue')}" alt="">${mk('x')}</div>
@@ -165,24 +172,25 @@ refus(){set(`<div class="view"><div class="end"><h1>Aucune photo à trier pour l
 tri(){
  if(S.month&&!S.queue.some(q=>IT[ids(q)[0]].date.startsWith(S.month)))return V.pause();
  if(!S.queue.length)return V.fini();
+ if(S.serie>=3&&sugg(S.queue[0])){const k=S.queue.findIndex(q=>!sugg(q));if(k>0)S.queue.unshift(S.queue.splice(k,1)[0])}
  if(S.month){const k=q=>IT[ids(q)[0]].date.startsWith(S.month);if(!k(S.queue[0]))S.queue=[...S.queue.filter(k),...S.queue.filter(q=>!k(q))]}
  const q=S.queue[0],T=tray(),it=IT[ids(q)[0]];
  const top=(h,s)=>`<div class="bar"><button class="ic lab" data-a="gal">${I.home}<span>Photos</span></button><div><h2>${h}</h2><p class="small soft">${s}</p></div><button class="ic" data-a="undo" aria-label="Annuler le dernier choix" ${S.hist.length?'':'disabled'}>${I.undo}</button></div>`;
- const bas=`<button id="tray" data-a="tray" ${T.length?'':'disabled'}>${T.length?`<i class="fan">${T.slice(-3).map(i=>img(i)).join('')}</i><span><b>${mo(T)} à récupérer</b><br><small class="soft">${pl(T.length,'photo')} à supprimer</small></span><u>Vérifier</u>`:`<span class="soft small" style="text-align:center">Rien n’est supprimé tant que vous n’avez pas confirmé.</span>`}</button>`;
+ const bas=`<button id="tray" data-a="tray" ${T.length?'':'disabled'}>${T.length?`<i class="fan">${T.slice(-3).map(i=>img(i)).join('')}</i><span><b>Environ ${mo(T)} à récupérer</b><br><small class="soft">${pl(T.length,'photo')} à supprimer</small></span><u>Vérifier</u>`:`<span class="soft small" style="text-align:center">Rien n’est supprimé tant que vous n’avez pas confirmé.</span>`}</button>`;
  if(SER[q]){
   const L=SER[q],wide=DIM[L[0]][0]>DIM[L[0]][1];if(sel.q!=q)sel={q,k:{}};
   const n=L.filter(i=>sel.k[i]).length;
   const g=set(`<div class="view">${top('3 photos presque identiques','Choisissez celles que vous gardez')}<div class="serie ${wide?'wide':''}">${L.map((i,j)=>`<div class="pick ${sel.k[i]?'keep':''}"><button class="v" data-a="big" data-i="${i}" aria-label="Agrandir la photo ${j+1}">${img(i)}</button><button class="t" data-a="ser" data-i="${i}" aria-pressed="${!!sel.k[i]}" aria-label="Garder la photo ${j+1}"><span>${I.o}${sel.k[i]?'Gardée':'Garder'}</span></button>${j?'':'<span class="tag">Semble la plus nette</span>'}</div>`).join('')}</div><div class="foot" style="border:0;padding-bottom:4px">${n?`<button class="btn" data-a="serok">${n==3?'Garder les 3':`Garder ${n}, supprimer ${3-n}`}</button>`:`<div class="two"><button class="btn q" data-a="ser0">N’en garder aucune</button><button class="btn b" data-a="ser3">Garder les 3</button></div>`}</div>${bas}</div>`);
   g.forEach(e=>app.append(e));return}
- const sug=learned(it.cat),st=stat(it.cat),first=!S.hist.length&&!S.gone.length,pn=predicted().length,lotn=!sug&&!note&&!first&&!S.month&&pn>=4?pn:0;
+ const sug=sugg(q),ut=learned(it.cat)&&utile(q),st=stat(it.cat),first=!S.hist.length&&!S.gone.length,pn=predicted().length,lotn=!sug&&!ut&&!note&&!first&&!S.month&&pn>=4?pn:0;
  const skip=S.queue.length>1?'<button class="lk" data-a="passer">Passer</button>':'';
  const nx=S.queue.slice(1,2).reverse().map((n,j,a)=>`<div class="card under" style="transform:rotate(${(a.length-j)%2?2.5:-2}deg) scale(.96)"><div data-f="${ids(n)[0]}">${img(ids(n)[0])}</div></div>`).join('');
- const g=set(`<div class="view">${top(day(it.date),fr(it.mo)+' Mo, encore '+left()+' à voir')}
+ const g=set(`<div class="view">${top(day(it.date),fr(it.mo)+' Mo, '+(S.hasard[q]&&!S.month?'au hasard, ':'')+'encore '+left()+' à voir')}
  <div id="deck">${nx}<div class="card top"><div data-f="${q}">${img(q,alt(q))}${mk('x','--o:1;opacity:0')}${mk('o','--o:1;opacity:0')}</div></div></div>
- <div id="say" class="${sug?'':'hint'}">${lotn?`<p>${lotn} photos ressemblent à celles que vous supprimez.</p><button data-a="lot" class="lk">Les voir</button>`:sug?`<p><b>Suggestion : supprimer.</b> Vous avez supprimé ${st.d} ${CAT[it.cat][2]} sur ${st.n}.</p>${skip}`:(note?`<p>${note}</p>`:first?'<p>Glissez la photo à gauche pour supprimer, à droite pour garder.</p>':'')+skip}</div>
+ <div id="say" class="${sug?'':'hint'}">${lotn?`<p>${lotn} photos ressemblent à celles que vous supprimez.</p><button data-a="lot" class="lk">Les voir</button>`:sug?`<p><b>Suggestion : supprimer.</b> Vous avez supprimé ${st.d} ${CAT[it.cat][2]} sur ${st.n}.</p>${skip}`:(note?`<p>${note}</p>`:ut?`<p>${ut}, donc pas de suggestion.</p>`:first?'<p>Glissez la photo à gauche pour supprimer, à droite pour garder.</p>':'')+skip}</div>
  <div class="pencil"><button class="r" data-a="del">${I.x}<span>Supprimer</span></button><button class="b" data-a="keep"><span>Garder</span>${I.o}</button></div>${bas}</div>`);
  if(sug||note)note='';g.forEach(e=>$('#deck').append(e));fit();grab();if(first&&!calm())hint()},
-pause(){const T=tray();set(`<div class="view"><div class="end"><h1>${mon(S.month)} est trié</h1><p>${T.length?`${mo(T)} à récupérer, à vérifier quand vous voulez.`:'Rien à supprimer pour ce mois.'}</p>${T.length?'<button class="btn r" data-a="tray">Vérifier et supprimer</button>':''}${S.queue.length?`<button class="btn ${T.length?'q':''}" data-a="tri">Continuer avec les autres mois</button>`:''}<button class="btn q" data-a="gal">Retour à vos photos</button></div></div>`)},
+pause(){const T=tray();set(`<div class="view"><div class="end"><h1>${mon(S.month)} est trié</h1><p>${T.length?`Environ ${mo(T)} à récupérer, à vérifier quand vous voulez.`:'Rien à supprimer pour ce mois.'}</p>${T.length?'<button class="btn r" data-a="tray">Vérifier et supprimer</button>':''}${S.queue.length?`<button class="btn ${T.length?'q':''}" data-a="tri">Continuer avec les autres mois</button>`:''}<button class="btn q" data-a="gal">Retour à vos photos</button></div></div>`)},
 mois(){const L=Object.keys(IT).filter(i=>IT[i].date.startsWith(sel.m)&&!S.gone.includes(i)),R=new Set(S.queue.flatMap(ids)),n=L.filter(i=>R.has(i)).length,y=$('.body')?.scrollTop||0;
  set(`<div class="view"><div class="bar"><button class="ic" data-a="gal" aria-label="Retour">${I.back}</button></div><div class="body"><h1>${mon(sel.m)}</h1><p class="soft" style="margin:10px 0 18px">${L.length?'Touchez une photo pour l’agrandir ou changer d’avis.':'Toutes les photos de ce mois sont supprimées.'}</p><div class="grid">${L.map(i=>R.has(i)?`<div class="pick"><button class="v" data-a="big" data-i="${i}" aria-label="Agrandir : ${alt(i)}">${img(i)}</button><span class="tag">À trier</span></div>`:pick(i,S.dec[i]=='keep','trayp')).join('')}</div></div>${n?`<div class="foot"><button class="btn" data-a="trimois">Trier ${n>1?`ces ${n} photos`:'cette photo'}</button></div>`:''}</div>`);$('.body').scrollTop=y},
 fini(){const T=tray();set(`<div class="view"><div class="end"><div class="pile" aria-hidden="true">${['lac','gateau','chat'].map((i,j)=>`<img class="print" src="${src(i)}" alt="" style="transform:translateX(-50%) translateX(${(j-1)*66}px) rotate(${(j-1)*8}deg)">`).join('')}</div><h1>Tout est trié</h1><p>${T.length?`Il reste à confirmer la suppression de ${pl(T.length,'photo')}.`:'Aucune photo n’attend votre avis.'}</p>${T.length?'<button class="btn r" data-a="tray">Vérifier et supprimer</button>':''}<button class="btn ${T.length?'q':''}" data-a="gal">Retour à vos photos</button></div></div>`)},
@@ -190,19 +198,19 @@ lot(){
  const L=sel.lot,cs=[...new Set(L.map(i=>IT[i].cat))],n=L.filter(i=>!sel.k[i]).length;
  const y=$('.body')?.scrollTop||0;
  set(`<div class="view"><div class="bar"><button class="ic" data-a="later" aria-label="Retour au tri">${I.back}</button></div><div class="body"><h1>${L.length>1?L.length+' photos ressemblent':'1 photo ressemble'} à celles que vous supprimez</h1><p class="soft" style="margin-top:10px">Touchez une photo pour l’agrandir, la croix pour la garder.</p>${cs.map(c=>{const s=stat(c);return`<section><h2>${CAT[c][0]}</h2><p class="small soft">Vous en avez supprimé ${s.d} sur ${s.n}.</p><div class="grid two">${L.filter(i=>IT[i].cat==c).map(i=>pick(i,sel.k[i],'lotp')).join('')}</div></section>`}).join('')}</div>
- <div class="foot"><button class="btn" data-a="${sel.seen?'lotok':'suite'}">${!sel.seen?'Voir la suite':n?`Ajouter ${pl(n,'photo')} à la liste`:'Tout garder'}</button><button class="btn q" data-a="later">Les voir une par une</button><p class="small soft">${sel.seen?'La liste à supprimer se vérifie à la fin.':'Regardez toutes les photos avant de valider.'}</p></div></div>`);const B=$('.body');B.scrollTop=y;const ck=()=>{if(!sel.seen&&B.scrollTop+B.clientHeight>=B.scrollHeight-30){sel.seen=1;draw()}};B.onscroll=ck;ck()},
+ <div class="foot"><button class="btn" data-a="${sel.seen?'lotok':'suite'}">${!sel.seen?'Voir la suite':n?`Ajouter ${pl(n,'photo')} à la liste`:'Tout garder'}</button><button class="btn q" data-a="later">Les voir une par une</button><p class="small soft">${sel.seen?'La liste à supprimer se vérifie à la fin.':'Regardez toutes les photos avant de valider.'}</p></div></div>`);voir(y)},
 tray(){
  const L=sel.tray,D=L.filter(i=>S.dec[i]=='del'),y=$('.body')?.scrollTop||0;
- set(`<div class="view"><div class="bar"><button class="ic" data-a="back" aria-label="Retour">${I.back}</button></div><div class="body"><h1>${D.length?pl(D.length,'photo')+' à supprimer':'Rien à supprimer'}</h1><p class="soft" style="margin:10px 0 18px">Touchez une photo pour l’agrandir, la croix pour la garder.</p><div class="grid">${L.map(i=>pick(i,S.dec[i]!='del','trayp')).join('')}</div></div>
- <div class="foot"><button class="btn r" data-a="purge" ${D.length?'':'disabled'}>Supprimer ${pl(D.length,'photo')}${D.length?', '+mo(D):''}</button><p class="small soft">Elles iront dans la corbeille du téléphone. Vous pourrez encore les récupérer.</p></div></div>`);$('.body').scrollTop=y},
+ set(`<div class="view"><div class="bar"><button class="ic" data-a="back" aria-label="Retour">${I.back}</button></div><div class="body"><h1>${D.length?pl(D.length,'photo')+' à supprimer':'Rien à supprimer'}</h1>${D.length?`<p style="margin-top:8px">Environ ${mo(D)} à récupérer.</p>`:''}<p class="soft" style="margin:10px 0 18px">Touchez une photo pour l’agrandir, la croix pour la garder.</p><details style="margin:-10px 0 12px"><summary>Sur iPhone, avec Photos iCloud</summary><p>Un avertissement s’affiche avant la première suppression : ces photos disparaîtront de tous vos appareils reliés au même compte.</p></details><div class="grid">${L.map(i=>pick(i,S.dec[i]!='del','trayp')).join('')}</div></div>
+ <div class="foot">${sel.seen||!D.length?`<button class="btn r" data-a="purge" ${D.length?'':'disabled'}>Supprimer ${pl(D.length,'photo')}</button>`:'<button class="btn" data-a="suite">Voir la suite</button>'}<p class="small soft">${sel.seen?'Elles iront dans la corbeille du téléphone. Vous pourrez encore les récupérer.':'Regardez toutes les photos avant de supprimer.'}</p></div></div>`);voir(y)},
 bilan(){const L=S.lastGone||[];set(`<div class="view"><div class="end"><div class="pile" aria-hidden="true">${L.slice(-3).map((i,j,a)=>`<img class="print" src="${src(i)}" alt="" style="transform:translateX(-50%) translateX(${(j-(a.length-1)/2)*74}px) rotate(${(j-(a.length-1)/2)*9}deg)">`).join('')}${mk('x','inset:auto;left:50%;top:20px;width:170px;height:170px;transform:translateX(-50%)')}</div>
- <h1>${mo(L)} dans la corbeille</h1><p>${pl(L.length,'photo')} que vous pouvez encore récupérer. La place n’est pas encore libérée.</p><button class="btn" data-a="vider">Récupérer la place</button>${S.queue.length?`<button class="btn q" data-a="tri">Continuer le tri</button>`:''}<button class="btn q" data-a="gal">Retour à vos photos</button></div></div>`)},
-vider(){const C=S.gone.filter(i=>!S.freed.includes(i));set(`<div class="view"><div class="bar"><button class="ic" data-a="gal" aria-label="Retour">${I.back}</button></div><div class="body" style="display:grid;gap:16px;align-content:start"><h1>Récupérer la place maintenant</h1><p>${mo(C)} restent occupés tant que ces photos sont dans la corbeille. Elle se vide seule après un délai fixé par le téléphone.</p><p><b>Supprimer définitivement</b> rend la place tout de suite, mais vous ne pourrez plus récupérer ces photos.</p><details style="margin:0"><summary>Et sur iPhone ?</summary><p>L’application ne peut pas vider la corbeille à votre place. Elle vous guide : ouvrez Photos, puis l’album « Supprimés récemment », et supprimez tout. Elle n’annonce pas la place comme libérée, car elle ne peut pas le vérifier.</p></details></div><div class="foot"><button class="btn" data-a="gal">Laisser dans la corbeille</button><button class="btn q" style="color:var(--redt)" data-a="vide">Supprimer définitivement</button></div></div>`)},
-libre(){set(`<div class="view"><div class="end"><h1>${mo(S.freed)} libérés</h1><p>La place est de nouveau disponible sur votre téléphone.</p>${S.vid?'':`<div class="wait" style="border-color:var(--blue);margin:8px 0"><div><b>Et vos vidéos ?</b>Elles prennent souvent bien plus de place que les photos.</div><button class="btn b" data-a="video">Ajouter mes vidéos au tri</button></div>`}<button class="btn q" data-a="${S.queue.length?'tri':'gal'}">${S.queue.length?'Continuer avec les photos':'Retour à vos photos'}</button></div></div>`)},
+ <h1>Environ ${mo(L)} dans la corbeille</h1><p>${pl(L.length,'photo')} que vous pouvez encore récupérer. La place n’est pas encore libérée.</p><button class="btn" data-a="vider">Récupérer la place</button>${S.queue.length?`<button class="btn q" data-a="tri">Continuer le tri</button>`:''}<button class="btn q" data-a="gal">Retour à vos photos</button></div></div>`)},
+vider(){const C=S.gone.filter(i=>!S.freed.includes(i)),D=C.filter(i=>!sel.k[i]),y=$('.body')?.scrollTop||0;set(`<div class="view"><div class="bar"><button class="ic" data-a="gal" aria-label="Retour">${I.back}</button></div><div class="body"><h1>Récupérer la place maintenant</h1><p style="margin-top:10px">Ces photos occupent encore environ ${mo(C)} dans la corbeille. Elle se vide seule après un délai fixé par le téléphone.</p><p style="margin:10px 0"><b>Supprimer définitivement</b> rend la place tout de suite, mais vous ne pourrez plus récupérer ces photos. Touchez la croix pour laisser une photo dans la corbeille.</p><details style="margin:0 0 12px"><summary>Et sur iPhone ?</summary><p>L’application ne peut pas vider la corbeille à votre place. Elle vous guide : ouvrez Photos, puis l’album « Supprimés récemment », et supprimez tout. Elle n’annonce pas la place comme libérée, car elle ne peut pas le vérifier.</p></details><div class="grid">${C.map(i=>pick(i,sel.k[i],'viderp')).join('')}</div></div><div class="foot"><button class="btn" data-a="gal">Tout laisser dans la corbeille</button>${sel.seen?`<button class="btn q" style="color:var(--redt)" data-a="vide" ${D.length?'':'disabled'}>Supprimer définitivement (${D.length})</button>`:'<button class="btn q" data-a="suite">Voir la suite</button>'}</div></div>`);voir(y)},
+libre(){set(`<div class="view"><div class="end"><h1>Environ ${mo(S.freed)} libérés</h1><p>La place est de nouveau disponible sur votre téléphone.</p>${S.vid?'':`<div class="wait" style="border-color:var(--blue);margin:8px 0"><div><b>Et vos vidéos ?</b>Elles prennent souvent bien plus de place que les photos.</div><button class="btn b" data-a="video">Ajouter mes vidéos au tri</button></div>`}<button class="btn q" data-a="${S.queue.length?'tri':'gal'}">${S.queue.length?'Continuer avec les photos':'Retour à vos photos'}</button></div></div>`)},
 gal(){
  const T=tray(),P=predicted(),M={};Object.keys(IT).forEach(i=>{const k=IT[i].date.slice(0,7);(M[k]??=[]).push(i)});const R=new Set(S.queue.flatMap(ids)),nx=S.queue.slice(0,5).map(q=>ids(q)[0]);
- set(`<div class="view"><div class="body" style="padding-top:22px"><h1>Vos photos</h1>${place()}${T.length?`<div class="wait"><div><b>${mo(T)} à récupérer</b>${pl(T.length,'photo')} encore sur votre téléphone.</div><button class="btn r" data-a="tray">Vérifier et supprimer</button></div>`:''}
- ${S.queue.length?`<button class="resume" data-a="tri"><b>Continuer le tri</b>${pl(left(),'photo')} à voir, des plus récentes aux plus anciennes<div>${nx.map(i=>img(i)).join('')}</div></button>`:'<p style="margin-top:10px">Tout est trié.</p>'}
+ set(`<div class="view"><div class="body" style="padding-top:22px"><h1>Vos photos</h1>${place()}${T.length?`<div class="wait"><div><b>Environ ${mo(T)} à récupérer</b>${pl(T.length,'photo')} encore sur votre téléphone.</div><button class="btn r" data-a="tray">Vérifier et supprimer</button></div>`:''}
+ ${S.queue.length?`<button class="resume" data-a="tri"><b>Continuer le tri</b>${pl(left(),'photo')} à voir. Les plus récentes d’abord, avec quelques photos au hasard.<div>${nx.map(i=>img(i)).join('')}</div></button>`:'<p style="margin-top:10px">Tout est trié.</p>'}
  <section>${P.length?`<button class="row" data-a="lot">${img(P[0])}<span><b>Suggestions</b><small class="soft">Comme celles que vous supprimez</small></span><span class="n">${P.length}</span>${I.go}</button>`:''}
  ${S.queue.length>1?`<button class="row" data-a="lourd"><span><b>Les plus lourdes d’abord</b><small class="soft">Pour gagner de la place plus vite</small></span>${I.go}</button>`:''}
  ${S.gone.length>S.freed.length?`<button class="row" data-a="vider"><span><b>Récupérer la place</b><small class="soft">${mo(S.gone.filter(i=>!S.freed.includes(i)))} encore occupés</small></span>${I.go}</button>`:''}
@@ -217,7 +225,7 @@ hab(){
  return`<div class="hab">${can?`<label for="sw-${c}"><h2>${CAT[c][0]}</h2><input class="sw" type="checkbox" role="switch" id="sw-${c}" data-c="${c}" aria-label="Suggérer : ${CAT[c][0]}" ${S.mute[c]?'':'checked'}></label>`:`<h2>${CAT[c][0]}</h2>`}<div class="ratio" aria-hidden="true">${n?`<i style="width:${d/n*100}%"></i><i style="width:${(n-d)/n*100}%"></i>`:''}</div><p class="small">${n?`${d} ${d>1?CAT[c][3]:CAT[c][3].slice(0,-1)}, ${n-d} ${(c=='papier'?'gardé':'gardée')+(n-d>1?'s':'')}`:'Aucun choix pour l’instant'}. <span class="soft">${t}</span></p></div>`}).join('')}
  <button class="btn q" data-a="oubli" style="margin-top:14px">Oublier mes habitudes</button><p class="small soft" style="text-align:center">Vos choix de tri sont conservés.</p></div></div>`)}
 };
-const place=()=>{const T=tray(),C=S.gone.filter(i=>!S.freed.includes(i)),F=S.freed;return T.length+C.length+F.length?`<div class="place">${[['À vérifier',T],['Dans la corbeille',C],['Libérés',F]].map(([n,l],i)=>`<div class="${l.length?'on':''} p${i}"><b>${mo(l)}</b><small>${n}</small></div>`).join('')}</div>`:''};
+const place=()=>{const T=tray(),C=S.gone.filter(i=>!S.freed.includes(i)),F=S.freed;return T.length+C.length+F.length?`<div class="place">${[['À vérifier',T],['Dans la corbeille',C],['Libérés',F]].map(([n,l],i)=>`<div class="${l.length?'on':''} p${i}"><b>${mo(l)}</b><small>${n}</small></div>`).join('')}</div><p class="small soft" style="margin-top:6px">Tailles approximatives.</p>`:''};
 const pick=(i,k,a)=>`<div class="pick ${k?'keep':''}"><button class="v" data-a="big" data-i="${i}" aria-label="Agrandir : ${alt(i)}">${img(i)}</button><button class="t" data-a="${a}" data-i="${i}" aria-pressed="${!!k}" aria-label="Garder : ${alt(i)}"><span>${k?I.o:I.x}</span></button></div>`;
 const draw=()=>V[S.view]();
 
@@ -239,12 +247,12 @@ const zoom=(i,ch)=>{const z=document.createElement('div');z.id='zoom';const D=S.
  z.onclick=e=>{const b=e.target.closest('[data-z]');if(b){const k=b.dataset.z=='1';if(D)S.dec[i]=k?'keep':'del';else sel.k[i]=k;draw()}z.remove()};app.append(z);z.querySelector('.cl').focus()};
 
 const record=(steps,ch)=>{S.hist.push({steps,ids:Object.keys(ch)});Object.assign(S.dec,ch);S.queue=S.queue.filter(q=>!steps.includes(q))};
-const after=()=>{const c=['capture','floue','papier'].find(c=>usual(c)&&!S.ask[c]&&S.queue.some(q=>IT[q]?.cat==c));if(!c)return;
+const after=()=>{const c=['capture','floue','papier'].find(c=>usual(c)&&!S.ask[c]&&S.queue.some(q=>IT[q]?.cat==c&&!utile(q)));if(!c)return;
  S.ask[c]='vu';setTimeout(()=>{const{d,n}=stat(c);if(S.view!='tri'||!usual(c)){delete S.ask[c];return}
- app.insertAdjacentHTML('beforeend',`<div class="veil"><div class="ask" role="dialog" aria-modal="true" aria-label="Une question"><h2>Voulez-vous être averti quand une photo ressemble à celles-ci ?</h2><div class="trio">${Object.keys(S.dec).filter(i=>IT[i].cat==c&&S.dec[i]=='del').slice(-3).map(i=>img(i)).join('')}</div><p>Vous avez supprimé ${d} ${CAT[c][2]} sur ${n}. L’application peut vous signaler les suivantes. Vous déciderez à chaque fois.</p><button class="btn" data-a="oui" data-c="${c}">Oui, me les signaler</button><button class="btn q" data-a="non" data-c="${c}">Non merci</button></div></div>`);app.querySelector('.ask button').focus()},calm()?0:520)};
+ app.insertAdjacentHTML('beforeend',`<div class="veil"><div class="ask" role="dialog" aria-modal="true" aria-label="Une question"><h2>Voulez-vous être averti quand une photo ressemble à celles‑ci ?</h2><div class="trio">${Object.keys(S.dec).filter(i=>IT[i].cat==c&&S.dec[i]=='del').slice(-3).map(i=>img(i)).join('')}</div><p>Vous avez supprimé ${d} ${CAT[c][2]} sur ${n}. L’application peut vous signaler les suivantes. Vous déciderez à chaque fois.</p><p class="small soft">Question posée après 3 choix dans la maquette, après 8 dans l’application.</p><button class="btn" data-a="oui" data-c="${c}">Oui, me les signaler</button><button class="btn q" data-a="non" data-c="${c}">Non merci</button></div></div>`);app.querySelector('.ask button').focus()},calm()?0:520)};
 function choose(a){
  if(busy||$('.veil')||S.view!='tri'||!S.queue.length||SER[S.queue[0]])return;stopHint();
- const c=$('.card.top'),q=S.queue[0],s=a=='del'?-1:1,sug=learned(IT[q].cat);
+ const c=$('.card.top'),q=S.queue[0],s=a=='del'?-1:1;S.serie=sugg(q)?S.serie+1:0;
  
  c.className='card ghost';drag(c,s*110);
  record([q],{[q]:a});after();draw();
@@ -259,7 +267,7 @@ passer(){const q=S.queue.shift();S.queue.push(q);S.hist.push({steps:[q],ids:[]})
 start(){sys('Autoriser <b>Swipe Photo</b> à accéder aux photos de cet appareil ?',[['Tout autoriser',()=>go('tri')],['Choisir des photos',()=>{toast(`Vous triez seulement les ${TOTAL} photos choisies. Glissez à gauche pour supprimer, à droite pour garder.`);go('tri')}],['Ne pas autoriser',()=>go('refus')]])},
 del(){choose('del')},keep(){choose('keep')},
 undo(){const h=S.hist.pop();if(!h)return;S.queue=S.queue.filter(q=>!h.steps.includes(q));h.ids.forEach(i=>delete S.bulk[i]);h.ids.forEach(i=>delete S.dec[i]);S.queue=[...h.steps,...S.queue];sel={};note='';go('tri');live.textContent='Choix annulé'},
-big(i){zoom(i,!(S.view=='mois'&&!S.dec[i]))},
+big(i){zoom(i,S.view!='vider'&&!(S.view=='mois'&&!S.dec[i]))},
 ser(i){sel.k[i]=!sel.k[i];draw()},
 ser0(){sel.k={};A.serok()},ser3(){SER[S.queue[0]].forEach(i=>sel.k[i]=1);A.serok()},
 serok(){const q=S.queue[0],ch={};SER[q].forEach(i=>ch[i]=sel.k[i]?'keep':'del');record([q],ch);sel={};after();draw()},
@@ -272,15 +280,15 @@ back(){go(sel.from=='gal'?'gal':'tri')},
 purge(){const L=tray();sys(`Autoriser <b>Swipe Photo</b> à placer ${pl(L.length,'photo')} dans la corbeille ?`,[['Autoriser',()=>{S.gone.push(...L);S.lastGone=L;S.hist=[];go('bilan')}],['Refuser']])},
 gal(){S.month='';go('gal')},tri(){S.month='';go('tri')},mois(k){sel={m:k};go('mois')},trimois(){S.month=sel.m;go('tri')},hab(){go('hab')},
 oubli(){Object.keys(S.dec).forEach(i=>S.forget[i]=1);S.ask={};draw();live.textContent='Habitudes oubliées'},
-vider(){go('vider')},vide(){sys(`Autoriser <b>Swipe Photo</b> à supprimer définitivement ${pl(S.gone.length-S.freed.length,'photo')} ?`,[['Autoriser',()=>{S.freed=[...S.gone];go('libre')}],['Refuser']])},
-lourd(){S.month='';const m=q=>Math.max(...ids(q).map(i=>IT[i].mo));S.queue.sort((a,b)=>m(b)-m(a));toast('Les photos les plus lourdes passent d’abord.');go('tri')},
+vider(){sel={k:{}};go('vider')},viderp(i){sel.k[i]=!sel.k[i];draw()},vide(){const D=S.gone.filter(i=>!S.freed.includes(i)&&!sel.k[i]);sys(`Autoriser <b>Swipe Photo</b> à supprimer définitivement ${pl(D.length,'photo')} ?`,[['Autoriser',()=>{S.freed.push(...D);go('libre')}],['Refuser']])},
+lourd(){S.month='';const m=q=>Math.max(...ids(q).map(i=>IT[i].mo));[S.queue,S.hasard]=mix(S.queue.sort((a,b)=>m(b)-m(a)));toast('Les photos les plus lourdes passent d’abord.');go('tri')},
 video(){sys('Autoriser <b>Swipe Photo</b> à accéder aux vidéos de cet appareil ?<br><small>La première version trie seulement les photos. Cet écran montre la suite prévue.</small>',[['Autoriser',()=>{S.vid='oui';go('gal')}],['Plus tard',()=>go('gal')]])},
 reset(){S=fresh();sel={};draw()}};
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,i=b.dataset.i;A[a](i);if(i){const n=app.querySelector(`[data-a="${a}"][data-i="${i}"]`);n?.focus({preventScroll:true})}});
 app.addEventListener('change',e=>{const c=e.target.dataset.c;if(c){S.mute[c]=!e.target.checked;S.ask[c]=e.target.checked?'oui':'non';const id=e.target.id;const y=$('.body').scrollTop;draw();$('.body').scrollTop=y;document.getElementById(id).focus({preventScroll:true})}});
 addEventListener('keydown',e=>{if(e.key=='Escape')document.getElementById('zoom')?.remove();if(S.view!='tri'||$('.veil')||$('#zoom'))return;if(e.key=='ArrowLeft')choose('del');if(e.key=='ArrowRight')choose('keep')});
 const h=window.claude?.hot;h?.snapshot?.(()=>S);
-const boot=d=>{if(d?.queue&&d.view){S={...fresh(),...d};if(['lot','tray','mois'].includes(S.view))S.view='tri'}draw()};
+const boot=d=>{if(d?.queue&&d.view){S={...fresh(),...d};if(['lot','tray','mois','vider'].includes(S.view))S.view='tri'}draw()};
 h?.ready?h.ready(boot):boot(h?.data);
 Object.keys(IT).forEach((i,n)=>setTimeout(()=>{new Image().src=src(i)},400+n*40));
 }

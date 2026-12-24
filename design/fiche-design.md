@@ -1,6 +1,6 @@
 # Fiche design : proposition
 
-24 décembre 2026. Version 2, après la critique v1 et le test à l'aveugle de l'agent candide.
+24 décembre 2026. Version 3, après les critiques v1 et v2 et le test à l'aveugle de l'agent candide.
 
 **But du projet :** libérer de la place sur le téléphone. Photos d'abord ; les vidéos sont proposées ensuite.
 
@@ -21,7 +21,7 @@ L'étude marketing place la peur de se tromper parmi les principales plaintes. L
 | Suggestion | « Vous avez supprimé 3 captures d'écran sur 3 » | La raison est vérifiable |
 | Question | « Voulez-vous être averti quand une photo ressemble à celles-ci ? » | L'application demande avant de conclure |
 | Lot de suggestions | Un lien « Les voir », jamais un écran imposé. Validation possible après avoir tout fait défiler | Gagner du temps sans valider à l'aveugle |
-| Relecture | Photos entières, petite croix dans le coin. Toucher la photo l'agrandit, toucher la croix la garde | Dernier filet avant la suppression |
+| Relecture | Photos entières, petite croix dans le coin. Toucher la photo l'agrandit, toucher la croix la garde | Dernier filet avant la suppression. Le bouton « Supprimer » n'apparaît qu'après avoir tout fait défiler |
 | Bilan | Place mise à la corbeille, puis aide pour la vider | La place n'est pas libérée tant que la corbeille est pleine |
 | Vidéos | Proposées après la première place libérée | Les photos d'abord, une fois que tout fonctionne |
 | Vos photos | Compteur de place, rappel de la liste en attente, les plus lourdes d'abord, tri par mois | Une galerie de 5 000 photos se trie par morceaux |
@@ -33,8 +33,10 @@ Le compteur a trois cases : **à vérifier**, **dans la corbeille**, **libérés
 
 | | Android | iPhone |
 |---|---|---|
-| Récupérer la place | « Supprimer définitivement », irréversible, jamais mis en avant | Guide pour vider « Supprimés récemment » |
+| Récupérer la place | « Supprimer définitivement », irréversible, jamais mis en avant. Les photos concernées sont montrées avant | Guide pour vider « Supprimés récemment » |
 | Case « libérés » | Après une suppression définitive confirmée | N'existe pas : l'application ne peut pas le vérifier |
+
+**Tailles :** toujours « environ », tant que le poids annoncé par l'iPhone n'est pas vérifié (critique v2, C3).
 
 La maquette joue la version Android. Règles tirées de l'architecture, version 2.
 
@@ -46,7 +48,11 @@ La maquette joue la version Android. Règles tirées de l'architecture, version 
 4. **À partir de 4 photos semblables**, un lien propose de les voir ensemble.
 5. **Les photos validées en lot ne comptent pas** dans l'apprentissage, pour qu'il ne se confirme pas lui-même.
 
-**Seuil :** la maquette pose la question après 3 choix, pour qu'on la voie vite. Dans l'application, il en faut au moins 8 du même type. Le comptage de la maquette n'est pas l'algorithme de l'ingénieur, et les types y sont étiquetés à la main.
+6. **Jamais suggérées :** les captures de moins de 30 jours (seuil à tester) et les images où un code QR est visible. L'application dit pourquoi elle s'abstient.
+7. **Pas plus de 3 suggestions d'affilée** pendant le tri. Le lot, ouvert à la demande, échappe à cette règle.
+8. **Ordre :** les plus récentes d'abord, et une photo sur quatre tirée au hasard, signalée à l'écran. « Les plus lourdes d'abord » reste un choix de la personne, avec la même part de hasard.
+
+**Seuil :** la maquette pose la question après 3 choix, pour qu'on la voie vite, et le dit. Dans l'application, il en faut 8 du même type. Le comptage de la maquette n'est pas l'algorithme de l'ingénieur, et les types y sont étiquetés à la main.
 
 ## 5. Identité visuelle
 
@@ -75,7 +81,7 @@ Le bleu remplace le vert habituel : le couple rouge et vert se distingue mal en 
 
 ## 7. Pas encore dans la maquette
 
-- **Avertissement iCloud** avant la première suppression sur iPhone : la photo disparaît de tous les appareils du compte.
+- **Avertissement iCloud** avant la première suppression sur iPhone : décrit à l'écran de relecture, pas encore dessiné comme étape. Obligatoire avant tout essai sur une vraie galerie.
 - **Durée de corbeille :** la maquette n'en donne plus. Afficher 30 jours sur iPhone, et la date donnée par le système sur Android.
 - **Tri des vidéos :** seule la proposition est dessinée.
 - **Fin de session :** le rappel existe dans « Vos photos », pas encore de notification.
@@ -98,6 +104,17 @@ Le bleu remplace le vert habituel : le couple rouge et vert se distingue mal en 
 | M14, refus d'accès | Bouton « Ouvrir les réglages » |
 | « Mettre de côté » pour le lot | **Non suivi :** l'expression peut se comprendre comme « garder ». Le bouton dit « Ajouter 4 photos à la liste » |
 
+### Réponses à la critique v2
+
+| Point | Réponse |
+|---|---|
+| C2, règles communes | Suivies : 8 choix puis la question, lot à la demande, choix en lot non comptés, un quart au hasard, « Passer » |
+| C3, poids peu fiable | « Environ » partout, tailles arrondies |
+| C4, billet de train suggéré | Corrigé : captures récentes et codes QR exclus |
+| Relecture finale sans défilement | Corrigé : même règle que pour le lot |
+| Suppression définitive sans voir les photos | Corrigé : grille affichée, chaque photo peut rester dans la corbeille |
+| « Ne sont envoyées nulle part » | Phrase gardée. À retirer si un outil de mesure est ajouté, même en bêta |
+
 ### Réponses au test de l'agent candide
 
 | Remarque | Réponse |
@@ -108,13 +125,13 @@ Le bleu remplace le vert habituel : le couple rouge et vert se distingue mal en 
 | Photo gardée introuvable | Un mois déjà trié se rouvre, et chaque choix peut être changé |
 | Phrases fausses dans « Vos habitudes » | Corrigées |
 | Annonce invisible | Remplacée par une question, toujours affichée |
-| Ordre qui paraît aléatoire | Des plus récentes aux plus anciennes, avec le nombre restant |
+| Ordre qui paraît aléatoire | Les plus récentes d'abord, tirages au hasard signalés, avec le nombre restant |
 | Un mois déborde sur un autre | Écran de pause à la fin du mois |
 | Pas de « je ne sais pas » | Lien « Passer » : la photo revient à la fin et ne compte pas |
 
 ## 9. Ce qui a été vérifié
 
-Version 2 : parcours complet joué automatiquement dans Chrome, écrans de 360 et 393 px de large, clair et sombre, au doigt simulé et par les boutons. **Pas encore testé sur un vrai téléphone ni par une personne.**
+Version 3 : parcours complet joué automatiquement dans Chrome, écran de 360 px de large (et 393 px en version 2), au doigt simulé et par les boutons. **Pas encore testé sur un vrai téléphone ni par une personne.**
 
 ## Sources
 
