@@ -276,7 +276,7 @@ class GalerieTelephone implements Galerie {
   Future<int> poids(Photo photo) async =>
       await _entites[photo.id]?.fileSize ?? 0;
 
-  static const _canal = MethodChannel('swipe_photos/galerie');
+  static const _canal = MethodChannel('photolege/galerie');
 
   Future<Map<String, int>> _lireColonne(String nom) async {
     try {

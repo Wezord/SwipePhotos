@@ -5,7 +5,7 @@ set -euo pipefail
 
 apk=$1
 outils=$(ls -d "$(cygpath -u "$ANDROID_HOME" 2>/dev/null || echo "$ANDROID_HOME")"/build-tools/* | sort -V | tail -1)
-paquet=io.github.wezord.swipe_photos
+paquet=io.github.wezord.photolege
 permises="android.permission.READ_EXTERNAL_STORAGE
 android.permission.READ_MEDIA_IMAGES
 android.permission.READ_MEDIA_VIDEO
