@@ -14,7 +14,8 @@ import 'relecture.dart';
 import 'videos.dart';
 
 /// Où en est la place : à vérifier, dans la corbeille, libérée. Sert aux photos
-/// et aux vidéos, chacune avec ses propres chiffres.
+/// et aux vidéos, chacune avec ses propres chiffres ; seul le total libéré est
+/// commun.
 class EcranMesPhotos extends StatelessWidget {
   const EcranMesPhotos(this.tri, {super.key});
   final Tri tri;
@@ -120,12 +121,8 @@ class EcranMesPhotos extends StatelessWidget {
                   'ou rendre la place',
         () => ouvrir(EcranCorbeille(tri)),
       ),
-      ligne(
-        'Libéré',
-        tri.octetsLiberes == 0
-            ? 'Rien pour l’instant'
-            : 'Environ ${poids(tri.octetsLiberes)}',
-      ),
+      if (AccesVideos.de(context) case final v when v.octetsLiberes > 0)
+        ligne('Place libérée', v.totalLibere),
       const Divider(height: 32),
       if (tri.media == Media.video) ...[
         ligne(

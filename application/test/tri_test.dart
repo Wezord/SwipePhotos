@@ -103,7 +103,19 @@ class FausseGalerie implements Galerie {
 
   final lourdes = <String, int>{};
   @override
-  Future<int> poids(Photo photo) async => lourdes[photo.id] ?? 2000000;
+  Future<int> poids(Photo photo) async {
+    await peseeLente[photo.id]?.future;
+    return lourdes[photo.id] ?? 2000000;
+  }
+
+  final peseeLente = <String, Completer<void>>{};
+  bool poidsRapides = true;
+  @override
+  Future<Map<String, int>> tousLesPoids() async =>
+      poidsRapides ? {...lourdes} : {};
+  Map<String, DateTime> fins = {};
+  @override
+  Future<Map<String, DateTime>> finsDeCorbeille() async => fins;
   @override
   Future<Uri?> adresse(Photo video) async => null;
   @override
@@ -1540,16 +1552,23 @@ void main() {
     await t.dragFrom(const Offset(300, 100), const Offset(-250, 0));
     await t.pumpAndSettle();
     expect(tri.liste, hasLength(nombre));
+    // Rien n'est encore supprimé : « écarté ».
+    expect(find.textContaining('Vous avez écarté 8 '), findsOneWidget);
     await t.tap(find.text('Oui, me les signaler'));
     await t.pumpAndSettle();
     while (tri.suggestion == null) {
       await t.tap(find.text('Supprimer'));
       await t.pumpAndSettle();
     }
-    expect(find.textContaining('Suggestion : supprimer.'), findsOneWidget);
+    expect(
+      find.textContaining('Suggestion : supprimer. Vous avez écarté'),
+      findsOneWidget,
+    );
     await t.tap(find.text('Corriger'));
     await t.pumpAndSettle();
     expect(find.text('Oublier ces choix'), findsOneWidget);
+    expect(find.textContaining('Écartées : '), findsOneWidget);
+    expect(find.textContaining('upprimées'), findsNothing);
   });
 
   testWidgets('accès refusé : un écran utile, puis reprise', (t) async {

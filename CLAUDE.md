@@ -18,7 +18,7 @@ Rien n'est supprimé sans relecture ni confirmation du téléphone.
 | Chemin | Contenu |
 |---|---|
 | `README.md` | Présentation et liens vers les documents |
-| `application/` | **Prototype** Android en Flutter, version 0.3.1, photos et vidéos ; carte du code et règles de sûreté dans `application/README.md` |
+| `application/` | **Prototype** Android en Flutter, version 0.3.2, photos et vidéos ; carte du code et règles de sûreté dans `application/README.md` |
 | `securite/rapport-securite.md` | Défauts (1), risques supposés (2), points contrôlés (3), contrôle avant distribution (4), vidéos (5) |
 | `securite/signature.md` | Créer, déclarer et sauvegarder la clé de publication, hors du dépôt |
 | `securite/verifier_apk.sh` | Contrôle d'un APK avant distribution : autorisations, réglages, signature |

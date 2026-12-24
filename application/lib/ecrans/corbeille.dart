@@ -5,6 +5,7 @@ import '../case_photo.dart';
 import '../galerie.dart';
 import '../lecteur.dart';
 import '../tri.dart';
+import 'videos.dart';
 
 /// Reprendre une photo regrettée, ou rendre la place pour de bon.
 ///
@@ -22,7 +23,36 @@ class _EcranCorbeilleState extends State<EcranCorbeille> {
   /// Seules les photos dont l'aperçu a été affiché peuvent être effacées.
   final _affichees = <String>{};
 
+  /// Quand le téléphone effacera chaque photo, s'il le dit.
+  var _fins = <String, DateTime>{};
+
   Tri get tri => widget.tri;
+
+  @override
+  void initState() {
+    super.initState();
+    tri.galerie.finsDeCorbeille().then((fins) {
+      if (mounted) setState(() => _fins = fins);
+    });
+  }
+
+  String _effacement(List<Photo> contenu) {
+    final debut = contenu.length > 1
+        ? 'Android les efface seul'
+        : 'Android l’efface seul';
+    final maintenant = DateTime.now();
+    final fins = [
+      for (final p in contenu)
+        if (_fins[p.id] case final fin? when fin.isAfter(maintenant)) fin,
+    ]..sort();
+    if (fins.length < contenu.length) {
+      return '$debut, en général au bout de 30 jours.';
+    }
+    final premiere = jour(fins.first), derniere = jour(fins.last);
+    return premiere == derniere
+        ? '$debut, vers le $premiere.'
+        : '$debut, entre le $premiere et le $derniere environ.';
+  }
 
   Future<void> _reprendre(BuildContext context, List<Photo> lot) async {
     final messages = ScaffoldMessenger.of(context);
@@ -69,6 +99,7 @@ class _EcranCorbeilleState extends State<EcranCorbeille> {
 
   Future<void> _effacer(BuildContext context, List<Photo> vues) async {
     final messages = ScaffoldMessenger.of(context);
+    final videos = AccesVideos.de(context);
     final avant = tri.octetsLiberes;
     var (:nombre, :dernieres) = await tri.effacer(vues);
     if (dernieres.isNotEmpty && context.mounted) {
@@ -76,12 +107,18 @@ class _EcranCorbeilleState extends State<EcranCorbeille> {
         nombre += (await tri.effacer(dernieres, memeLesDernieres: true)).nombre;
       }
     }
+    final gain = tri.octetsLiberes - avant;
     messages.showSnackBar(
       SnackBar(
+        duration: const Duration(seconds: 8),
         content: Text(
-          nombre > 0
-              ? 'Environ ${poids(tri.octetsLiberes - avant)} libérés.'
-              : 'Rien n’a été supprimé définitivement.',
+          nombre == 0
+              ? 'Rien n’a été supprimé définitivement.'
+              : [
+                  'Environ ${poids(gain)} libérés cette fois.',
+                  // La première fois, les deux nombres sont les mêmes.
+                  if (videos.octetsLiberes > gain) '${videos.totalLibere}.',
+                ].join('\n'),
         ),
       ),
     );
@@ -114,9 +151,9 @@ class _EcranCorbeilleState extends State<EcranCorbeille> {
                     const SizedBox(height: 10),
                     Text(
                       n > 0
-                          ? 'Une ${tri.media.nom} vous manque ? Touchez la flèche pour la '
-                                'remettre dans votre galerie. Le téléphone '
-                                'videra sa corbeille tout seul après un délai.'
+                          ? '${_effacement(contenu)} Pour ${n > 1 ? 'en sauver une' : 'la sauver'}, touchez '
+                                '« Reprendre » : elle revient dans votre '
+                                'galerie.'
                           : 'Cet écran montre les ${tri.media.noms} supprimées avec '
                                 'cette application et encore récupérables.',
                     ),
@@ -150,6 +187,7 @@ class _EcranCorbeilleState extends State<EcranCorbeille> {
                         ? () => lireVideo(context, tri, contenu[i])
                         : null,
                     icone: const Icon(Icons.undo),
+                    mot: 'Reprendre',
                     action:
                         'Reprendre la ${tri.media.nom} du ${jour(contenu[i].date)}',
                     quandTouchee: () => _reprendre(context, [contenu[i]]),
@@ -164,7 +202,8 @@ class _EcranCorbeilleState extends State<EcranCorbeille> {
                       Text(
                         'Pour rendre la place tout de suite, environ '
                         '${poids(tri.poidsDe(vues))}. Vous ne pourrez plus '
-                        'récupérer ces ${tri.media.noms}.',
+                        'récupérer '
+                        '${vues.length > 1 ? 'ces ${tri.media.noms}' : 'cette ${tri.media.nom}'}.',
                       ),
                       const SizedBox(height: 12),
                       if (vues.any(tri.illisible)) ...[
@@ -184,6 +223,16 @@ class _EcranCorbeilleState extends State<EcranCorbeille> {
                         child: Text(
                           'Supprimer définitivement ${tri.media.nombre(vues.length)}',
                         ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size.fromHeight(54),
+                        ),
+                        onPressed: libre
+                            ? () => Navigator.of(context).pop()
+                            : null,
+                        child: const Text('Laisser dans la corbeille'),
                       ),
                     ],
                   ),

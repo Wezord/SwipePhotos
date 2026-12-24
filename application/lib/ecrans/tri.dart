@@ -91,7 +91,7 @@ class _EcranTriState extends State<EcranTri> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               Text(
-                'Vous avez supprimé ${c.supprimees} ${nomType(type)} sur '
+                'Vous avez écarté ${c.supprimees} ${nomType(type)} sur '
                 '${c.total}. L’application peut vous signaler les suivantes. '
                 'Vous déciderez à chaque fois.',
               ),
@@ -272,7 +272,7 @@ class _EcranTriState extends State<EcranTri> {
                         ),
                         TextSpan(
                           text:
-                              'Vous avez supprimé ${raison.supprimees} '
+                              'Vous avez écarté ${raison.supprimees} '
                               '${nomType(photo.type)} sur ${raison.total}.',
                         ),
                       ],
