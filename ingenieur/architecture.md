@@ -1,6 +1,6 @@
 # Architecture de l'application : proposition de l'ingénieur
 
-24 décembre 2026. **Version 2**, révisée après la critique et les choix du porteur du projet. Aucun code d'application n'est commencé.
+24 décembre 2026. **Version 3**, corrigée après la deuxième critique.
 
 **Choix du porteur du projet :** l'application sert à libérer de la place sur le téléphone. La première version traite les photos ; l'utilisateur pourra ajouter ses vidéos ensuite.
 
@@ -39,7 +39,11 @@ Ce que fait l'application :
 1. **Corbeille par défaut**, sur les deux systèmes.
 2. **Un écran « Récupérer la place »** après chaque lot. Sur iPhone, il explique comment vider l'album. Sur Android, il propose « Supprimer définitivement », jamais présélectionné.
 3. **Deux compteurs séparés :** « 1,2 Go à la corbeille » et, sur Android seulement, « 1,2 Go rendus » après une suppression définitive confirmée. Sur iPhone, l'application ne peut pas savoir si l'album a été vidé et ne l'affirme pas.
-4. **Prudence avec iCloud.** Si le stockage est optimisé, l'original n'est peut-être plus sur le téléphone. L'application sait si l'original est présent localement et ne compte pas les autres dans la place à récupérer. Elle prévient avant la première suppression que la photo disparaîtra de tous les appareils.
+4. **Prudence avec iCloud.** Si le stockage est optimisé, l'original n'est peut-être plus sur le téléphone. L'application ne compte que les originaux signalés comme présents, si cette information se révèle fiable (voir ci-dessous). Elle prévient avant la première suppression que la photo disparaîtra de tous les appareils.
+
+5. **« Environ » devant chaque poids** tant qu'il n'est pas vérifié. Sur iPhone, `photo_manager` lit le poids et la présence de l'original par des clés internes d'iOS (`fileSize`, `locallyAvailable`), que je n'ai pas trouvées documentées par Apple. Un exemple de la bibliothèque avertit que le poids des captures PNG est gonflé. L'étape 0 mesure l'écart. S'il est trop grand, l'application affiche un nombre de photos sur iPhone, pas un poids.
+
+**Condition de sûreté :** aucune suppression réelle sur la galerie d'une vraie personne avant que l'avertissement iCloud existe sur iPhone.
 
 ### Règles des stores
 
@@ -83,7 +87,7 @@ Chaque accès externe passe par une interface à nous. `mediapipe_vision` peut a
 |---|---|
 | `media` | identifiant système, **type (photo ou vidéo), durée**, date, poids, original présent ou non, signaux |
 | `groupe` | photos semblables, photo conseillée à garder |
-| `decision` | média, choix, date, source (hasard, règles, apprentissage), spontané ou validé en lot |
+| `decision` | média, choix, date, source (hasard, règles, apprentissage), spontané ou validé en lot. Le choix peut être « garder », « supprimer » ou « passer » |
 | `corbeille` | média, état : de côté, à la corbeille, supprimé définitivement, échec |
 | `comptage` | par type de média et catégorie : gardés, supprimés |
 
@@ -91,7 +95,7 @@ Chaque accès externe passe par une interface à nous. `mediapipe_vision` peut a
 - Après chaque lot, la base est comparée à la galerie réelle.
 - La relecture est proposée en fin de session. Au retour, l'application rappelle ce qui reste de côté.
 
-**Analyse en arrière-plan.** Sur des miniatures, par petits lots, les photos les plus lourdes et récentes d'abord. Le swipe est utilisable tout de suite. Aucun original iCloud n'est téléchargé pour l'analyse.
+**Analyse en arrière-plan.** Sur des miniatures, par petits lots, les photos récentes d'abord. Le swipe est utilisable tout de suite. Aucun original iCloud n'est téléchargé pour l'analyse.
 
 ### Accueillir les vidéos plus tard
 
@@ -102,7 +106,7 @@ La base, la corbeille, la relecture et les comptages acceptent les deux types d�
 - des comptages séparés, car les habitudes sur les photos ne valent pas pour les vidéos ;
 - une étape « Ajouter mes vidéos », proposée après une première session réussie.
 
-**Un point à régler sur Android :** la documentation de `photo_manager` indique que les autorisations photo **et** vidéo sont nécessaires même pour lire seulement les photos [14]. À tester à l'étape 0. Si c'est confirmé, soit la version 1 demande les deux, soit nous adaptons la bibliothèque.
+**Un point à régler sur Android :** la documentation de `photo_manager` indique que les autorisations photo **et** vidéo sont nécessaires même pour lire seulement les photos [14]. À trancher à l'étape 0 : soit la version 1 demande les deux, soit nous adaptons la bibliothèque. En attendant, ne pas promettre « aucun accès aux vidéos ».
 
 ## 5. Suggestions et apprentissage
 
@@ -117,7 +121,8 @@ Aucun taux d'erreur n'est encore mesuré. Un signal n'entre dans les suggestions
 | Flou | Contraste des détails sur la miniature | Faible | Confond flou et ciel ou mur uni |
 | Visage | Détecteur `BlazeFace` de `mediapipe_vision` | Une analyse par photo | Modèle à courte portée : visages lointains parfois manqués |
 | Favori | Donnée du système | Nul | |
-| Poids | Taille donnée par la bibliothèque galerie | À mesurer | Photo Live : vérifier que la partie vidéo est comptée |
+| Poids | Taille donnée par la bibliothèque galerie | À mesurer | Peu fiable sur iPhone, surtout pour les captures. Photo Live : vérifier que la partie vidéo est comptée |
+| QR code | Lecture de code sur la miniature, si l'essai la montre simple et fiable | À mesurer | Sert seulement à **ne pas** suggérer |
 | Document, reçu | **Pas de méthode fiable à ce stade** | | Retiré des règles de départ |
 
 Le détecteur dit seulement s'il y a un visage. Il ne reconnaît personne.
@@ -127,7 +132,7 @@ Le détecteur dit seulement s'il y a un visage. Il ne reconnaît personne.
 « Doublon » n'augmente plus le score d'une photo. Le groupe devient l'unité affichée.
 
 1. Une photo n'entre dans un groupe que si elle ressemble à **toutes** les autres. Cela évite d'enchaîner des photos de plus en plus différentes.
-2. L'application conseille une photo à garder, sans rien cocher.
+2. L'application conseille une photo à garder, sans rien cocher. Elle écarte du conseil les copies compressées : définition plus faible, ou original absent du téléphone.
 3. Une copie n'est suggérée que si une autre reste dans la galerie, hors de la corbeille interne.
 4. La règle est revérifiée sur la galerie réelle juste avant la suppression, car une copie a pu être effacée ailleurs.
 5. « Supprimer les 3 » reste possible, mais seulement par un geste explicite.
@@ -137,11 +142,15 @@ La règle et son test sont dans `simulation/groupes_doublons.py`. Sur 20 000 sc�
 ### Fonctionnement
 
 1. **Au départ, aucune suggestion** hormis les groupes. Une question facultative au premier lancement (« Gardez-vous vos captures d'écran ? ») règle le point de départ.
-2. **Comptage par type.** Une suggestion apparaît après au moins 10 choix sur ce type de photo.
-3. **Le poids classe les suggestions** déjà jugées probables. Il n'en crée pas : une photo lourde n'est pas une photo à supprimer.
-4. **Visages et favoris** ne sont jamais suggérés seuls.
-5. **La part de suggestions** monte jusqu'à 75 % si elles sont acceptées et redescend sinon. Jamais plus de 3 d'affilée. Au moins un quart du paquet reste tiré au hasard.
-6. **La raison affichée vient des comptages :** « Vous supprimez 9 captures d'écran sur 10 ». L'écran « ce que j'ai appris » permet de corriger ou de couper chaque type.
+2. **Comptage par type.** Après 8 choix spontanés sur un type de photo, si la tendance est nette, l'application pose une question : « Vous supprimez souvent vos captures d'écran. Vous en proposer ? » Les suggestions ne commencent qu'après un oui.
+3. **Ce qui ne compte pas :** « passer », et au début les choix validés en lot. Ils sont enregistrés à part, pour décider plus tard sur de vraies données.
+4. **Jamais suggérés seuls :** les visages, les favoris, les captures de moins de 30 jours (seuil à tester) et les photos avec un QR code. Un billet de train est aussi une capture d'écran.
+5. **Ordre du paquet :** des plus récentes aux plus anciennes. Sur 8 photos, 2 sont toujours tirées au hasard et 5 au plus sont des suggestions, jamais plus de 3 d'affilée. La part de suggestions va donc de 0 à environ 63 %, selon leur acceptation.
+6. **Lot de suggestions :** ouvert seulement à la demande de l'utilisateur, donc hors de la règle des 3. Rien n'est coché d'avance.
+7. **Le poids ne sert qu'à classer** des suggestions déjà probables, et sur iPhone seulement si l'étape 0 le juge fiable. Une photo lourde n'est pas une photo à supprimer.
+8. **La raison affichée vient des comptages :** « Vous supprimez 9 captures d'écran sur 10 ». L'écran « ce que j'ai appris » permet de corriger ou de couper chaque type.
+
+**Délai à connaître.** Si 20 % de la galerie sont des captures, 8 choix sur ce type demandent environ 40 swipes. Pour des photos floues à 7 %, il en faut environ 115. Beaucoup de gens ne verront donc pas l'apprentissage dès leur première session. Montrer la progression (« 5 captures sur 8 ») aide à le rendre visible.
 
 L'application ne supprime jamais une photo que l'utilisateur n'a pas validée.
 
@@ -163,27 +172,30 @@ Données **inventées**, sans valeur de prédiction. J'ai retiré les doublons d
 
 L'ancien critère, « mieux que le hasard », est abandonné : des règles fixes le remplissent.
 
-1. **D'abord un essai hors application.** Chaque personne trie 300 de ses photos tirées au hasard. Règles, comptages et ressemblance sont comparés sur ces mêmes photos. C'est plus précis que de répartir les swipes entre trois méthodes.
+1. **D'abord un essai hors application.** Chaque personne trie 300 de ses photos tirées au hasard. Règles, comptages et ressemblance sont comparés sur ces mêmes photos. Les photos sont divisées en cinq parts ; chaque modèle apprend sur quatre et classe la cinquième. **Chaque part est classée séparément**, puis on fait la moyenne. Les photos à égalité comptent pour leur moyenne, sans tirage au sort.
 2. **Ensuite un essai en aveugle dans la bêta**, comme le demande le critique : hasard, règles et apprentissage mélangés sans le dire.
 3. **Relecture à froid** d'un échantillon des photos écartées. Si l'utilisateur valide par habitude 30 % des suggestions qu'il aurait dû refuser, le taux d'acceptation affiche 87 % pour 81 % de vraies bonnes suggestions.
 
-**Critère :** l'apprentissage doit battre les **règles seules**, avec une borne basse à 95 % au-dessus de zéro. La ressemblance visuelle doit battre les **comptages** de la même façon.
+**Critère unique, pour tous les documents :** l'écart avec les **règles seules** doit être positif, avec une borne basse à 95 % au-dessus de zéro. La ressemblance visuelle doit battre les **comptages** de la même façon. Un seuil de 10 points serait manqué même si l'apprentissage fonctionne, puisque le gain simulé est d'environ 5 points.
 
-Chance d'arriver à conclure, selon la simulation, pour le modèle complet face aux règles seules :
+**Il faut 30 personnes.** Chance de conclure pour les comptages, livrés en premier :
 
-| Qualité de l'empreinte | 5 personnes | 10 | 20 | 30 |
+| Calcul | 10 personnes | 20 | 30 | 40 |
 |---|---|---|---|---|
-| Très bonne | 35 % | 66 % | 92 % | 99 % |
-| Moyenne | 19 % | 37 % | 65 % | 82 % |
-| Faible | 11 % | 18 % | 32 % | 44 % |
+| Part par part | 28 % | 51 % | 68 % | 80 % |
+| **Part par part, égalités en moyenne (retenu)** | 32 % | 64 % | **81 %** | 91 % |
 
-L'essai à 5 ou 10 personnes de la version 1 était donc trop petit. Il en faut 20 à 30. Un petit essai peut repérer un gros défaut, pas prouver un gain.
+Le critique a trouvé l'erreur de ma version 2, qui mélangeait les scores de cinq modèles et ne donnait que 14 % à 30 personnes. Il obtient 85 % avec 240 personnes simulées ; j'en ai simulé 3 000, d'où des chiffres un peu plus bas sans la moyenne des égalités.
+
+Pour la ressemblance visuelle face aux comptages, 30 personnes donnent 91 % de chances de conclure avec une très bonne empreinte, 38 % avec une moyenne et presque aucune avec une faible. Sans preuve, elle n'est pas ajoutée.
+
+Ces chiffres viennent de données inventées. Ils servent à choisir la méthode, pas à prédire le résultat.
 
 ## 6. Étapes
 
 | Étape | Contenu | Terminée quand |
 |---|---|---|
-| 0. Essai technique | Suppression de 1, 50 et 500 photos, refus, iCloud, Google Photos, place rendue, autorisations Android, solution de repli | Tout est constaté sur un iPhone et un Android |
+| 0. Essai technique | Suppression de 1, 50 et 500 photos, refus, iCloud, Google Photos, place rendue, autorisations Android, solution de repli. **Poids annoncé et poids réel comparés sur 50 photos par iPhone** : captures, Photos Live, originaux restés dans iCloud | Tout est constaté sur un iPhone et un Android |
 | 1. Swipe | Photos, mise de côté, relecture, annulation, récupérer la place | Une session complète sans perte de photo |
 | 2. Mesure | Signaux et empreinte sur de vraies photos triées | Taux d'erreur connus, méthode choisie |
 | 3. Suggestions | Groupes, comptages, « ce que j'ai appris » | Test des doublons réussi, critère ci-dessus atteint |
@@ -194,10 +206,22 @@ Je n'ai pas pu confirmer la taille maximale d'un lot sur Android ; prévoir de d
 
 ## 7. Réponses au critique
 
+### Deuxième critique
+
+| Point | Réponse |
+|---|---|
+| C1 Essai | Accepté. Classement part par part, 30 personnes, un seul critère. J'ajoute le calcul des égalités. |
+| C2 Suggestions | Toutes les recommandations du tableau sont reprises. |
+| C3 Poids | Accepté. Mesure à l'étape 0, « environ » en attendant. |
+| C4 Captures utiles | Accepté : 30 jours, et QR code si la détection est simple. |
+| Plafond de 75 % | Corrigé : environ 63 %. |
+
+### Première critique
+
 | Point | Réponse |
 |---|---|
 | B1 Doublons | Accepté. Groupes, règle de la dernière copie, test automatique. |
-| B2 Critères | Accepté. Nouveau critère et essai plus grand. J'ajoute l'essai hors application, plus précis. |
+| B2 Critères | Accepté. Nouveau critère et essai plus grand. J'ajoute un essai hors application. |
 | B3 Différence | Accepté. L'apprentissage n'est plus présenté comme suffisant pour Apple. |
 | B4 Offre gratuite | Côté technique, je recommande des suggestions gratuites et sans quota. **L'offre reste à trancher par le porteur du projet.** Un achat dans l'application et sa restauration ne seront ajoutés que si une offre payante est retenue. |
 | B5 Place | Tranché par le porteur du projet : photos d'abord, vidéos ensuite. Le moment où la place est rendue est traité en section 2. |
@@ -205,7 +229,7 @@ Je n'ai pas pu confirmer la taille maximale d'un lot sur Android ; prévoir de d
 | M2 Signaux | Méthodes et coûts ajoutés ; taux à mesurer à l'étape 2. |
 | M3 Visages | Accepté. |
 | M4 Raisons | Accepté pour les comptages. **En désaccord** sur l'affichage de photos déjà supprimées : il faudrait en garder une copie, contre la volonté de l'utilisateur. |
-| M11 Validations en lot | **Partiellement en désaccord.** Donner 0,3 au lieu de 1 aux suggestions acceptées n'a rien changé dans ma simulation (81 % dans les deux cas). Je n'ai pas simulé les lots présélectionnés. La base distingue les deux cas pour trancher sur de vraies données. |
+| M11 Validations en lot | **Partiellement en désaccord.** Donner 0,3 au lieu de 1 aux suggestions acceptées n'a rien changé dans ma simulation (81 % dans les deux cas). Je n'ai pas simulé les lots présélectionnés. La base distingue les deux cas pour trancher sur de vraies données. En attendant, les lots ne comptent pas (C2). |
 
 **Limite à accepter.** Les vidéos arrivent après, alors qu'elles pèsent en général plus que les photos. La version 1 libérera donc moins de place que ne l'attend quelqu'un dont le téléphone est plein. Il ne faut pas le promettre dans la fiche des stores.
 

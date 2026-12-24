@@ -97,7 +97,8 @@ def compare(runs=40):
 
 
 def puissance(pool=240, photos=300):
-    """Essai : chaque personne trie `photos` tirees au hasard ; validation croisee en 5 parts."""
+    """Essai : chaque personne trie `photos` tirees au hasard ; validation croisee en 5 parts,
+    chacune classee separement (correction du critique, v2)."""
     print(f"\n2) Essai sur {photos} photos tirees au hasard par personne, gouts varies")
     print("Chance de conclure que l'ecart est positif (borne basse a 95 % > 0)")
     print(f"{'separation':>10}{'ecart mesure':>26}{'moyenne':>9}" + "".join(f"{f'{n} pers.':>10}" for n in (5, 10, 20, 30)))
@@ -106,13 +107,14 @@ def puissance(pool=240, photos=300):
         for k in range(pool):
             rng = np.random.default_rng(5000 + k); pref = person(rng)
             X, y = library(rng, pref, photos, rng.normal(0, sep, (len(TYPES), EMB)))
-            fold = np.arange(photos) % 5; S = {m: np.zeros(photos) for m in M}
-            for f in range(5):
-                s = scores(X[fold != f], y[fold != f], X[fold == f])
-                for m in M: S[m][fold == f] = s[m]
-            D.append([top(S[m], X, y, rng, .1) for m in M])
+            fold = np.arange(photos) % 5; parts = []
+            for f in range(5):              # chaque part est classee seule : les scores de
+                ici = fold == f             # modeles differents ne sont pas comparables
+                s = scores(X[~ici], y[~ici], X[ici])
+                parts.append([top(s[m], X[ici], y[ici], rng, .1) for m in M])
+            D.append(np.mean(parts, 0))
         D = np.array(D); rng = np.random.default_rng(1)
-        for a, b in (("melange", "regles"), ("melange", "comptages")):
+        for a, b in (("comptages", "regles"), ("melange", "regles"), ("melange", "comptages")):
             d = D[:, M.index(a)] - D[:, M.index(b)]; out = []
             for n, t in ((5, 2.13), (10, 1.83), (20, 1.73), (30, 1.70)):
                 z = d[rng.integers(0, pool, (4000, n))]
