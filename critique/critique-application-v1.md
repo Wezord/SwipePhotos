@@ -90,3 +90,36 @@ Différences de `106b46c` à `0519d45`, lues, puis cas rejoués avec les deux sc
 - **Point 3** : « Oublier ces choix », pour un seul type, ne retient pas les moments. Si Android a vidé sa corbeille et que 60 jours ont passé, la dernière copie peut être suggérée. Correction : appeler `_retenirMoments` dans `oublier` comme dans `toutOublier`.
 
 Dans les deux cas, il faut encore le choix de la personne, la relecture et la confirmation du téléphone.
+
+## Relecture des différences, version 0.3.0 (vidéos)
+
+Lu : les différences de `0519d45` à `d8734a0`. Rejoué avec une fausse galerie : les cas des versions 0.2.0 et 0.2.1, une rafale de 14 photos, 619 vidéos en deux demandes (`verifications/surete_application_v030.dart`). Pas essayé : un téléphone, de vraies vidéos, une sauvegarde Google Photos active.
+
+**Avis : ne pas poster tel quel. Corriger d'abord le défaut 1, puis poster.** Il ne supprime rien à tort, mais il bloque l'application dans un usage courant, et il est nouveau dans cette version.
+
+1. **Important : une rafale de plus de 12 photos peut bloquer l'application** (rejoué). Un groupe s'arrête à 12. On en garde une, on met les autres à la corbeille, on les supprime définitivement, puis on continue : le groupe suivant montre 10 photos déjà effacées. Tout choix sur ce groupe échoue ensuite : la liste devient illisible et plus rien ne s'enregistre jusqu'à la relance. Cause : `effacer` retire la photo de `_photos`, mais `_ordre` et `_aVoir` la proposent encore. Sans suppression définitive, le groupe montre aussi des photos déjà à la corbeille, sans blocage ; dans ce cas, déjà présent en 0.2.0, une copie reste bien dans la galerie. Correction : dans `_aVoir`, exclure ce qui est à la corbeille ou absent de `_photos`, avec un test sur 14 photos semblables.
+2. **Mineur : le rappel « lecture impossible » se perd à la fermeture** (lu). Pas bloquant : une vidéo sans aperçu affiché ne part jamais, et une vidéo jamais ouverte n'a de toute façon pas de rappel. Mais l'écran de la corbeille ne le montre jamais, alors que la suppression y est définitive. Correction : l'y afficher et l'enregistrer.
+3. **Mineur : l'écran d'ajout ne dit pas qu'Android peut ne rien demander** (lu). Il dit seulement que le téléphone « peut » demander son accord. Texte proposé : « Si vous avez déjà accepté toutes les photos, votre téléphone ne demandera rien : l'application verra vos vidéos dès que vous touchez Ajouter. »
+
+Ce qui tient :
+
+- Les deux cas de dernière copie sont corrigés (rejoué).
+- Photos et vidéos ne se mélangent pas (lu) : type demandé à Android, liste, corbeille, clés de mémoire et demandes sont séparés.
+- Chaque vidéo passe par la liste, la relecture avec aperçu affiché et la demande de suppression à Android (lu). Un refus laisse tout en place ; après accord, 619 vidéos sur 620 partent et la gardée reste (rejoué).
+- Aucune vidéo n'est lue avant « Ajouter mes vidéos ». « Pas maintenant » est retenu et la proposition ne revient pas ; on peut encore les ajouter depuis « Vos photos » (lu).
+- L'avertissement Google Photos s'affiche avant la demande, pour les photos puis pour les vidéos, tant qu'aucune suppression n'a abouti (lu).
+
+Fusion avec `main` : aucun conflit.
+
+### Vérification de la version 0.3.1
+
+Différences de `d8734a0` à `36efeea`, lues ; tous les cas précédents et trois nouveaux rejoués (`verifications/surete_application_v031.dart`). **Avis : à poster.** Les trois points sont réglés, sans nouveau défaut trouvé. Aucun conflit avec `main`.
+
+- **Rafale de 14** (rejoué) : le second groupe ne montre que les 2 photos restantes, avec ou sans suppression définitive. Les choix s'enregistrent.
+- **Photo reprise de la corbeille** (rejoué) : elle revient parmi les gardées, y compris après une relance, et compte de nouveau comme copie restante.
+- **Dernière copie** (rejoué) : la protection tient dans tous les cas, avec 520 photos en deux demandes.
+- **Choix sans photo ignoré** (lu) : aucune perte cachée trouvée. Partout où une photo sort de `_photos`, son choix est retiré aussi et elle est suivie dans la corbeille. Les photos hors de vue gardent leur choix à part.
+- **Lecture ratée au démarrage** (rejoué) : les photos concernées restent suivies comme à la corbeille, les autres choix sont intacts, et tout se remet en place à l'ouverture suivante.
+- **« Lecture impossible »** (rejoué) : le rappel survit à la fermeture et s'efface après une lecture réussie. Il est affiché aussi avant la suppression définitive (lu).
+
+Reste à essayer sur un vrai téléphone : vraies vidéos, et suppression avec Google Photos actif, en commençant par une seule photo sans importance.
