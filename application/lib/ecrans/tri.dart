@@ -8,6 +8,7 @@ import '../apprentissage.dart';
 import '../carte.dart';
 import '../galerie.dart';
 import '../image_photo.dart';
+import '../langues/textes.dart';
 import '../lecteur.dart';
 import '../tri.dart';
 import 'accueil.dart';
@@ -48,6 +49,7 @@ class _EcranTriState extends State<EcranTri> {
   }
 
   Tri get tri => widget.tri;
+  Textes get t => Textes.de(context);
 
   void _choisir(Photo photo, Offset depart, {required bool supprimer}) {
     if (!tri.choisir(photo, supprimer: supprimer)) return;
@@ -87,21 +89,17 @@ class _EcranTriState extends State<EcranTri> {
             spacing: 12,
             children: [
               Text(
-                'Vous signaler les ${nomType(type)} à supprimer ?',
+                t.questionTitre(type),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
-              Text(
-                'Vous avez écarté ${c.supprimees} ${nomType(type)} sur '
-                '${c.total}. L’application peut vous signaler les suivantes. '
-                'Vous déciderez à chaque fois.',
-              ),
+              Text(t.questionTexte(type, c)),
               FilledButton(
                 onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('Oui, me les signaler'),
+                child: Text(t.questionOui),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Non merci'),
+                child: Text(t.questionNon),
               ),
             ],
           ),
@@ -143,6 +141,14 @@ class _EcranTriState extends State<EcranTri> {
     final photo = tri.courante;
     final liste = tri.liste;
     if (photo == null) return _fini(liste.length);
+    // Cet écran ne défile pas : au-delà, le texte chasserait la photo.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: (MediaQuery.sizeOf(context).height / 500).clamp(1.3, 2),
+      child: Builder(builder: (context) => _photo(context, photo, liste)),
+    );
+  }
+
+  Widget _photo(BuildContext context, Photo photo, List<Photo> liste) {
     final petit = Theme.of(context).textTheme.bodySmall;
     final poidsPhoto = tri.poidsConnu(photo);
     final suivante = tri.suivante;
@@ -159,29 +165,29 @@ class _EcranTriState extends State<EcranTri> {
                   IconButton(
                     onPressed: _mesPhotos,
                     icon: const Icon(Icons.grid_view),
-                    tooltip: 'Vos ${tri.media.noms}',
+                    tooltip: t.vos(tri.media),
                   ),
                   Expanded(
                     child: Column(
                       children: [
                         Text(
                           photo.estVideo
-                              ? titreVideo(photo, poidsPhoto)
+                              ? titreVideo(t, photo, poidsPhoto)
                               : groupe == null
-                              ? jour(photo.date)
-                              : '${groupe.length} photos semblables',
+                              ? t.jour(photo.date)
+                              : t.photosSemblables(groupe.length),
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         Text(
                           groupe != null
-                              ? 'Choisissez celles que vous gardez'
+                              ? t.choisissezGardees
                               : [
                                   if (photo.estVideo)
-                                    jour(photo.date)
+                                    t.jour(photo.date)
                                   else if (poidsPhoto != null && poidsPhoto > 0)
-                                    'environ ${poids(poidsPhoto)}',
-                                  'encore ${tri.restantes} à voir',
+                                    t.environ(poidsPhoto),
+                                  t.encoreAVoir(tri.restantes),
                                 ].join(', '),
                           textAlign: TextAlign.center,
                           style: petit,
@@ -192,7 +198,7 @@ class _EcranTriState extends State<EcranTri> {
                   IconButton(
                     onPressed: tri.peutAnnuler ? tri.annuler : null,
                     icon: const Icon(Icons.undo),
-                    tooltip: 'Annuler le dernier choix',
+                    tooltip: t.annulerDernier,
                   ),
                 ],
               ),
@@ -235,8 +241,7 @@ class _EcranTriState extends State<EcranTri> {
                       Semantics(
                         key: ValueKey('dessus-${photo.id}'),
                         image: true,
-                        label:
-                            '${tri.media.nomMajuscule} du ${jour(photo.date)}',
+                        label: t.mediaDu(tri.media, photo.date),
                         child: Carte(
                           galerie: tri.galerie,
                           photo: photo,
@@ -266,15 +271,11 @@ class _EcranTriState extends State<EcranTri> {
                   child: Text.rich(
                     TextSpan(
                       children: [
-                        const TextSpan(
-                          text: 'Suggestion : supprimer. ',
-                          style: TextStyle(fontWeight: FontWeight.w700),
-                        ),
                         TextSpan(
-                          text:
-                              'Vous avez écarté ${raison.supprimees} '
-                              '${nomType(photo.type)} sur ${raison.total}.',
+                          text: '${t.suggestion} ',
+                          style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
+                        TextSpan(text: t.suggestionRaison(photo.type, raison)),
                       ],
                     ),
                     textAlign: TextAlign.center,
@@ -284,19 +285,13 @@ class _EcranTriState extends State<EcranTri> {
                 alignment: WrapAlignment.center,
                 children: [
                   if (raison != null)
-                    TextButton(
-                      onPressed: _habitudes,
-                      child: const Text('Corriger'),
-                    ),
+                    TextButton(onPressed: _habitudes, child: Text(t.corriger)),
                   if (tri.restantes > 1)
-                    TextButton(
-                      onPressed: tri.passer,
-                      child: const Text('Passer'),
-                    ),
+                    TextButton(onPressed: tri.passer, child: Text(t.passer)),
                   if (tri.partiel)
                     TextButton(
                       onPressed: tri.choisirPhotos,
-                      child: Text('Choisir d’autres ${tri.media.noms}'),
+                      child: Text(t.choisirAutres(tri.media)),
                     ),
                 ],
               ),
@@ -310,7 +305,7 @@ class _EcranTriState extends State<EcranTri> {
                         style: boutonCouleur(rouge),
                         onPressed: () => _bouton(photo, supprimer: true),
                         icon: const Marque(croix: true, couleur: Colors.white),
-                        label: const Text('Supprimer'),
+                        label: Text(t.supprimer),
                       ),
                     ),
                     Expanded(
@@ -318,7 +313,7 @@ class _EcranTriState extends State<EcranTri> {
                         style: boutonCouleur(bleu),
                         onPressed: () => _bouton(photo, supprimer: false),
                         icon: const Marque(croix: false, couleur: Colors.white),
-                        label: const Text('Garder'),
+                        label: Text(t.garder),
                       ),
                     ),
                   ],
@@ -339,7 +334,7 @@ class _EcranTriState extends State<EcranTri> {
       child: nombre == 0
           ? Center(
               child: Text(
-                'Rien n’est supprimé tant que vous n’avez pas confirmé.',
+                t.rienSansConfirmation,
                 textAlign: TextAlign.center,
                 style: petit,
               ),
@@ -348,44 +343,34 @@ class _EcranTriState extends State<EcranTri> {
               children: [
                 Expanded(
                   child: Text(
-                    '${tri.media.nombre(nombre)} à supprimer, '
-                    'environ ${poids(tri.poidsDe(tri.liste))}',
+                    t.listeEnCours(tri.media, nombre, tri.poidsDe(tri.liste)),
                   ),
                 ),
-                TextButton(onPressed: _relire, child: const Text('Vérifier')),
+                TextButton(onPressed: _relire, child: Text(t.verifier)),
               ],
             ),
     ),
   );
 
   Widget _fini(int nombre) => PageMessage(
-    titre: tri.media == Media.video
-        ? 'Vos vidéos sont triées'
-        : 'Tout est trié',
-    textes: [
-      nombre > 0
-          ? 'Il reste à confirmer la suppression de ${tri.media.nombre(nombre)}.'
-          : 'Aucune ${tri.media.nom} n’attend votre avis.',
-    ],
+    titre: t.triFini(tri.media),
+    textes: [t.triFiniTexte(tri.media, nombre)],
     actions: [
       if (nombre > 0)
         FilledButton(
           style: boutonCouleur(rouge),
           onPressed: _relire,
-          child: const Text('Vérifier et supprimer'),
+          child: Text(t.verifierEtSupprimer),
         ),
       if (nombre == 0) PropositionVideos(tri),
       if (tri.partiel)
         TextButton(
           onPressed: tri.choisirPhotos,
-          child: Text('Choisir d’autres ${tri.media.noms}'),
+          child: Text(t.choisirAutres(tri.media)),
         ),
-      TextButton(onPressed: _mesPhotos, child: Text('Vos ${tri.media.noms}')),
+      TextButton(onPressed: _mesPhotos, child: Text(t.vos(tri.media))),
       if (tri.peutAnnuler)
-        TextButton(
-          onPressed: tri.annuler,
-          child: const Text('Annuler le dernier choix'),
-        ),
+        TextButton(onPressed: tri.annuler, child: Text(t.annulerDernier)),
     ],
   );
 }

@@ -18,7 +18,7 @@ Rien n'est supprimé sans relecture ni confirmation du téléphone.
 | Chemin | Contenu |
 |---|---|
 | `README.md` | Présentation et liens vers les documents |
-| `application/` | **Prototype** Android en Flutter, version 0.3.5, photos et vidéos ; carte du code et règles de sûreté dans `application/README.md` |
+| `application/` | **Prototype** Android en Flutter, version 0.3.6, photos et vidéos ; carte du code et règles de sûreté dans `application/README.md` |
 | `securite/rapport-securite.md` | Défauts (1), risques supposés (2), points contrôlés (3), contrôle avant distribution (4), vidéos (5), version 0.3.2 (6), Google Play (7), mesures du lecteur vidéo (8) |
 | `securite/signature.md` | Sauvegarder, redéclarer ou changer la clé de publication, hors du dépôt |
 | `securite/envoyer-sur-google-play.md` | Marche à suivre pour le porteur du projet : clé, compilation, envoi, avec `google-play.ps1` |

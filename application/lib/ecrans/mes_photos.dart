@@ -1,15 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../apparence.dart';
 import '../carte.dart';
 import '../case_photo.dart';
 import '../galerie.dart';
 import '../image_photo.dart';
+import '../langue.dart';
+import '../langues/textes.dart';
 import '../lecteur.dart';
 import '../tri.dart';
 import 'confidentialite.dart';
 import 'corbeille.dart';
 import 'habitudes.dart';
+import 'langue.dart';
 import 'relecture.dart';
 import 'videos.dart';
 
@@ -38,7 +40,7 @@ class EcranMesPhotos extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
                 sliver: SliverToBoxAdapter(
                   child: Text(
-                    'Vidéos gardées',
+                    Textes.de(context).videosGardees,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
@@ -66,7 +68,7 @@ class EcranMesPhotos extends StatelessWidget {
     entouree: true,
     octets: tri.poidsConnu(video),
     icone: const Marque(croix: false),
-    action: 'Supprimer finalement la vidéo du ${jour(video.date)}',
+    action: Textes.de(context).supprimerDu(Media.video, video.date),
     quandTouchee: () => tri.changer(video, supprimer: true),
     quandOuverte: () => lireVideo(
       context,
@@ -79,18 +81,23 @@ class EcranMesPhotos extends StatelessWidget {
   List<Widget> _lignes(BuildContext context, List<Photo> gardees) {
     final liste = tri.liste;
     final corbeille = tri.corbeille;
-    final nom = tri.media.nom;
+    final t = Textes.de(context);
     void ouvrir(Widget ecran) => Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => ecran));
-    Widget ligne(String titre, String detail, [VoidCallback? action]) =>
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(titre, style: Theme.of(context).textTheme.titleMedium),
-          subtitle: Text(detail),
-          trailing: action == null ? null : const Icon(Icons.chevron_right),
-          onTap: action,
-        );
+    Widget ligne(
+      String titre,
+      String detail, [
+      VoidCallback? action,
+      IconData? icone,
+    ]) => ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: icone == null ? null : Icon(icone),
+      title: Text(titre, style: Theme.of(context).textTheme.titleMedium),
+      subtitle: Text(detail),
+      trailing: action == null ? null : const Icon(Icons.chevron_right),
+      onTap: action,
+    );
     final reste = tri.restantes;
     // Avec un accès partiel, aucune vidéo n'a peut-être été choisie.
     final vide =
@@ -99,41 +106,40 @@ class EcranMesPhotos extends StatelessWidget {
         tri.media == Media.video &&
         gardees.isEmpty;
     return [
-      Text(
-        'Vos ${tri.media.noms}',
-        style: Theme.of(context).textTheme.headlineLarge,
-      ),
+      Text(t.vos(tri.media), style: Theme.of(context).textTheme.headlineLarge),
       const SizedBox(height: 16),
       ligne(
-        'À vérifier',
+        t.aVerifier,
         liste.isEmpty
-            ? 'Aucune $nom dans votre liste'
-            : '${tri.media.nombre(liste.length)}, environ '
-                  '${poids(tri.poidsDe(liste))}, encore sur votre téléphone',
+            ? t.listeVide(tri.media)
+            : t.listeAVerifier(tri.media, liste.length, tri.poidsDe(liste)),
         liste.isEmpty ? null : () => ouvrir(EcranRelecture(tri)),
       ),
       ligne(
-        'Dans la corbeille',
+        t.dansLaCorbeille,
         corbeille.isEmpty
-            ? 'Aucune $nom'
-            : '${tri.media.nombre(corbeille.length)}, environ '
-                  '${poids(tri.poidsDe(corbeille))}. Pour reprendre une $nom '
-                  'ou rendre la place',
+            ? t.corbeilleSansRien(tri.media)
+            : t.corbeilleContenu(
+                tri.media,
+                corbeille.length,
+                tri.poidsDe(corbeille),
+              ),
         () => ouvrir(EcranCorbeille(tri)),
       ),
       if (AccesVideos.de(context) case final v when v.octetsLiberes > 0)
-        ligne('Place libérée', v.totalLibere),
+        ligne(
+          t.placeLiberee,
+          t.libereEnTout(v.octetsLiberes, ensemble: v.ensemble),
+        ),
       const Divider(height: 32),
       if (tri.media == Media.video) ...[
         ligne(
           vide
-              ? 'Aucune vidéo à trier'
+              ? t.aucuneVideoATrier
               : reste == 0
-              ? 'Toutes vos vidéos sont triées'
-              : 'Continuer le tri',
-          reste == 0
-              ? 'Aucune vidéo n’attend votre avis'
-              : '${tri.media.nombre(reste)} à voir, les plus lourdes d’abord',
+              ? t.videosTriees
+              : t.continuerTri,
+          reste == 0 ? t.aucuneVideoEnAttente : t.videosAVoir(reste),
           reste == 0 ? null : () => ouvrirVideos(context, depuisLaListe: true),
         ),
         if (reste > 0)
@@ -158,21 +164,30 @@ class EcranMesPhotos extends StatelessWidget {
           ),
         if (tri.partiel)
           ligne(
-            'Choisir d’autres vidéos',
-            'L’application voit seulement les vidéos choisies',
+            t.choisirAutres(tri.media),
+            t.videosChoisies,
             tri.choisirPhotos,
           ),
       ] else ...[
         _versLesVideos(context, ligne, ouvrir),
         // Les vidéos n'ont pas de suggestions, donc pas d'habitudes.
         ligne(
-          'Vos habitudes',
-          'Ce que l’application a retenu de vos choix',
+          t.habitudes,
+          t.habitudesDetail,
           () => ouvrir(EcranHabitudes(tri)),
         ),
+        // Une icône : à retrouver même sans comprendre la langue affichée.
         ligne(
-          'Confidentialité',
-          'Ce que l’application lit et garde',
+          t.langue,
+          AccesLangue.de(context).code == null
+              ? '${t.langueDuTelephone} (${t.nom})'
+              : t.nom,
+          () => ouvrir(const EcranLangue()),
+          Icons.language,
+        ),
+        ligne(
+          t.confidentialite,
+          t.confidentialiteDetail,
           () => ouvrir(const EcranConfidentialite()),
         ),
       ],
@@ -184,27 +199,26 @@ class EcranMesPhotos extends StatelessWidget {
     Widget Function(String, String, [VoidCallback?]) ligne,
     void Function(Widget) ouvrir,
   ) {
+    final t = Textes.de(context);
     final videos = AccesVideos.de(context);
     final tri = videos.tri;
     if (!videos.ajoutees) {
       return ligne(
-        'Ajouter mes vidéos',
-        'Souvent plus lourdes que les photos',
+        t.ajouterVideos,
+        t.videosPlusLourdes,
         () => ouvrirVideos(context),
       );
     }
     if (tri.etat != Etat.pret) {
       return ligne(
-        'Vos vidéos',
-        tri.etat == Etat.demarrage ? 'Chargement…' : 'Pas accessibles',
+        t.vos(Media.video),
+        tri.etat == Etat.demarrage ? t.chargement : t.pasAccessibles,
         () => ouvrirVideos(context),
       );
     }
     return ligne(
-      'Vos vidéos',
-      tri.restantes > 0
-          ? '${tri.media.nombre(tri.restantes)} à voir'
-          : 'Aucune à voir',
+      t.vos(Media.video),
+      t.videosRestantes(tri.restantes),
       () => ouvrir(EcranMesPhotos(tri)),
     );
   }

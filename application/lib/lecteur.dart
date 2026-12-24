@@ -4,6 +4,7 @@ import 'package:video_player/video_player.dart';
 import 'apparence.dart';
 import 'carte.dart';
 import 'galerie.dart';
+import 'langues/textes.dart';
 import 'tri.dart';
 
 /// Ouvre [video] dans le lecteur. Avec [choisir], on peut décider sur place :
@@ -128,6 +129,8 @@ class _EcranLecteurState extends State<EcranLecteur>
     await _jouer(l);
   }
 
+  Textes get t => Textes.de(context);
+
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: fondPleinEcran,
@@ -138,10 +141,10 @@ class _EcranLecteurState extends State<EcranLecteur>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            titreVideo(widget.video, widget.octets),
+            titreVideo(t, widget.video, widget.octets),
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
           ),
-          Text(jour(widget.video.date), style: const TextStyle(fontSize: 14)),
+          Text(t.jour(widget.video.date), style: const TextStyle(fontSize: 14)),
         ],
       ),
     ),
@@ -161,7 +164,7 @@ class _EcranLecteurState extends State<EcranLecteur>
                         style: boutonCouleur(supprimer ? rouge : bleu),
                         onPressed: () => Navigator.of(context).pop(supprimer),
                         icon: Marque(croix: supprimer, couleur: Colors.white),
-                        label: Text(supprimer ? 'Supprimer' : 'Garder'),
+                        label: Text(supprimer ? t.supprimer : t.garder),
                       ),
                     ),
                 ],
@@ -202,7 +205,7 @@ class _EcranLecteurState extends State<EcranLecteur>
                     color: Colors.white,
                     onPressed: () => _basculer(lecteur),
                     icon: Icon(v.isPlaying ? Icons.pause : Icons.play_arrow),
-                    tooltip: v.isPlaying ? 'Pause' : 'Lire',
+                    tooltip: v.isPlaying ? t.pause : t.lire,
                   ),
                   Expanded(
                     child: Slider(
@@ -227,7 +230,7 @@ class _EcranLecteurState extends State<EcranLecteur>
                     icon: Icon(
                       v.volume > 0 ? Icons.volume_up : Icons.volume_off,
                     ),
-                    tooltip: v.volume > 0 ? 'Couper le son' : 'Activer le son',
+                    tooltip: v.volume > 0 ? t.couperSon : t.activerSon,
                   ),
                 ],
               ),
@@ -244,14 +247,12 @@ class _Echec extends StatelessWidget {
   const _Echec();
 
   @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.all(24),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(24),
     child: Text(
-      'Lecture impossible ici : vous n’avez pas pu voir cette vidéo. Elle est '
-      'peut-être abîmée, ou stockée en ligne. Regardez-la dans votre galerie '
-      'avant de la supprimer.',
+      Textes.de(context).lectureImpossible,
       textAlign: TextAlign.center,
-      style: TextStyle(color: Colors.white),
+      style: const TextStyle(color: Colors.white),
     ),
   );
 }
@@ -268,9 +269,7 @@ class RappelIllisibles extends StatelessWidget {
     final n = lot.where(tri.illisible).length;
     if (n == 0) return const SizedBox.shrink();
     return Text(
-      '${tri.media.nombre(n)} : lecture impossible ici, vous ne '
-      '${n > 1 ? 'les avez pas vues' : 'l’avez pas vue'}. Regardez dans votre '
-      'galerie avant de supprimer.',
+      Textes.de(context).videosPasVues(tri.media, n),
       textAlign: TextAlign.center,
       style: const TextStyle(fontWeight: FontWeight.w700),
     );

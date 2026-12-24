@@ -5,11 +5,13 @@ import 'apparence.dart';
 import 'ecrans/accueil.dart';
 import 'ecrans/videos.dart';
 import 'galerie.dart';
+import 'langue.dart';
+import 'langues/textes.dart';
 import 'memoire.dart';
 import 'tri.dart';
 import 'videos.dart';
 
-void main() {
+Future<void> main() async {
   // Les messages d'erreur peuvent citer une photo : rien dans le journal du
   // téléphone une fois l'application publiée.
   if (kReleaseMode) debugPrint = (_, {wrapWidth}) {};
@@ -19,14 +21,18 @@ void main() {
     GalerieTelephone(Media.video),
     MemoireTelephone('videos_'),
   );
-  runApp(Application(photos, Videos(photos, videos)));
+  final langue = Langue.telephone();
+  // Avant le premier écran, pour ne pas l'afficher dans une autre langue.
+  await langue.demarrer();
+  runApp(Application(photos, Videos(photos, videos), langue));
 }
 
 class Application extends StatefulWidget {
-  const Application(this.tri, this.videos, {super.key});
+  const Application(this.tri, this.videos, this.langue, {super.key});
 
   final Tri tri;
   final Videos videos;
+  final Langue langue;
 
   @override
   State<Application> createState() => _ApplicationState();
@@ -59,13 +65,29 @@ class _ApplicationState extends State<Application> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: nomApplication,
-    debugShowCheckedModeBanner: false,
-    theme: theme(Brightness.light),
-    darkTheme: theme(Brightness.dark),
-    // Au-dessus de toutes les pages, pour qu'elles le trouvent.
-    builder: (_, page) => AccesVideos(widget.videos, child: page!),
-    home: EcranSelonEtat(widget.tri, accueil: EcranAccueil(widget.tri)),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.langue,
+    builder: (context, _) => MaterialApp(
+      title: nomApplication,
+      debugShowCheckedModeBanner: false,
+      locale: widget.langue.locale,
+      // La première sert aux téléphones réglés dans une langue que l'on n'a pas.
+      supportedLocales: {
+        Locale(langueParDefaut.code),
+        for (final l in langues) Locale(l.code),
+      },
+      localizationsDelegates: const [
+        ChargeurTextes(),
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      theme: theme(Brightness.light),
+      darkTheme: theme(Brightness.dark),
+      // Au-dessus de toutes les pages, pour qu'elles le trouvent.
+      builder: (_, page) => AccesLangue(
+        widget.langue,
+        child: AccesVideos(widget.videos, child: page!),
+      ),
+      home: EcranSelonEtat(widget.tri, accueil: EcranAccueil(widget.tri)),
+    ),
   );
 }
