@@ -1,0 +1,49 @@
+1) Precision des 10 % de photos les mieux classees (hors visages et favoris)
+utilisateur  separation  swipes     regles  comptages    complet    melange
+typique             6.4      20        73%        75%        76%        74%
+typique             6.4     100        74%        74%        78%        78%
+typique             6.4     400        74%        74%        80%        80%
+typique             3.2      20        73%        75%        75%        73%
+typique             3.2     100        74%        74%        76%        76%
+typique             3.2     400        74%        74%        78%        78%
+typique             1.6      20        73%        75%        74%        72%
+typique             1.6     100        74%        74%        75%        75%
+typique             1.6     400        74%        74%        76%        76%
+atypique            6.4      20        46%        49%        58%        63%
+atypique            6.4     100        47%        54%        71%        72%
+atypique            6.4     400        46%        55%        76%        76%
+atypique            3.2      20        46%        49%        51%        54%
+atypique            3.2     100        47%        54%        62%        63%
+atypique            3.2     400        46%        55%        69%        69%
+atypique            1.6      20        46%        49%        48%        50%
+atypique            1.6     100        47%        54%        56%        56%
+atypique            1.6     400        46%        55%        59%        59%
+varies              6.4      20        69%        74%        75%        74%
+varies              6.4     100        71%        76%        79%        78%
+varies              6.4     400        70%        77%        80%        80%
+varies              3.2      20        69%        74%        74%        73%
+varies              3.2     100        71%        76%        76%        76%
+varies              3.2     400        70%        77%        78%        78%
+varies              1.6      20        69%        74%        73%        72%
+varies              1.6     100        71%        76%        74%        74%
+varies              1.6     400        70%        77%        76%        76%
+
+
+2) Essai sur 300 photos tirees au hasard par personne, gouts varies
+Chance de conclure que l'ecart est positif (borne basse a 95 % > 0)
+separation              ecart mesure  moyenne   5 pers.  10 pers.  20 pers.  30 pers.
+       6.4          melange - regles      +9%       35%       66%       92%       99%
+       6.4       melange - comptages      +7%       43%       76%       97%      100%
+       3.2          melange - regles      +6%       19%       37%       65%       82%
+       3.2       melange - comptages      +5%       24%       45%       73%       88%
+       1.6          melange - regles      +4%       11%       18%       32%       44%
+       1.6       melange - comptages      +2%       12%       20%       34%       45%
+
+
+3) Acceptations par habitude, gouts varies, swipes 200 a 400
+ habitude  poids suggestion  acceptees  vraiment a supprimer  part suggeree
+       0%               1.0        83%                   83%            57%
+       0%               0.3        82%                   82%            55%
+      30%               1.0        87%                   81%            61%
+      30%               0.3        87%                   81%            62%
+
