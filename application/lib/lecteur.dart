@@ -57,6 +57,7 @@ class _EcranLecteurState extends State<EcranLecteur>
     with WidgetsBindingObserver {
   VideoPlayerController? _lecteur;
   bool _echec = false;
+  bool _quittee = false;
 
   /// Une vidéo gardée en ligne ou abîmée peut ne jamais répondre.
   static const _attente = Duration(seconds: 20);
@@ -77,7 +78,8 @@ class _EcranLecteurState extends State<EcranLecteur>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) _lecteur?.pause();
+    _quittee = state != AppLifecycleState.resumed;
+    if (_quittee) _lecteur?.pause();
   }
 
   Future<void> _ouvrir() async {
@@ -91,12 +93,16 @@ class _EcranLecteurState extends State<EcranLecteur>
       setState(() => _lecteur = lecteur);
       lecteur.addListener(_surveiller);
       await lecteur.setVolume(0);
-      await lecteur.play();
+      // Prête alors que l'application est quittée : la personne lancera la
+      // lecture à son retour.
+      if (!_quittee) await lecteur.play();
       if (mounted && !_echec) widget.quandLue?.call(true);
     } on Object catch (e) {
       debugPrint('Lecture impossible : $e');
-      if (_lecteur == null) await lecteur?.dispose();
+      // Prévenir d'abord : si le lecteur du téléphone n'a pas pu être créé, sa
+      // fermeture n'aboutit jamais.
       _echouer();
+      if (_lecteur == null) await lecteur?.dispose();
     }
   }
 
