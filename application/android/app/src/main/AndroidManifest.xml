@@ -18,7 +18,7 @@
 
     <application
         android:label="Photolège"
-        android:name="${applicationName}"
+        android:name=".SansMesures"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/aucune_copie"
         android:icon="@mipmap/ic_launcher">

@@ -10,6 +10,14 @@ void main() {
     'android/app/src/main/AndroidManifest.xml',
   ).readAsStringSync();
 
+  test('le lecteur de vidéos ne transmet pas de mesures à Android', () {
+    expect(manifeste, contains('android:name=".SansMesures"'));
+    final code = File(
+      'android/app/src/main/kotlin/io/github/wezord/swipe_photos/SansMesures.kt',
+    ).readAsStringSync();
+    expect(code, contains('Context.MEDIA_METRICS_SERVICE) null'));
+  });
+
   test('le même nom sous l’icône et dans l’application', () {
     expect(manifeste, contains('android:label="$nomApplication"'));
   });

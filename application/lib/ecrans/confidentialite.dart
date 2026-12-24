@@ -50,14 +50,7 @@ class EcranConfidentialite extends StatelessWidget {
     ),
     (
       'Ce qui est partagé',
-      [
-        'L’application n’envoie rien, ni à nous ni à d’autres.',
-        'Quand vous regardez une vidéo, le lecteur transmet à Android des '
-            'mesures techniques, par exemple si la lecture a échoué. Si vous '
-            'partagez avec Google les données d’utilisation et de diagnostic '
-            'de votre téléphone, Google peut les recueillir. La vidéo '
-            'elle-même n’est pas envoyée.',
-      ],
+      ['L’application n’envoie rien, ni à nous ni à d’autres.'],
     ),
     (
       'Durée et effacement',
