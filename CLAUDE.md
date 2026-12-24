@@ -18,6 +18,7 @@ Rien n'est supprimé sans relecture ni confirmation du téléphone.
 | Chemin | Contenu |
 |---|---|
 | `README.md` | Présentation et liens vers les documents |
+| `application/` | **Prototype** Android en Flutter ; carte du code et règles de sûreté dans `application/README.md` |
 | `ingenieur/architecture.md` | Contraintes des systèmes (2), technologie (3), structure (4), apprentissage (5), étapes (6) |
 | `ingenieur/simulation/` | Simulations de l'apprentissage et des doublons, sur données synthétiques |
 | `design/fiche-design.md` | Parcours (2), calcul de la place (3), suggestions (4), identité visuelle (5), règles de développement (6), à reprendre par l'ingénieur (9) |
@@ -25,16 +26,17 @@ Rien n'est supprimé sans relecture ni confirmation du téléphone.
 | `marketing/etude-marketing.md` | Concurrents (3), positionnement (5), demandes au produit (6), prix (7), lancement (8), mesures (9) |
 | `marketing/inspirations.md` | Idées reprises d'applications connues (2, 3), effets sur le produit (4), nom (8) |
 | `marketing/fiche-store.md` | Ébauche de la fiche Google Play, nom provisoire |
+| `critique/critique-application-v1.md` | Sûreté du prototype : défauts, corrections vérifiées, avis |
 | `critique/critique-v3-marche.md` | Marketing face au marché : critiques par gravité (2), faits à corriger (3) |
 | `critique/test-public-simule.md` | Maquette v4 essayée par six profils simulés : défauts par gravité |
 | `critique/critique-v2.md` | Points techniques à régler avant les suggestions (2) |
 | `critique/critique-v1.md` | Première critique, historique |
-| `critique/verifications/` | Scripts qui contrôlent les simulations et les données des stores |
+| `critique/verifications/` | Scripts qui contrôlent les simulations, les données des stores et la sûreté du prototype |
 | `candide/retour-candide.md` | Retour d'un regard neuf sur la maquette |
 | `candide/retour-fiche-store.md` | Regard neuf sur la fiche de store |
 | `candide/retour-essais-maquette.md` | Maquette essayée par quatre personnes simulées : corrections par importance |
 
-Les numéros renvoient aux sections `## N.` des documents. Le prototype est en cours sur la branche `ingenieur`.
+Les numéros renvoient aux sections `## N.` des documents. Le développement du prototype continue sur la branche `ingenieur`.
 
 ## Économiser les tokens
 
