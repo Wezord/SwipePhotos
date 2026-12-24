@@ -956,6 +956,52 @@ void main() {
       expect((bilan.nombre, bilan.dernieres), (1, 1));
     });
 
+    for (final sort in ['à la corbeille', 'effacées', 'reprises']) {
+      test('rafale de 14, les 11 premières $sort', () async {
+        await serie([for (var i = 0; i < 14; i++) 1]);
+        final un = tri.groupe!;
+        expect(un, hasLength(12));
+        tri.choisirGroupe(un, {un.first.id});
+        await toutSupprimer();
+        final parties = tri.corbeille;
+        expect(parties, hasLength(11));
+        if (sort == 'effacées') await tri.effacer(parties);
+        if (sort == 'reprises') await tri.restaurer(parties);
+        // Recalcule tout ce qui dépend des voisines.
+        tri.toutOublier();
+        await pumpEventQueue();
+        final deux = tri.groupe!;
+        expect(deux, hasLength(2));
+        expect(ids(deux).toSet().intersection(ids(un).toSet()), isEmpty);
+        expect(tri.choisirGroupe(deux, {deux.first.id}), isTrue);
+        expect(ids(tri.liste), [deux.last.id]);
+        expect(tri.gardees, isNotEmpty);
+        expect(await tri.reessayer(), isTrue);
+        expect((await toutSupprimer()).nombre, 1);
+        expect(tri.courante, isNull);
+      });
+    }
+
+    test('un choix sur une photo disparue ne bloque rien', () async {
+      await serie([1, 2, 3]);
+      final p = tri.courante!;
+      tri.choisir(p, supprimer: true);
+      await toutSupprimer();
+      // Le téléphone ne répond plus : on ne sait pas où elle est.
+      galerie.illisible = true;
+      tri = nouveau();
+      galerie.contenu = [...galerie.contenu, p];
+      await tri.demarrer();
+      expect(ids(tri.corbeille), [p.id]);
+      expect(tri.restantes, 2);
+      while (tri.courante != null) {
+        expect(tri.courante!.id, isNot(p.id));
+        swipe(true);
+      }
+      expect(tri.liste, hasLength(2));
+      expect(await tri.reessayer(), isTrue);
+    });
+
     test('supprimer la photo gardée après ses copies : prévenir', () async {
       await serie([1, 1, 1]);
       tri.choisirGroupe(tri.groupe!, {'1'});

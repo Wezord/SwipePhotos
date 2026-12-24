@@ -167,6 +167,10 @@ class _EcranCorbeilleState extends State<EcranCorbeille> {
                         'récupérer ces ${tri.media.nom}s.',
                       ),
                       const SizedBox(height: 12),
+                      if (vues.any(tri.illisible)) ...[
+                        RappelIllisibles(tri, vues),
+                        const SizedBox(height: 12),
+                      ],
                       OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size.fromHeight(54),

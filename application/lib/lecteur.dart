@@ -22,7 +22,7 @@ Future<void> lireVideo(
         video,
         octets: tri.poidsConnu(video),
         avecChoix: choisir != null,
-        quandIllisible: () => tri.noterIllisible(video),
+        quandLue: (reussie) => tri.noterLecture(video, reussie: reussie),
       ),
     ),
   );
@@ -38,14 +38,16 @@ class EcranLecteur extends StatefulWidget {
     super.key,
     this.octets,
     this.avecChoix = false,
-    this.quandIllisible,
+    this.quandLue,
   });
 
   final Galerie galerie;
   final Photo video;
   final int? octets;
   final bool avecChoix;
-  final VoidCallback? quandIllisible;
+
+  /// Vrai quand la lecture commence, faux si elle échoue.
+  final void Function(bool reussie)? quandLue;
 
   @override
   State<EcranLecteur> createState() => _EcranLecteurState();
@@ -90,6 +92,7 @@ class _EcranLecteurState extends State<EcranLecteur>
       lecteur.addListener(_surveiller);
       await lecteur.setVolume(0);
       await lecteur.play();
+      if (mounted && !_echec) widget.quandLue?.call(true);
     } on Object catch (e) {
       debugPrint('Lecture impossible : $e');
       if (_lecteur == null) await lecteur?.dispose();
@@ -104,7 +107,7 @@ class _EcranLecteurState extends State<EcranLecteur>
   void _echouer() {
     if (!mounted || _echec) return;
     setState(() => _echec = true);
-    widget.quandIllisible?.call();
+    widget.quandLue?.call(false);
   }
 
   Future<void> _basculer(VideoPlayerController l) async {
@@ -243,4 +246,25 @@ class _Echec extends StatelessWidget {
       style: TextStyle(color: Colors.white),
     ),
   );
+}
+
+/// Rappelle, avant une suppression, que des vidéos n'ont pas pu être vues.
+class RappelIllisibles extends StatelessWidget {
+  const RappelIllisibles(this.tri, this.lot, {super.key});
+
+  final Tri tri;
+  final List<Photo> lot;
+
+  @override
+  Widget build(BuildContext context) {
+    final n = lot.where(tri.illisible).length;
+    if (n == 0) return const SizedBox.shrink();
+    return Text(
+      '${tri.media.nombre(n)} : lecture impossible ici, vous ne '
+      '${n > 1 ? 'les avez pas vues' : 'l’avez pas vue'}. Regardez dans votre '
+      'galerie avant de supprimer.',
+      textAlign: TextAlign.center,
+      style: const TextStyle(fontWeight: FontWeight.w700),
+    );
+  }
 }

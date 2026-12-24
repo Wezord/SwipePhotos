@@ -87,6 +87,9 @@ class Tri extends ChangeNotifier {
   final _sources = <Source>[];
 
   final _choix = <String, bool>{}; // identifiant -> à supprimer
+
+  /// Les photos de la galerie, par identifiant. Celles qui partent à la
+  /// corbeille en sortent aussitôt : plus rien ne peut les proposer.
   final _photos = <String, Photo>{};
   final _historique = <List<Place>>[];
   final _poids = <String, int>{};
@@ -148,14 +151,14 @@ class Tri extends ChangeNotifier {
   /// La liste d'attente, dans l'ordre des choix.
   List<Photo> get liste => [
     for (final c in _choix.entries)
-      if (c.value) _photos[c.key]!,
+      if (c.value) ?_photos[c.key],
   ];
 
   /// Ce que l'on a choisi de garder et que l'on voit encore, dans l'ordre du
   /// tri.
   List<Photo> get gardees => [
     for (final c in _choix.entries)
-      if (!c.value) _photos[c.key]!,
+      if (!c.value) ?_photos[c.key],
   ]..sort(_ordrePassage);
 
   /// Les prochaines à trier, pour un aperçu.
@@ -163,10 +166,16 @@ class Tri extends ChangeNotifier {
       [..._paquet.map((p) => p.photo), ..._reste].take(n).toList();
 
   /// Vidéos que le lecteur n'a pas pu lire : la personne ne les a pas vues.
+  /// Par empreinte, et gardé à la fermeture.
   final _illisibles = <String>{};
-  bool illisible(Photo p) => _illisibles.contains(p.version);
-  void noterIllisible(Photo p) {
-    if (_illisibles.add(p.version)) notifyListeners();
+  bool illisible(Photo p) => _illisibles.contains(p.empreinte);
+  void noterLecture(Photo p, {required bool reussie}) {
+    final change = reussie
+        ? _illisibles.remove(p.empreinte)
+        : _illisibles.add(p.empreinte);
+    if (!change) return;
+    _enregistrer();
+    notifyListeners();
   }
 
   /// Au moins une suppression a abouti. D'ici là, on prévient qu'un service de
@@ -436,6 +445,7 @@ class Tri extends ChangeNotifier {
     final suivies = {
       ..._ailleurs.keys,
       ..._copies.keys,
+      ..._illisibles,
       for (final c in _habitudes.choix) c.id,
     }.where((e) => e.contains('|') && !connues.contains(e)).toSet();
     _disparues.removeWhere((e, _) => !suivies.contains(e));
@@ -451,6 +461,7 @@ class Tri extends ChangeNotifier {
     anciennes.forEach(_ailleurs.remove);
     anciennes.forEach(_disparues.remove);
     anciennes.forEach(_copies.remove);
+    anciennes.forEach(_illisibles.remove);
     _habitudes.anonymiser(anciennes);
   }
 
@@ -535,7 +546,8 @@ class Tri extends ChangeNotifier {
     return pleines.first;
   }
 
-  bool _aVoir(Photo p) => !_choix.containsKey(p.id);
+  bool _aVoir(Photo p) =>
+      _photos.containsKey(p.id) && !_choix.containsKey(p.id);
 
   /// Au-delà, on ne compare plus : des milliers de photos transférées d'un
   /// ancien téléphone peuvent avoir la même date.
@@ -860,7 +872,7 @@ class Tri extends ChangeNotifier {
       _oublierDisparues();
       _reste = [
         for (final p in photos)
-          if (!_choix.containsKey(p.id)) p,
+          if (_aVoir(p)) p,
       ];
       if (media == Media.video) {
         // Tous les poids d'abord : ils décident de l'ordre. Relus à chaque
@@ -897,6 +909,10 @@ class Tri extends ChangeNotifier {
           _disparues[photo] = DateTime.fromMillisecondsSinceEpoch(ms);
         }
       }
+    }
+    _illisibles.clear();
+    if (json case {'illisibles': final List illisibles}) {
+      _illisibles.addAll(illisibles.whereType<String>());
     }
     _momentsRetenus.clear();
     if (json case {'moments': final List moments}) {
@@ -950,6 +966,10 @@ class Tri extends ChangeNotifier {
       switch (lieux[photo]!) {
         case Lieu.corbeille || Lieu.inconnu:
           _corbeille.add(photo);
+          // Dans le doute, elle n'est pas aussi proposée au tri.
+          if (_photos[photo.id]?.empreinte == photo.empreinte) {
+            _photos.remove(photo.id);
+          }
         case Lieu.galerie || Lieu.changee:
           // Revenue dans la galerie : elle a été reprise, donc gardée. Si la
           // demande avait été interrompue, impossible de savoir : à retrier.
@@ -1091,12 +1111,14 @@ class Tri extends ChangeNotifier {
               nombre++;
               octets += _poids[photo.id] ?? 0;
               _choix.remove(photo.id);
+              _photos.remove(photo.id);
               _corbeille.add(photo);
             case Lieu.inconnu:
               // Le système a accepté : on la suit comme partie, et le prochain
               // démarrage revérifiera.
               incertaines++;
               _choix.remove(photo.id);
+              _photos.remove(photo.id);
               _corbeille.add(photo);
             case Lieu.galerie || Lieu.changee:
               // Toujours là : elle reste dans la liste.
@@ -1171,8 +1193,6 @@ class Tri extends ChangeNotifier {
       {Lieu.absente},
       (photo) {
         octetsLiberes += _poids[photo.id] ?? 0;
-        // Sinon elle passerait encore pour une copie qui reste.
-        _photos.removeWhere((_, p) => p.empreinte == photo.empreinte);
         if (photo.type.suggerable) {
           _momentsRetenus.add(_moment(photo.date.millisecondsSinceEpoch));
         }
@@ -1266,7 +1286,7 @@ class Tri extends ChangeNotifier {
 
   Map<String, bool> _choixAEcrire() => {
     ..._ailleurs,
-    for (final c in _choix.entries) _photos[c.key]!.empreinte: c.value,
+    for (final c in _choix.entries) ?_photos[c.key]?.empreinte: c.value,
   };
 
   Map<String, Object> _corbeilleAEcrire() {
@@ -1287,6 +1307,7 @@ class Tri extends ChangeNotifier {
           e.key: e.value.millisecondsSinceEpoch,
       },
       'moments': [..._momentsRetenus],
+      'illisibles': [..._illisibles],
       'copies': {..._copies},
     };
   }

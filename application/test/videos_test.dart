@@ -247,10 +247,12 @@ void main() {
       ['v3'],
     ]);
     expect(galeriePhotos.demandes, hasLength(1));
-    // Pas de nouvelle proposition après des vidéos.
-    expect(find.textContaining('Et vos vidéos ?'), findsNothing);
-    await t.tap(find.text('Continuer'));
+    await t.tap(find.textContaining('Voir la corbeille'));
     await images(t);
+    expect(find.textContaining('vous ne l’avez pas vue'), findsOneWidget);
+    await t.pageBack();
+    await images(t);
+    // Pas de nouvelle proposition après des vidéos.
     expect(find.textContaining('90,0\u00a0Mo'), findsOneWidget);
 
     // Garder depuis le lecteur, puis changer d'avis dans « Vos vidéos ».
@@ -331,6 +333,24 @@ void main() {
       findsOneWidget,
     );
     await t.scrollUntilVisible(find.textContaining('Google Photos'), 300);
+  });
+
+  test('« lecture impossible » survit à la fermeture', () async {
+    await tri.demarrer();
+    final v = tri.courante!;
+    tri.noterLecture(v, reussie: false);
+    tri.choisir(v, supprimer: true);
+    await tri.supprimer(tri.liste);
+    for (var i = 0; i < 2; i++) {
+      ouvrir();
+      await tri.demarrer();
+      expect(tri.illisible(tri.corbeille.single), isTrue);
+    }
+    tri.noterLecture(tri.corbeille.single, reussie: true);
+    await tri.reessayer();
+    ouvrir();
+    await tri.demarrer();
+    expect(tri.illisible(tri.corbeille.single), isFalse);
   });
 
   test('durées', () {

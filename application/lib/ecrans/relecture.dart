@@ -204,15 +204,7 @@ class _EcranRelectureState extends State<EcranRelecture> {
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
-                  if (liste.where(tri.illisible).length case final k when k > 0)
-                    Text(
-                      '${tri.media.nombre(k)} : lecture impossible ici, vous '
-                      'ne ${k > 1 ? 'les' : 'l’'}${k > 1 ? ' ' : ''}avez pas '
-                      'vue${k > 1 ? 's' : ''}. Regardez dans votre galerie '
-                      'avant de supprimer.',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
+                  if (liste.any(tri.illisible)) RappelIllisibles(tri, liste),
                   if (cachees > 0)
                     Text(
                       '${tri.media.nombre(cachees)} pas encore affichées : elles ne '

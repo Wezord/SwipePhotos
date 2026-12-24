@@ -41,7 +41,7 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 14. Les aperçus gardés par l'application sont effacés à l'ouverture et après une suppression définitive.
 15. 90 jours après la disparition d'une photo, ses choix perdent son identité. Les comptages restent, ainsi que l'heure des suppressions à deux minutes près, pour ne jamais suggérer une dernière copie. « Tout oublier » suit la même règle.
 16. Photos et vidéos ont chacune leur liste, leur corbeille et leur mémoire : une demande ne mélange jamais les deux. Aucune vidéo n'est lue avant « Ajouter mes vidéos », car Android accorde les vidéos sans rien demander à qui a déjà accepté les photos. Aucune suggestion sur les vidéos.
-17. Une vidéo que le lecteur n'a pas pu lire est signalée dans la relecture, jusqu'à la fermeture de l'application.
+17. Une vidéo que le lecteur n'a pas pu lire est signalée dans la relecture et dans la corbeille.
 18. Avant la première suppression réussie de photos, puis de vidéos, l'application prévient qu'un service comme Google Photos peut supprimer aussi sa copie.
 
 ## Lancer

@@ -40,7 +40,7 @@ class EcranConfidentialite extends StatelessWidget {
         'Vos choix, avec l’identifiant, la date et les dimensions de chaque '
             'photo ou vidéo ; ce qu’elle a retenu de vos habitudes ; les photos '
             'semblables que vous avez triées ensemble ; la liste de ce qu’elle '
-            'a mis à la corbeille ; votre réponse sur l’ajout des vidéos.',
+            'a mis à la corbeille ; les vidéos qu’elle n’a pas pu lire ; votre réponse sur l’ajout des vidéos.',
         'Des aperçus temporaires, effacés à l’ouverture de l’application et '
             'après une suppression définitive.',
         'Tout cela se trouve dans l’espace privé de l’application, sans être '
@@ -50,18 +50,29 @@ class EcranConfidentialite extends StatelessWidget {
     ),
     (
       'Ce qui est partagé',
-      ['Rien. L’application n’envoie aucune donnée, ni à nous ni à d’autres.'],
+      [
+        'L’application n’envoie rien, ni à nous ni à d’autres.',
+        'Quand vous regardez une vidéo, le lecteur transmet à Android des '
+            'mesures techniques, par exemple si la lecture a échoué. Si vous '
+            'partagez avec Google les données d’utilisation et de diagnostic '
+            'de votre téléphone, Google peut les recueillir. La vidéo '
+            'elle-même n’est pas envoyée.',
+      ],
     ),
     (
       'Durée et effacement',
       [
         'Quand une photo ou une vidéo a disparu du téléphone depuis 90 jours, '
-            'ses choix ne permettent plus de l’identifier. Restent des totaux '
+            'ses choix ne permettent plus de l’identifier. Si l’application '
+            'l’a mise à la corbeille, comptez environ cinq mois après ce '
+            'moment. Le nettoyage se fait à l’ouverture de l’application. '
+            'Restent des totaux '
             'et l’heure approximative des suppressions. Avec un accès limité à '
             'certaines photos, ce délai ne court pas.',
         '« Tout oublier », dans « Vos habitudes », efface ce que l’application '
             'a appris. Restent vos choix, les photos semblables que vous '
-            'avez triées ensemble, la liste de la corbeille, l’heure '
+            'avez triées ensemble, la liste de la corbeille, les vidéos '
+            'impossibles à lire, l’heure '
             'approximative des suppressions et votre réponse sur l’ajout des '
             'vidéos.',
         'Pour tout effacer, désinstallez l’application ou effacez ses données '

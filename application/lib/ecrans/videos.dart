@@ -127,8 +127,10 @@ class EcranAjout extends StatelessWidget {
           'les montre une par une, les plus lourdes d’abord.',
       'Elles restent sur votre téléphone. Elles ont leur propre liste, et rien '
           'n’est supprimé sans votre accord.',
-      'Votre téléphone peut vous demander son accord. Vous pourrez aussi les '
-          'ajouter plus tard depuis « Vos photos ».',
+      'Si vous avez déjà accepté toutes les photos, votre téléphone ne '
+          'demandera rien : l’application verra vos vidéos dès que vous '
+          'touchez « Ajouter mes vidéos ».',
+      'Vous pourrez aussi les ajouter plus tard depuis « Vos photos ».',
     ],
     actions: [
       FilledButton(
