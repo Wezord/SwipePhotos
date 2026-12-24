@@ -52,6 +52,9 @@ class _ImagePhotoState extends State<ImagePhoto> {
           gaplessPlayback: true,
           excludeFromSemantics: true,
           frameBuilder: (_, image, cadre, _) {
+            // Pas de cadre : image encore en cours de décodage. L'appel attend
+            // la fin du dessin, car il peut reconstruire l'écran. Il se répète
+            // à chaque reconstruction : à l'appelant de l'ignorer.
             if (cadre != null && widget.quandAffichee != null) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (mounted) widget.quandAffichee!();

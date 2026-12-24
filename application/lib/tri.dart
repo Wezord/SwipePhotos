@@ -76,6 +76,9 @@ class Tri extends ChangeNotifier {
 
   /// Identifiants des photos passées, qui reviennent après toutes les autres.
   final _passees = <String>{};
+
+  /// D'où viennent les dernières places, pour ne pas enchaîner trop de
+  /// suggestions d'un paquet à l'autre.
   final _sources = <Source>[];
 
   final _choix = <String, bool>{}; // identifiant -> à supprimer
@@ -202,6 +205,8 @@ class Tri extends ChangeNotifier {
       _sources.add(p.source);
     }
     if (_sources.length > 16) _sources.removeRange(0, _sources.length - 8);
+    // Le mois ne contenait qu'une photo : on enchaîne sur le suivant, pour
+    // toujours avoir une carte dessous.
     if (_paquet.length < 2) _completer();
     unawaited(_analyser());
   }
@@ -305,6 +310,7 @@ class Tri extends ChangeNotifier {
         return;
       }
       final photos = await galerie.photos();
+      // Une écriture en cours pourrait finir après la lecture.
       await _ecriture;
       // La mémoire du téléphone n'est lue qu'à l'ouverture. Ensuite, les choix
       // en cours font foi : si le téléphone est plein, elle garde d'anciens
@@ -664,6 +670,7 @@ class Tri extends ChangeNotifier {
     return inconnues.isNotEmpty;
   }
 
+  /// Vrai après la première lecture complète. Voir [_charger].
   bool _memoireLue = false;
 
   Map<String, bool> _choixAEcrire() => {
@@ -686,6 +693,8 @@ class Tri extends ChangeNotifier {
     };
   }
 
+  /// La fin de la dernière écriture demandée. N'échoue jamais : l'échec est
+  /// signalé par [memoireEnPanne].
   Future<void> _ecriture = Future.value();
   bool _ecritureDemandee = false;
 
@@ -699,6 +708,9 @@ class Tri extends ChangeNotifier {
   }
 
   /// Une seule écriture à la fois ; les demandes rapprochées sont regroupées.
+  ///
+  /// L'état est relu au moment d'écrire, pas au moment de la demande : une
+  /// écriture regroupée contient donc toujours le dernier choix.
   void _enregistrer() {
     if (_ecritureDemandee) return;
     _ecritureDemandee = true;

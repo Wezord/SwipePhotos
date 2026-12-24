@@ -105,6 +105,8 @@ class _JusquAuBoutState extends State<JusquAuBout> {
     return false;
   }
 
+  // Deux écoutes : la première voit une liste qui tient à l'écran, donc jamais
+  // défilée ; la seconde suit le défilement.
   @override
   Widget build(BuildContext context) =>
       NotificationListener<ScrollMetricsNotification>(

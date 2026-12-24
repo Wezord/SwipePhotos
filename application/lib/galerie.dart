@@ -128,8 +128,11 @@ class GalerieTelephone implements Galerie {
       mediaLocation: false,
     ),
   );
+
+  /// Une grande galerie est lue par pages, pour borner chaque réponse du système.
   static const _page = 2000;
 
+  /// Les photos chargées, sous la forme attendue par la bibliothèque.
   final _entites = <String, AssetEntity>{};
 
   Acces _lire(PermissionState etat) => switch (etat) {
@@ -166,6 +169,8 @@ class GalerieTelephone implements Galerie {
       type: RequestType.image,
       filterOption: filtre,
     );
+    // Par identifiant : si la galerie change entre deux pages, une photo peut
+    // apparaître dans les deux.
     final trouvees = <String, AssetEntity>{};
     for (var debut = 0; debut < total; debut += _page) {
       final page = await PhotoManager.getAssetListRange(
@@ -208,6 +213,7 @@ class GalerieTelephone implements Galerie {
   Future<Uint8List?> miniature(Photo photo, int cotePx) {
     final cle = '${photo.empreinte}|$cotePx';
     final connue = _recentes[cle];
+    // Réponse immédiate : un vrai Future laisserait un cadre vide à l'écran.
     if (connue != null) return SynchronousFuture(connue);
     return _lireMiniature(photo, cotePx).then((octets) {
       if (octets != null && cotePx >= 1000) {
