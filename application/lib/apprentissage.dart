@@ -13,7 +13,7 @@ enum TypePhoto {
 
   final bool suggerable;
 
-  /// En dessous, jamais suggérée : une capture récente peut être un billet.
+  /// En dessous, jamais suggérée : une capture récente sert peut-être encore.
   final Duration ageMinimal;
 }
 
@@ -58,6 +58,8 @@ class PhotoATrier {
     this.type = TypePhoto.autre,
     this.favori = false,
     this.visage,
+    this.code,
+    this.semblable,
     this.passee = false,
   });
 
@@ -68,6 +70,15 @@ class PhotoATrier {
 
   /// Nul tant que l'information n'est pas connue.
   final bool? visage;
+
+  /// Vrai si elle montre un code QR ou un code-barres. Nul tant qu'elle n'a pas
+  /// été analysée, et alors jamais suggérée : ce peut être un billet.
+  final bool? code;
+
+  /// Faux seulement si l'on est sûr qu'aucune autre photo ne lui ressemble. Une
+  /// photo semblable se juge avec son groupe : suggérée seule, elle pourrait
+  /// être la dernière copie.
+  final bool? semblable;
 
   /// « Passer » : elle attend que toutes les autres aient été montrées.
   final bool passee;
@@ -167,6 +178,33 @@ class Apprentissage {
     _reponses.remove(type);
   }
 
+  void toutOublier() {
+    _choix.clear();
+    _reponses.clear();
+  }
+
+  /// Efface l'identité des photos [ids] en gardant leur place dans l'ordre des
+  /// choix : ni les comptages ni les derniers choix ne changent.
+  void anonymiser(Set<String> ids) {
+    if (!ids.any(_choix.containsKey)) return;
+    final anciens = [..._choix.values];
+    _choix.clear();
+    var numero = 0;
+    for (final c in anciens) {
+      final anonyme = c.id.startsWith(_anonyme) || ids.contains(c.id);
+      final id = anonyme ? '$_anonyme${numero++}' : c.id;
+      _choix[id] = Choix(
+        id: id,
+        type: c.type,
+        supprimer: c.supprimer,
+        source: c.source,
+        enLot: c.enLot,
+      );
+    }
+  }
+
+  static const _anonyme = 'oubliee-';
+
   /// Changement d'avis en relecture. Un choix fait en lot reste non compté.
   void changer(String id, {required bool supprimer}) {
     final ancien = _choix[id];
@@ -237,6 +275,8 @@ class Apprentissage {
       photo.type.suggerable &&
       !photo.favori &&
       photo.visage != true &&
+      photo.code == false &&
+      photo.semblable == false &&
       // Une date absente devient souvent 1970 : la photo semblerait ancienne.
       photo.date.year >= 2000 &&
       maintenant.difference(photo.date) >= photo.type.ageMinimal;

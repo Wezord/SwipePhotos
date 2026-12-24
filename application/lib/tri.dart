@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'apprentissage.dart';
 import 'galerie.dart';
 import 'memoire.dart';
+import 'semblables.dart';
 
 enum Etat { demarrage, accueil, refus, pret, erreur }
 
@@ -16,6 +18,7 @@ class Bilan {
     this.restees = 0,
     this.introuvables = 0,
     this.incertaines = 0,
+    this.dernieres = 0,
     this.erreur = false,
     this.memoireEnPanne = false,
   });
@@ -32,6 +35,9 @@ class Bilan {
 
   /// Acceptées par le système, mais sans pouvoir vérifier ensuite.
   final int incertaines;
+
+  /// Gardées, car les photos semblables qui devaient rester ont disparu.
+  final int dernieres;
 
   final bool erreur;
 
@@ -75,11 +81,14 @@ class Tri extends ChangeNotifier {
 
   /// Identifiants des photos passées, qui reviennent après toutes les autres.
   final _passees = <String>{};
+
+  /// D'où viennent les dernières places, pour ne pas enchaîner trop de
+  /// suggestions d'un paquet à l'autre.
   final _sources = <Source>[];
 
   final _choix = <String, bool>{}; // identifiant -> à supprimer
   final _photos = <String, Photo>{};
-  final _historique = <Place>[];
+  final _historique = <List<Place>>[];
   final _poids = <String, int>{};
   var _habitudes = Apprentissage();
 
@@ -155,6 +164,18 @@ class Tri extends ChangeNotifier {
     _apresHabitudes();
   }
 
+  /// Efface ce qui a été appris et tout ce qui concerne des photos que l'on ne
+  /// voit plus. Les choix sur les photos visibles et la corbeille restent.
+  void toutOublier() {
+    if (occupe) return;
+    _habitudes.toutOublier();
+    _ailleurs.clear();
+    _disparues.clear();
+    _codes.clear();
+    _codesAEcrire = true;
+    _apresHabitudes();
+  }
+
   void _apresHabitudes() {
     // La photo affichée ne change pas ; les suivantes sont réordonnées.
     if (_paquet.length > 1) {
@@ -172,6 +193,7 @@ class Tri extends ChangeNotifier {
   /// Le tri avance mois par mois : récentes, hasard et suggestions viennent
   /// toutes du mois en cours.
   void _completer() {
+    _groupeDe = null;
     if (_paquet.length > 1 || _reste.isEmpty) return;
     final premiere = _reste.where((p) => !_passees.contains(p.id)).firstOrNull;
     final candidates = {
@@ -182,14 +204,15 @@ class Tri extends ChangeNotifier {
                 p.date.month == premiere.date.month)
           p.id: p,
     };
+    _noterMoments();
     final places = _habitudes
         .composer(
           candidates.values.map(
-            (p) => PhotoATrier(
-              id: p.id,
-              date: p.date,
-              type: p.type,
-              favori: p.favori,
+            (p) => _aTrier(
+              p,
+              code: _codes[p.version],
+              // Coûteux dans une rafale, et utile aux seules suggestions.
+              semblable: p.type.suggerable ? _semblable(p) : null,
             ),
           ),
           hasard: _hasard,
@@ -208,12 +231,475 @@ class Tri extends ChangeNotifier {
       _sources.add(p.source);
     }
     if (_sources.length > 16) _sources.removeRange(0, _sources.length - 8);
+    // Le mois ne contenait qu'une photo : on enchaîne sur le suivant, pour
+    // toujours avoir une carte dessous.
     if (_paquet.length < 2) _completer();
+    unawaited(_analyser());
+  }
+
+  static PhotoATrier _aTrier(
+    Photo p, {
+    required bool? code,
+    required bool? semblable,
+  }) => PhotoATrier(
+    id: p.id,
+    date: p.date,
+    type: p.type,
+    favori: p.favori,
+    code: code,
+    semblable: semblable,
+  );
+
+  // Codes QR et codes-barres.
+
+  /// Captures analysées -> montre un code. Une capture absente d'ici n'est
+  /// jamais suggérée.
+  final _codes = <String, bool>{};
+
+  /// Analyses en échec : pas suggérées, réessayées à la prochaine ouverture.
+  final _analysesRatees = <String>{};
+  bool _analyseEnCours = false;
+
+  /// Captures sans code à garder d'avance : assez pour plusieurs paquets, sans
+  /// analyser toute la galerie.
+  static const analysesDAvance = 24;
+
+  /// Ce qu'il reste à analyser de plus utile, ou nul.
+  Future<void> Function()? _aAnalyser() {
+    // D'abord les photos qui vont être montrées, pour les grouper à temps.
+    for (final place in _paquet) {
+      final manque = _sansSignature(
+        place.photo,
+        _voisines(place.photo).where(_aVoir),
+      );
+      if (manque != null) return () => _signer(manque);
+    }
+    final suggerables = {
+      for (final t in TypePhoto.values)
+        if (_habitudes.etat(t) != EtatType.coupe) t,
+    };
+    if (suggerables.isEmpty) return null;
+    var pretes = 0;
+    for (final p in _reste) {
+      if (!suggerables.contains(p.type) ||
+          _passees.contains(p.id) ||
+          !Apprentissage.suggestionPermise(
+            _aTrier(p, code: false, semblable: false),
+            _horloge(),
+          )) {
+        continue;
+      }
+      final cle = p.version;
+      if (_analysesRatees.contains(cle)) continue;
+      final code = _codes[cle];
+      if (code == null) return () => _lireCode(p);
+      if (code || _voisineSupprimee(p) || _tropDeVoisines.contains(p.id))
+        continue;
+      final manque = _sansSignature(p, _voisines(p));
+      if (manque != null) return () => _signer(manque);
+      if (_semblable(p) == false && ++pretes >= analysesDAvance) return null;
+    }
+    return null;
+  }
+
+  Future<void> _lireCode(Photo p) async {
+    try {
+      _codes[p.version] = await galerie
+          .contientUnCode(p)
+          .timeout(_delaiAnalyse);
+      _codesAEcrire = true;
+    } on Object catch (e) {
+      debugPrint('Analyse impossible : $e');
+      _analysesRatees.add(p.version);
+    }
+  }
+
+  /// Une seule analyse par photo, même demandée deux fois en même temps.
+  Future<void> _signer(Photo p) =>
+      _signaturesEnCours[p.version] ??= _lireImage(p).whenComplete(() {
+        // Sans rendre le Future retiré : il s'attendrait lui-même.
+        _signaturesEnCours.remove(p.version);
+      });
+
+  final _signaturesEnCours = <String, Future<void>>{};
+
+  /// Une image qui ne répond pas ne doit pas bloquer les suivantes.
+  static const _delaiAnalyse = Duration(seconds: 15);
+
+  Future<void> _lireImage(Photo p) async {
+    try {
+      _signatures[p.version] = await galerie
+          .signature(p)
+          .timeout(_delaiAnalyse);
+    } on Object catch (e) {
+      debugPrint('Comparaison impossible : $e');
+      _signatures[p.version] = null;
+    }
+  }
+
+  bool _codesAEcrire = false;
+
+  /// Une photo à la fois, en arrière-plan.
+  Future<void> _analyser() async {
+    if (_analyseEnCours) return;
+    _analyseEnCours = true;
+    for (var tache = _aAnalyser(); tache != null; tache = _aAnalyser()) {
+      await tache();
+    }
+    // Les plus anciens résumés s'en vont ; au besoin, ils seront recalculés.
+    while (_signatures.length > signaturesMax) {
+      _signatures.remove(_signatures.keys.first);
+    }
+    _analyseEnCours = false;
+    if (!_codesAEcrire) return;
+    _codesAEcrire = false;
+    try {
+      await memoire.ecrireCodes({..._codes});
+    } on Object catch (e) {
+      // Sans danger : ces captures seront analysées de nouveau.
+      debugPrint('Analyses non enregistrées : $e');
+    }
+  }
+
+  // Photos disparues.
+
+  /// Durée pendant laquelle un choix sur une photo disparue reste identifiable :
+  /// assez pour remettre une carte SD, ou retrouver un accès réduit.
+  static const conservation = Duration(days: 90);
+
+  /// Photo que l'on ne voit plus (empreinte) -> première ouverture sans elle.
+  final _disparues = <String, DateTime>{};
+
+  void _oublierDisparues() {
+    // Avec un accès partiel, une photo invisible n'a pas disparu.
+    if (partiel) return;
+    final connues = {
+      for (final p in [..._photos.values, ..._corbeille, ..._horsDeVue])
+        p.empreinte,
+    };
+    final suivies = {
+      ..._ailleurs.keys,
+      for (final c in _habitudes.choix) c.id,
+    }.where((e) => e.contains('|') && !connues.contains(e)).toSet();
+    _disparues.removeWhere((e, _) => !suivies.contains(e));
+    final maintenant = _horloge();
+    for (final e in suivies) {
+      _disparues.putIfAbsent(e, () => maintenant);
+    }
+    // Une photo prise au même moment est encore là : ce souvenir évite de
+    // suggérer la dernière copie.
+    final moments = {
+      for (final p in _ordre)
+        if (p.type.suggerable) _moment(p.date.millisecondsSinceEpoch),
+    };
+    final anciennes = {
+      for (final e in _disparues.entries)
+        if (maintenant.difference(e.value) >= conservation &&
+            !_autour(_momentDe(e.key)).any(moments.contains))
+          e.key,
+    };
+    anciennes.forEach(_ailleurs.remove);
+    anciennes.forEach(_disparues.remove);
+    _habitudes.anonymiser(anciennes);
+  }
+
+  static int _moment(int ms) => ms ~/ ecartMaximal.inMilliseconds;
+
+  /// Le moment d'une photo d'après son empreinte, ou nul.
+  static int? _momentDe(String empreinte) => switch (empreinte.split('|')) {
+    [_, final date, _] => switch (int.tryParse(date)) {
+      final int ms => _moment(ms),
+      null => null,
+    },
+    _ => null,
+  };
+
+  static List<int> _autour(int? moment) =>
+      moment == null ? const [] : [moment - 1, moment, moment + 1];
+
+  // Photos semblables.
+
+  /// Toutes les photos chargées, par date, pour trouver vite les voisines.
+  var _ordre = <Photo>[];
+  final _rangs = <String, int>{};
+
+  /// Nul : image illisible, donc jamais groupée ni suggérée.
+  final _signatures = <String, Signature?>{};
+
+  /// Environ 2 Ko par résumé.
+  static const signaturesMax = 2500;
+
+  @visibleForTesting
+  int get signaturesGardees => _signatures.length;
+
+  /// Photos que la personne a préféré voir une par une.
+  final _separees = <String>{};
+
+  /// Copie à supprimer -> son groupe (empreintes), quand au moins une photo du
+  /// groupe a été gardée. Revérifié juste avant la suppression.
+  final _copies = <String, List<String>>{};
+
+  /// Le groupe de la photo courante, fixé quand elle arrive : l'écran ne change
+  /// pas sous le doigt si une analyse se termine.
+  List<Photo>? _groupeDe;
+
+  /// Les photos à juger ensemble, la courante en premier. Nul si elle est seule.
+  List<Photo>? get groupe {
+    final photo = courante;
+    if (photo == null) return null;
+    final groupe = _groupeDe ??= _separees.contains(photo.id)
+        ? [photo]
+        : formerGroupe(
+            photo,
+            _voisines(
+              photo,
+            ).where((p) => _aVoir(p) && !_separees.contains(p.id)),
+            _proches,
+          );
+    return groupe.length > 1 ? groupe : null;
+  }
+
+  /// La plus nette du groupe, seulement si l'écart est clair. Une copie de plus
+  /// faible définition n'est jamais conseillée.
+  Photo? conseillee(List<Photo> groupe) {
+    int points(Photo p) => p.largeur * p.hauteur;
+    final maximum = groupe.map(points).reduce(max);
+    double nettete(Photo p) => _signatures[p.version]?.nettete ?? 0;
+    final pleines = [
+      for (final p in groupe)
+        if (points(p) >= .9 * maximum) p,
+    ]..sort((a, b) => nettete(b).compareTo(nettete(a)));
+    if (pleines.length > 1 && nettete(pleines[0]) < 1.2 * nettete(pleines[1])) {
+      return null;
+    }
+    return pleines.first;
+  }
+
+  bool _aVoir(Photo p) => !_choix.containsKey(p.id);
+
+  /// Au-delà, on ne compare plus : des milliers de photos transférées d'un
+  /// ancien téléphone peuvent avoir la même date.
+  static const voisinesMax = 60;
+
+  /// Même type, à moins de [ecartMaximal], déjà triées comprises. Les plus
+  /// proches d'abord, [voisinesMax] au plus.
+  Iterable<Photo> _voisines(Photo photo) =>
+      _toutesVoisines(photo).take(voisinesMax);
+
+  /// Photos ayant plus de [voisinesMax] voisines. Compté une fois, au
+  /// chargement : le recompter à chaque choix figerait l'écran.
+  final _tropDeVoisines = <String>{};
+
+  void _compterVoisines() {
+    _tropDeVoisines.clear();
+    for (final type in TypePhoto.values) {
+      final photos = [
+        for (final p in _ordre)
+          if (p.type == type) p,
+      ];
+      // Des plus récentes aux plus anciennes : la fenêtre ne fait qu'avancer.
+      var debut = 0, fin = 0;
+      for (final p in photos) {
+        while (photos[debut].date.difference(p.date) > ecartMaximal) {
+          debut++;
+        }
+        while (fin < photos.length &&
+            p.date.difference(photos[fin].date) <= ecartMaximal) {
+          fin++;
+        }
+        if (fin - debut - 1 > voisinesMax) _tropDeVoisines.add(p.id);
+      }
+    }
+  }
+
+  Iterable<Photo> _toutesVoisines(Photo photo) sync* {
+    final rang = _rangs[photo.id];
+    if (rang == null) return;
+    var sens = {1, -1};
+    for (var pas = 1; sens.isNotEmpty; pas++) {
+      final encore = <int>{};
+      for (final s in sens) {
+        final i = rang + s * pas;
+        if (i < 0 || i >= _ordre.length) continue;
+        final p = _ordre[i];
+        if (p.date.difference(photo.date).abs() > ecartMaximal) continue;
+        encore.add(s);
+        if (p.type == photo.type) yield p;
+      }
+      sens = encore;
+    }
+  }
+
+  bool _proches(Photo a, Photo b) {
+    final sa = _signatures[a.version], sb = _signatures[b.version];
+    return sa != null &&
+        sb != null &&
+        a.date.difference(b.date).abs() <= ecartMaximal &&
+        sa.ressembleA(sb, strict: a.type == TypePhoto.capture);
+  }
+
+  /// La première photo à analyser pour comparer [photo] à ses [voisines].
+  Photo? _sansSignature(Photo photo, Iterable<Photo> voisines) {
+    if (voisines.isEmpty) return null;
+    return [
+      photo,
+      ...voisines,
+    ].where((p) => !_signatures.containsKey(p.version)).firstOrNull;
+  }
+
+  /// Une photo prise au même moment a déjà été supprimée ici, même il y a
+  /// longtemps : celle-ci pourrait être la dernière copie.
+  bool _voisineSupprimee(Photo photo) {
+    final moment = _moment(photo.date.millisecondsSinceEpoch);
+    return _autour(moment).any(_momentsSupprimes.contains);
+  }
+
+  /// Nul tant que toutes les comparaisons ne sont pas faites.
+  bool? _semblable(Photo photo) {
+    if (_voisineSupprimee(photo)) return true;
+    if (_tropDeVoisines.contains(photo.id)) return null;
+    final voisines = _voisines(photo).toList();
+    if (voisines.isEmpty) return false;
+    if (_signatures[photo.version] == null ||
+        voisines.any((p) => _signatures[p.version] == null)) {
+      return null;
+    }
+    return voisines.any((p) => _proches(photo, p));
+  }
+
+  final _momentsSupprimes = <int>{};
+
+  void _noterMoments() {
+    _momentsSupprimes
+      ..clear()
+      ..addAll([
+        for (final c in _habitudes.choix)
+          if (c.supprimer) ?_momentDe(c.id),
+        // Sans dépendre des habitudes, que l'on peut effacer.
+        for (final p in [..._corbeille, ..._horsDeVue])
+          _moment(p.date.millisecondsSinceEpoch),
+      ]);
+  }
+
+  static const _attenteOuverture = Duration(seconds: 3);
+
+  /// Compare la première photo à ses voisines avant de l'afficher, sans faire
+  /// attendre longtemps.
+  Future<void> _preparerLaPremiere() async {
+    final photo = courante;
+    if (photo == null) return;
+    Future<void> comparer() async {
+      final attente = Stopwatch()..start();
+      while (attente.elapsed < _attenteOuverture) {
+        final p = _sansSignature(photo, _voisines(photo).where(_aVoir));
+        if (p == null) return;
+        await _signer(p);
+      }
+    }
+
+    await comparer().timeout(_attenteOuverture, onTimeout: () {});
+  }
+
+  /// Garde les photos [gardees] du groupe affiché, les autres vont dans la
+  /// liste à vérifier. Rend faux si [vu] n'est plus le groupe à trier.
+  bool choisirGroupe(List<Photo> vu, Set<String> gardees) {
+    final groupe = this.groupe;
+    if (occupe || groupe == null || !listEquals(vu, groupe)) return false;
+    final places = [
+      for (final p in groupe)
+        _paquet.where((q) => q.photo.id == p.id).firstOrNull ??
+            (photo: p, source: Source.recente),
+    ];
+    final ids = {for (final p in groupe) p.id};
+    _paquet.removeWhere((p) => ids.contains(p.photo.id));
+    _reste = [
+      for (final p in _reste)
+        if (!ids.contains(p.id)) p,
+    ];
+    for (final place in places) {
+      final photo = place.photo;
+      final supprimer = !gardees.contains(photo.id);
+      _choix[photo.id] = supprimer;
+      if (supprimer && gardees.isNotEmpty) {
+        _copies[photo.empreinte] = [for (final p in groupe) p.empreinte];
+      }
+      if (photo.type.suggerable) {
+        // Le choix entre des copies ne dit rien du type : jamais compté.
+        _habitudes.noter(
+          Choix(
+            id: photo.empreinte,
+            type: photo.type,
+            supprimer: supprimer,
+            enLot: true,
+          ),
+        );
+      }
+    }
+    _historique.add(places);
+    _completer();
+    _enregistrer();
+    notifyListeners();
+    _peser([...groupe, ..._paquet.map((p) => p.photo)]);
+    return true;
+  }
+
+  /// Montre une par une les photos du groupe affiché.
+  void separer() {
+    final groupe = this.groupe;
+    if (occupe || groupe == null) return;
+    _separees.addAll([for (final p in groupe) p.id]);
+    _groupeDe = null;
+    notifyListeners();
+  }
+
+  /// Parmi [lot], à supprimer ou à effacer, les copies à garder car plus aucune photo de leur groupe ne
+  /// resterait, par exemple si celle gardée a été effacée ailleurs.
+  Future<Set<Photo>> _dernieresCopies(List<Photo> lot) async {
+    final parEmpreinte = {for (final p in _photos.values) p.empreinte: p};
+    final duLot = {for (final p in lot) p.empreinte};
+    final autres = {
+      for (final p in lot)
+        for (final e in _copies[p.empreinte] ?? const <String>[])
+          if (parEmpreinte[e] case final q?
+              when !duLot.contains(e) && !aSupprimer(q))
+            q,
+    };
+    final lieux = await _lieux(autres.toList());
+    final presentes = {
+      for (final e in lieux.entries)
+        if (e.value == Lieu.galerie) e.key.empreinte,
+    };
+    int points(Photo p) => p.largeur * p.hauteur;
+    // La meilleure définition d'abord : c'est elle qui sera gardée.
+    final ordre = [...lot]..sort((a, b) => points(b).compareTo(points(a)));
+    final retenues = copiesARetenir(
+      [for (final p in ordre) p.empreinte],
+      _copies,
+      presentes.contains,
+    );
+    return {
+      for (final p in lot)
+        if (retenues.contains(p.empreinte)) p,
+    };
   }
 
   // Accès et chargement.
 
-  Future<void> demarrer() => _charger(galerie.acces, siRefus: Etat.accueil);
+  Future<void> demarrer() async {
+    // Avant tout affichage : des photos ont pu disparaître depuis la dernière
+    // fois, par exemple quand Android a vidé sa corbeille.
+    await _oublierApercus();
+    await _charger(galerie.acces, siRefus: Etat.accueil);
+  }
+
+  /// Un échec ou une lenteur ne doit bloquer ni l'ouverture ni le bilan.
+  Future<void> _oublierApercus() async {
+    try {
+      await galerie.oublierApercus().timeout(const Duration(seconds: 3));
+    } on Object catch (e) {
+      debugPrint('Aperçus non effacés : $e');
+    }
+  }
 
   Future<void> demanderAcces() => _charger(galerie.demanderAcces);
 
@@ -241,13 +727,38 @@ class Tri extends ChangeNotifier {
         return;
       }
       final photos = await galerie.photos();
+      // Une écriture en cours pourrait finir après la lecture.
       await _ecriture;
-      final enregistres = await memoire.lire();
-      _habitudes = Apprentissage.depuisJson(await memoire.lireHabitudes());
+      // La mémoire du téléphone n'est lue qu'à l'ouverture. Ensuite, les choix
+      // en cours font foi : si le téléphone est plein, elle garde d'anciens
+      // choix, et une photo gardée redeviendrait « à supprimer ».
+      final enregistres = _memoireLue ? _choixAEcrire() : await memoire.lire();
+      final corbeille = _memoireLue
+          ? _corbeilleAEcrire()
+          : await memoire.lireCorbeille();
+      if (!_memoireLue) {
+        _habitudes = Apprentissage.depuisJson(await memoire.lireHabitudes());
+        if (await memoire.lireCodes() case final Map codes) {
+          final connues = {for (final p in photos) p.version};
+          for (final e in codes.entries) {
+            if (e case MapEntry(
+              key: final String cle,
+              value: final bool code,
+            ) when connues.contains(cle)) {
+              _codes[cle] = code;
+            }
+          }
+        }
+      }
       partiel = acces == Acces.partiel;
       _photos
         ..clear()
         ..addEntries(photos.map((p) => MapEntry(p.id, p)));
+      _ordre = photos;
+      _rangs
+        ..clear()
+        ..addEntries([for (final (i, p) in photos.indexed) MapEntry(p.id, i)]);
+      _compterVoisines();
       _choix.clear();
       _ailleurs.clear();
       final parEmpreinte = {for (final p in photos) p.empreinte: p};
@@ -259,7 +770,9 @@ class Tri extends ChangeNotifier {
           _choix[photo.id] = supprimer;
         }
       });
-      await _lireCorbeille();
+      await _lireCorbeille(corbeille);
+      _memoireLue = true;
+      _oublierDisparues();
       _reste = [
         for (final p in photos)
           if (!_choix.containsKey(p.id)) p,
@@ -268,6 +781,8 @@ class Tri extends ChangeNotifier {
       _historique.clear();
       _completer();
       _enregistrer();
+      await _preparerLaPremiere();
+      _groupeDe = null;
       etat = Etat.pret;
       _peser([...liste, ..._paquet.map((p) => p.photo)]);
     } on Object catch (e) {
@@ -280,9 +795,28 @@ class Tri extends ChangeNotifier {
   }
 
   /// Compare ce qui avait été envoyé à la corbeille avec le téléphone.
-  Future<void> _lireCorbeille() async {
-    final json = await memoire.lireCorbeille();
+  Future<void> _lireCorbeille(Object? json) async {
+    _disparues.clear();
+    if (json case {'disparues': final Map disparues}) {
+      for (final e in disparues.entries) {
+        if (e case MapEntry(key: final String photo, value: final int ms)) {
+          _disparues[photo] = DateTime.fromMillisecondsSinceEpoch(ms);
+        }
+      }
+    }
+    _copies.clear();
+    if (json case {'copies': final Map copies}) {
+      for (final e in copies.entries) {
+        if (e case MapEntry(
+          key: final String copie,
+          value: final List groupe,
+        )) {
+          _copies[copie] = groupe.whereType<String>().toList();
+        }
+      }
+    }
     final lues = <Photo>[];
+    final idsLus = <String>{};
     final enCours = <String>{};
     if (json is Map) {
       if (json['liberes'] case final int octets) octetsLiberes = octets;
@@ -290,7 +824,7 @@ class Tri extends ChangeNotifier {
         if (json[cle] case final List liste) {
           for (final entree in liste) {
             final photo = Photo.depuisJson(entree);
-            if (photo == null || lues.any((p) => p.id == photo.id)) continue;
+            if (photo == null || !idsLus.add(photo.id)) continue;
             lues.add(photo);
             if (cle == 'enCours') enCours.add(photo.empreinte);
             if (entree case {'octets': final int octets}) {
@@ -338,7 +872,7 @@ class Tri extends ChangeNotifier {
     if (occupe || photo.id != courante?.id) return false;
     final place = _paquet.removeAt(0);
     _choix[photo.id] = supprimer;
-    _historique.add(place);
+    _historique.add([place]);
     // Les autres types n'ont pas de suggestions : rien à retenir.
     if (photo.type.suggerable) {
       _habitudes.noter(
@@ -363,7 +897,7 @@ class Tri extends ChangeNotifier {
     final place = _paquet.removeAt(0);
     _passees.add(place.photo.id);
     _reste = [..._reste, place.photo]..sort((a, b) => b.date.compareTo(a.date));
-    _historique.add(place);
+    _historique.add([place]);
     _completer();
     notifyListeners();
     _peser(_paquet.map((p) => p.photo));
@@ -371,15 +905,18 @@ class Tri extends ChangeNotifier {
 
   void annuler() {
     if (!peutAnnuler) return;
-    final place = _historique.removeLast();
-    final photo = place.photo;
-    _choix.remove(photo.id);
-    _passees.remove(photo.id);
-    _habitudes.annuler(photo.empreinte);
-    _reste.removeWhere((p) => p.id == photo.id);
-    _paquet
-      ..removeWhere((p) => p.photo.id == photo.id)
-      ..insert(0, place);
+    for (final place in _historique.removeLast().reversed) {
+      final photo = place.photo;
+      _choix.remove(photo.id);
+      _copies.remove(photo.empreinte);
+      _passees.remove(photo.id);
+      _habitudes.annuler(photo.empreinte);
+      _reste.removeWhere((p) => p.id == photo.id);
+      _paquet
+        ..removeWhere((p) => p.photo.id == photo.id)
+        ..insert(0, place);
+    }
+    _groupeDe = null;
     _enregistrer();
     notifyListeners();
   }
@@ -406,17 +943,28 @@ class Tri extends ChangeNotifier {
     notifyListeners();
     final demandees = relues.where(aSupprimer).toList();
     var nombre = 0, octets = 0, introuvables = 0, incertaines = 0;
-    var erreur = false, enPanne = false;
+    var erreur = false, enPanne = false, dernieres = 0;
     try {
-      final avant = await _lieux(demandees);
-      final intactes = [
-        for (final p in demandees)
-          if (avant[p] == Lieu.galerie) p,
-      ];
-      introuvables = demandees.length - intactes.length;
-      await _peserTout(intactes);
-      for (var i = 0; i < intactes.length; i += tailleLot) {
-        final lot = intactes.skip(i).take(tailleLot).toList();
+      for (var i = 0; i < demandees.length; i += tailleLot) {
+        // Chaque lot est relu juste avant sa demande : la confirmation du lot
+        // précédent a pu durer, et une photo changer entre-temps.
+        final prevues = demandees.skip(i).take(tailleLot).toList();
+        await _peserTout(prevues);
+        final avant = await _lieux(prevues);
+        final lot = [
+          for (final p in prevues)
+            if (avant[p] == Lieu.galerie) p,
+        ];
+        introuvables += prevues.length - lot.length;
+        final retenues = await _dernieresCopies(lot);
+        dernieres += retenues.length;
+        for (final p in retenues) {
+          lot.remove(p);
+          _choix[p.id] = false;
+          _copies.remove(p.empreinte);
+          _habitudes.changer(p.empreinte, supprimer: false);
+        }
+        if (lot.isEmpty) continue;
         _enCours = lot;
         for (final p in lot) {
           _parties[p.empreinte] = _horloge();
@@ -474,7 +1022,9 @@ class Tri extends ChangeNotifier {
     return Bilan(
       nombre: nombre,
       octets: octets,
-      restees: demandees.length - nombre - introuvables - incertaines,
+      restees:
+          demandees.length - nombre - introuvables - incertaines - dernieres,
+      dernieres: dernieres,
       introuvables: introuvables,
       incertaines: incertaines,
       erreur: erreur,
@@ -491,20 +1041,44 @@ class Tri extends ChangeNotifier {
     // Une photo reprise est une photo gardée, et l'application en tient compte.
     _photos[photo.id] = photo;
     _choix[photo.id] = false;
+    _copies.remove(photo.empreinte);
     _habitudes.changer(photo.empreinte, supprimer: false);
   });
 
   /// IRRÉVERSIBLE. Efface les photos [vues] de la corbeille.
-  Future<int> effacer(List<Photo> vues) => _surLaCorbeille(
-    vues,
-    galerie.effacer,
-    {Lieu.absente},
-    (photo) => octetsLiberes += _poids[photo.id] ?? 0,
-  );
+  ///
+  /// Une copie dont la photo gardée a disparu de la galerie est laissée de côté
+  /// et rendue dans `dernieres`. [memeLesDernieres] : la personne l'a confirmé.
+  Future<({int nombre, List<Photo> dernieres})> effacer(
+    List<Photo> vues, {
+    bool memeLesDernieres = false,
+  }) async {
+    final dernieres = <Photo>[];
+    final nombre = await _surLaCorbeille(
+      vues,
+      (lot) async {
+        if (memeLesDernieres) return galerie.effacer(lot);
+        final retenues = await _dernieresCopies(lot);
+        dernieres.addAll(retenues);
+        final reste = [
+          for (final p in lot)
+            if (!retenues.contains(p)) p,
+        ];
+        return reste.isEmpty ? null : galerie.effacer(reste);
+      },
+      {Lieu.absente},
+      (photo) {
+        octetsLiberes += _poids[photo.id] ?? 0;
+        _copies.remove(photo.empreinte);
+      },
+    );
+    if (nombre > 0) await _oublierApercus();
+    return (nombre: nombre, dernieres: dernieres);
+  }
 
   Future<int> _surLaCorbeille(
     List<Photo> photos,
-    Future<Set<String>> Function(List<Photo>) demander,
+    Future<Set<String>?> Function(List<Photo>) demander,
     Set<Lieu> attendus,
     void Function(Photo) appliquer,
   ) async {
@@ -513,20 +1087,22 @@ class Tri extends ChangeNotifier {
     notifyListeners();
     var nombre = 0;
     try {
-      final demandees = photos.where(_corbeille.contains).toList();
+      final demandees = photos.where(_corbeille.toSet().contains).toList();
       for (var i = 0; i < demandees.length; i += tailleLot) {
         final lot = demandees.skip(i).take(tailleLot).toList();
         final ids = await demander(lot);
+        if (ids == null) continue; // rien à demander pour ce lot
         if (ids.isEmpty) break;
         final lieux = await _lieux(
           lot.where((p) => ids.contains(p.id)).toList(),
         );
-        for (final e in lieux.entries) {
-          if (!attendus.contains(e.value)) continue;
-          _corbeille.remove(e.key);
-          appliquer(e.key);
-          nombre++;
-        }
+        final faites = {
+          for (final e in lieux.entries)
+            if (attendus.contains(e.value)) e.key,
+        };
+        _corbeille.removeWhere(faites.contains);
+        faites.forEach(appliquer);
+        nombre += faites.length;
         await _enregistrerMaintenant();
       }
     } on Object catch (e) {
@@ -548,15 +1124,18 @@ class Tri extends ChangeNotifier {
       }
     }
 
-    final lieux = <Photo, Lieu>{};
-    for (var i = 0; i < photos.length; i += 16) {
-      final groupe = photos.skip(i).take(16).toList();
-      lieux.addAll(
-        Map.fromIterables(groupe, await Future.wait(groupe.map(lire))),
-      );
-    }
-    return lieux;
+    return Map.fromIterables(photos, await _parGroupes(photos, lire));
   }
+
+  /// Applique [lire] à toutes les [photos], quelques-unes à la fois : une par
+  /// une serait lent, toutes ensemble noierait le système de demandes.
+  static Future<List<T>> _parGroupes<T>(
+    List<Photo> photos,
+    Future<T> Function(Photo) lire,
+  ) async => [
+    for (var i = 0; i < photos.length; i += 16)
+      ...await Future.wait(photos.skip(i).take(16).map(lire)),
+  ];
 
   // Poids et mémoire.
 
@@ -566,16 +1145,52 @@ class Tri extends ChangeNotifier {
 
   Future<bool> _peserTout(List<Photo> photos) async {
     final inconnues = photos.where((p) => !_poids.containsKey(p.id)).toList();
-    for (final p in inconnues) {
+    await _parGroupes(inconnues, (p) async {
       try {
         _poids[p.id] = await galerie.poids(p);
       } on Object catch (e) {
         debugPrint('Poids illisible : $e');
       }
-    }
+    });
     return inconnues.isNotEmpty;
   }
 
+  /// Vrai après la première lecture complète. Voir [_charger].
+  bool _memoireLue = false;
+
+  Map<String, bool> _choixAEcrire() => {
+    ..._ailleurs,
+    for (final c in _choix.entries) _photos[c.key]!.empreinte: c.value,
+  };
+
+  Map<String, Object> _corbeilleAEcrire() {
+    Map<String, Object> entree(Photo p) => {
+      ...p.versJson(),
+      'octets': _poids[p.id] ?? 0,
+      'partie': (_parties[p.empreinte] ?? _horloge()).millisecondsSinceEpoch,
+    };
+    return {
+      'liberes': octetsLiberes,
+      'photos': [
+        for (final p in [..._corbeille, ..._horsDeVue]) entree(p),
+      ],
+      'enCours': [for (final p in _enCours) entree(p)],
+      'disparues': {
+        for (final e in _disparues.entries)
+          e.key: e.value.millisecondsSinceEpoch,
+      },
+      'copies': {
+        for (final c in _choixAEcrire().entries)
+          if (c.value) c.key: ?_copies[c.key],
+        // Encore utile à la corbeille, avant une suppression définitive.
+        for (final p in [..._corbeille, ..._horsDeVue, ..._enCours])
+          p.empreinte: ?_copies[p.empreinte],
+      },
+    };
+  }
+
+  /// La fin de la dernière écriture demandée. N'échoue jamais : l'échec est
+  /// signalé par [memoireEnPanne].
   Future<void> _ecriture = Future.value();
   bool _ecritureDemandee = false;
 
@@ -589,6 +1204,9 @@ class Tri extends ChangeNotifier {
   }
 
   /// Une seule écriture à la fois ; les demandes rapprochées sont regroupées.
+  ///
+  /// L'état est relu au moment d'écrire, pas au moment de la demande : une
+  /// écriture regroupée contient donc toujours le dernier choix.
   void _enregistrer() {
     if (_ecritureDemandee) return;
     _ecritureDemandee = true;
@@ -596,24 +1214,9 @@ class Tri extends ChangeNotifier {
       _ecritureDemandee = false;
       final avant = memoireEnPanne;
       try {
-        Map<String, Object> entree(Photo p) => {
-          ...p.versJson(),
-          'octets': _poids[p.id] ?? 0,
-          'partie':
-              (_parties[p.empreinte] ?? _horloge()).millisecondsSinceEpoch,
-        };
         // La corbeille d'abord : au démarrage, elle l'emporte sur les choix.
-        await memoire.ecrireCorbeille({
-          'liberes': octetsLiberes,
-          'photos': [
-            for (final p in [..._corbeille, ..._horsDeVue]) entree(p),
-          ],
-          'enCours': [for (final p in _enCours) entree(p)],
-        });
-        await memoire.ecrire({
-          ..._ailleurs,
-          for (final c in _choix.entries) _photos[c.key]!.empreinte: c.value,
-        });
+        await memoire.ecrireCorbeille(_corbeilleAEcrire());
+        await memoire.ecrire(_choixAEcrire());
         await memoire.ecrireHabitudes(_habitudes.versJson());
         memoireEnPanne = false;
       } on Object catch (e) {

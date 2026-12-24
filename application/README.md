@@ -8,14 +8,17 @@ Photos seulement. Glisser à gauche met la photo dans une liste ; rien ne bouge 
 |---|---|
 | `lib/tri.dart` | Tout l'état : paquet en cours, liste d'attente, annulation, suppression |
 | `lib/apprentissage.dart` | Suggestions : comptages, question, ordre du paquet. Dart pur, ne supprime rien |
+| `lib/codes.dart` | Repère codes QR et codes-barres sur une image. Dans le doute, répond oui |
+| `lib/semblables.dart` | Photos semblables : comparaison, groupe, règle de la dernière copie |
 | `lib/galerie.dart` | Seul accès à la galerie du téléphone (`photo_manager`) |
 | `lib/memoire.dart` | Choix et habitudes gardés entre deux ouvertures |
 | `lib/carte.dart` | Le geste, la carte qui part, les marques au crayon |
 | `lib/image_photo.dart` | Image d'une photo et plein écran |
 | `lib/case_photo.dart` | Case d'une grille, et « a-t-on tout vu ? » |
-| `lib/ecrans/` | Accueil, tri, relecture et bilan, corbeille, vos photos, habitudes |
+| `lib/ecrans/` | Accueil, tri, relecture et bilan, corbeille, vos photos, habitudes, groupe |
 | `test/tri_test.dart` | Sûreté de la suppression et parcours, avec une fausse galerie |
 | `test/apprentissage_test.dart` | Règles des suggestions |
+| `test/confidentialite_test.dart` | Autorisations, Internet et sauvegarde dans le manifeste |
 
 ## Règles de sûreté
 
@@ -27,7 +30,13 @@ Photos seulement. Glisser à gauche met la photo dans une liste ; rien ne bouge 
 6. « Supprimer définitivement » ne touche que des photos déjà à la corbeille, et lui seul compte comme place libérée.
 7. Chaque demande est notée avant d'être faite. Après une fermeture brutale, le démarrage compare avec le téléphone.
 8. Une photo revenue de la corbeille est gardée. Une photo introuvable reste suivie 60 jours.
-9. Si l'enregistrement échoue, l'application prévient et ne supprime rien.
+9. Si l'enregistrement échoue (téléphone plein), l'application prévient, ne supprime rien et garde les choix en cours : la mémoire n'est lue qu'à l'ouverture.
+10. Une capture n'est suggérée qu'après une analyse sans code QR ni code-barres. Analyse en attente ou ratée : pas de suggestion. Un billet sans code n'est pas reconnu.
+11. Une capture semblable à une autre n'est jamais suggérée seule : elle se juge avec son groupe, où rien n'est coché.
+12. Si la photo gardée d'un groupe a disparu avant la suppression, une autre est épargnée. Seul un geste sur la photo elle-même, ou « Supprimer les N », peut vider un groupe. La suppression définitive suit la même règle, sauf confirmation à part. Avec plus de 60 photos au même moment, pas de suggestion.
+13. Chaque lot de 500 est relu juste avant sa demande.
+14. Les aperçus gardés par l'application sont effacés à l'ouverture et après une suppression définitive.
+15. 90 jours après la disparition d'une photo, ses choix perdent son identité. Les comptages restent. Exception : une capture prise au même moment est encore là.
 
 ## Lancer
 
@@ -41,7 +50,7 @@ flutter run
 
 ## Pas encore là
 
-Groupes de photos semblables, vidéos, tri d'un mois choisi, codes QR, détection des visages (une capture avec un visage peut donc être suggérée), iPhone. Seules les captures d'écran sont reconnues.
+Vidéos, tri d'un mois choisi, détection des visages (une capture avec un visage peut donc être suggérée), iPhone. Seules les captures d'écran sont reconnues.
 
 ## Essayé sur un émulateur Android 16
 

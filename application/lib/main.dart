@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'apparence.dart';
@@ -8,6 +9,9 @@ import 'memoire.dart';
 import 'tri.dart';
 
 void main() {
+  // Les messages d'erreur peuvent citer une photo : rien dans le journal du
+  // téléphone une fois l'application publiée.
+  if (kReleaseMode) debugPrint = (_, {wrapWidth}) {};
   WidgetsFlutterBinding.ensureInitialized();
   runApp(Application(Tri(GalerieTelephone(), MemoireTelephone())));
 }

@@ -1,13 +1,17 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
+
 import 'package:flutter/foundation.dart';
 
 import 'package:photo_manager/photo_manager.dart';
 
 import 'apprentissage.dart';
+import 'codes.dart' as codes;
+import 'semblables.dart';
 
 /// Une photo de la galerie, sans dépendance à la bibliothèque utilisée.
 class Photo {
-  const Photo({
+  Photo({
     required this.id,
     required this.date,
     required this.largeur,
@@ -28,6 +32,10 @@ class Photo {
   /// comparée juste avant une suppression : une retouche peut garder la date de
   /// prise de vue et les dimensions.
   final int modifiee;
+
+  /// Change aussi après une retouche, qui garde souvent l'empreinte. Gardée,
+  /// comme l'empreinte : comparer des centaines de photos la relit sans cesse.
+  late final String version = '$empreinte|$modifiee';
 
   double get proportions =>
       largeur > 0 && hauteur > 0 ? largeur / hauteur : 3 / 4;
@@ -64,7 +72,10 @@ class Photo {
 
   /// Android peut réattribuer un identifiant quand sa base est reconstruite.
   /// Un choix enregistré n'est donc repris que si toute l'empreinte correspond.
-  String get empreinte =>
+  ///
+  /// Gardée après le premier calcul : chaque enregistrement relit l'empreinte
+  /// de toutes les photos triées.
+  late final String empreinte =
       '$id|${date.millisecondsSinceEpoch}|${largeur}x$hauteur';
 }
 
@@ -98,6 +109,18 @@ abstract class Galerie {
   Future<int> poids(Photo photo);
   Future<Uint8List?> miniature(Photo photo, int cotePx);
 
+  /// Efface les copies réduites gardées par l'application. Sans cela, l'aperçu
+  /// d'une photo supprimée définitivement resterait dans son cache.
+  Future<void> oublierApercus();
+
+  /// Vrai si la photo montre un code QR ou un code-barres. Lève une exception
+  /// si l'on ne peut pas le savoir. Tout se passe sur le téléphone.
+  Future<bool> contientUnCode(Photo photo);
+
+  /// Résumé de l'image pour la comparer à d'autres. Lève une exception si
+  /// l'image est illisible.
+  Future<Signature> signature(Photo photo);
+
   Future<Lieu> lieu(Photo photo);
 
   /// Remet dans la galerie des photos de la corbeille, avec confirmation.
@@ -111,6 +134,9 @@ abstract class Galerie {
   Future<Set<String>> mettreALaCorbeille(List<Photo> lot);
 }
 
+/// Largeur, hauteur et couleurs RGBA.
+typedef _Pixels = (int, int, Uint8List);
+
 class GalerieTelephone implements Galerie {
   static const _option = PermissionRequestOption(
     androidPermission: AndroidPermission(
@@ -118,8 +144,11 @@ class GalerieTelephone implements Galerie {
       mediaLocation: false,
     ),
   );
+
+  /// Une grande galerie est lue par pages, pour borner chaque réponse du système.
   static const _page = 2000;
 
+  /// Les photos chargées, sous la forme attendue par la bibliothèque.
   final _entites = <String, AssetEntity>{};
 
   Acces _lire(PermissionState etat) => switch (etat) {
@@ -156,6 +185,8 @@ class GalerieTelephone implements Galerie {
       type: RequestType.image,
       filterOption: filtre,
     );
+    // Par identifiant : si la galerie change entre deux pages, une photo peut
+    // apparaître dans les deux.
     final trouvees = <String, AssetEntity>{};
     for (var debut = 0; debut < total; debut += _page) {
       final page = await PhotoManager.getAssetListRange(
@@ -196,8 +227,9 @@ class GalerieTelephone implements Galerie {
 
   @override
   Future<Uint8List?> miniature(Photo photo, int cotePx) {
-    final cle = '${photo.empreinte}|$cotePx';
+    final cle = '${photo.version}|$cotePx';
     final connue = _recentes[cle];
+    // Réponse immédiate : un vrai Future laisserait un cadre vide à l'écran.
     if (connue != null) return SynchronousFuture(connue);
     return _lireMiniature(photo, cotePx).then((octets) {
       if (octets != null && cotePx >= 1000) {
@@ -206,6 +238,12 @@ class GalerieTelephone implements Galerie {
       }
       return octets;
     });
+  }
+
+  @override
+  Future<void> oublierApercus() async {
+    _recentes.clear();
+    await PhotoManager.clearFileCache();
   }
 
   Future<Uint8List?> _lireMiniature(Photo photo, int cotePx) async {
@@ -217,6 +255,52 @@ class GalerieTelephone implements Galerie {
     // Une photo de la corbeille n'est plus dans la liste chargée.
     final entite = _entites[photo.id] ?? await AssetEntity.fromId(photo.id);
     return entite?.thumbnailDataWithSize(taille, quality: 90);
+  }
+
+  /// Assez pour lire un code, sans analyser l'image entière.
+  static const _petitCote = 800;
+  static const _grandCoteMax = 5000;
+
+  @override
+  Future<bool> contientUnCode(Photo photo) async {
+    final petit = math.min(photo.largeur, photo.hauteur);
+    final grand = math.max(photo.largeur, photo.hauteur);
+    if (petit <= 0) throw StateError('dimensions inconnues');
+    final cote = (grand * math.min(1, _petitCote / petit)).round();
+    if (cote > _grandCoteMax) throw StateError('capture trop longue');
+    return compute(_chercherCode, await _pixels(photo, cote));
+  }
+
+  static bool _chercherCode(_Pixels i) =>
+      codes.contientUnCode(i.$1, i.$2, codes.luminancesDepuisRgba(i.$3));
+
+  @override
+  Future<Signature> signature(Photo photo) async =>
+      compute(_resumer, await _pixels(photo, 512));
+
+  static Signature _resumer(_Pixels i) =>
+      Signature.depuisRgba(i.$1, i.$2, i.$3);
+
+  /// À confier ensuite à un autre fil, pour que les gestes restent fluides.
+  Future<_Pixels> _pixels(Photo photo, int cote) async {
+    final octets = await _lireMiniature(photo, cote);
+    if (octets == null) throw StateError('aperçu impossible');
+    final codec = await ui.instantiateImageCodec(octets);
+    final ui.Image image;
+    try {
+      image = (await codec.getNextFrame()).image;
+    } finally {
+      codec.dispose();
+    }
+    final largeur = image.width, hauteur = image.height;
+    final ByteData? rgba;
+    try {
+      rgba = await image.toByteData();
+    } finally {
+      image.dispose();
+    }
+    if (rgba == null) throw StateError('pixels illisibles');
+    return (largeur, hauteur, rgba.buffer.asUint8List());
   }
 
   @override

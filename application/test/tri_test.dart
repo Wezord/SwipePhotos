@@ -10,6 +10,7 @@ import 'package:swipe_photos/carte.dart';
 import 'package:swipe_photos/galerie.dart';
 import 'package:swipe_photos/main.dart';
 import 'package:swipe_photos/memoire.dart';
+import 'package:swipe_photos/semblables.dart';
 import 'package:swipe_photos/tri.dart';
 
 final maintenant = DateTime(2026, 6, 1);
@@ -43,6 +44,20 @@ Photo photo(
   modifiee: modifiee,
 );
 
+/// Une image de test : même [scene], même dessin. [flou] adoucit les détails.
+Signature image(int scene, {bool flou = false}) {
+  final h = Random(scene);
+  final blocs = [for (var i = 0; i < 64; i++) h.nextInt(200)];
+  final rgba = Uint8List(64 * 64 * 4);
+  for (var i = 0; i < 64 * 64; i++) {
+    final x = i % 64, y = i ~/ 64;
+    final bruit = flou ? 0 : ((x + y).isEven ? 20 : 0);
+    final v = blocs[(y ~/ 8) * 8 + x ~/ 8] + bruit;
+    rgba.setAll(i * 4, [v, v, v, 255]);
+  }
+  return Signature.depuisRgba(64, 64, rgba);
+}
+
 class FausseGalerie implements Galerie {
   FausseGalerie(this.contenu);
 
@@ -53,7 +68,14 @@ class FausseGalerie implements Galerie {
   bool verificationPlante = false;
   bool illisible = false;
   Uint8List? apercu = pixel;
+  final avecCode = <String>{};
+  final sansAnalyse = <String>{};
+  final analysees = <String>[];
+  Completer<void>? lenteur;
   Completer<void>? fermeture;
+
+  /// Ce qui se passe pendant que la personne lit la confirmation.
+  void Function()? pendantLaDemande;
   Set<String> recalcitrantes = {};
   Set<String> orphelines = {};
   Completer<void>? attente;
@@ -79,6 +101,32 @@ class FausseGalerie implements Galerie {
   Future<int> poids(Photo photo) async => 2000000;
   @override
   Future<Uint8List?> miniature(Photo photo, int cotePx) async => apercu;
+  int oublis = 0;
+  bool oubliPlante = false;
+  @override
+  Future<void> oublierApercus() async {
+    oublis++;
+    if (oubliPlante) throw StateError('cache');
+  }
+
+  @override
+  Future<bool> contientUnCode(Photo photo) async {
+    analysees.add(photo.id);
+    await lenteur?.future;
+    if (sansAnalyse.contains(photo.id)) throw StateError('analyse');
+    return avecCode.contains(photo.id);
+  }
+
+  /// Identifiant -> image. Sans image, la comparaison échoue.
+  final images = <String, Signature>{};
+  final signees = <String>[];
+
+  @override
+  Future<Signature> signature(Photo photo) async {
+    signees.add(photo.id);
+    return images[photo.id] ?? (throw StateError('image'));
+  }
+
   @override
   Future<Lieu> lieu(Photo photo) async {
     if (illisible || orphelines.contains(photo.id)) return Lieu.inconnu;
@@ -96,6 +144,7 @@ class FausseGalerie implements Galerie {
   @override
   Future<Set<String>> mettreALaCorbeille(List<Photo> lot) async {
     demandes.add(ids(lot));
+    pendantLaDemande?.call();
     if (demandes.length > 1) await fermeture?.future;
     if (plante) throw StateError('panne');
     if (!accepte) return {};
@@ -129,11 +178,26 @@ class FausseGalerie implements Galerie {
   }
 }
 
+class GalerieMuette extends FausseGalerie {
+  GalerieMuette(super.contenu);
+
+  @override
+  Future<Signature> signature(Photo photo) {
+    signees.add(photo.id);
+    return Completer<Signature>().future;
+  }
+}
+
 class FausseMemoire implements Memoire {
   Map<String, bool> choix = {};
   Object? habitudes;
   bool pleine = false;
   Object? corbeille;
+  Object? codes;
+  @override
+  Future<Object?> lireCodes() async => codes;
+  @override
+  Future<void> ecrireCodes(Object c) async => codes = jsonDecode(jsonEncode(c));
   @override
   Future<Object?> lireCorbeille() async => corbeille;
   @override
@@ -174,10 +238,15 @@ void main() {
   Tri nouveau() =>
       Tri(galerie, memoire, hasard: Random(1), horloge: () => maintenant);
 
-  Future<void> preparer(int nombre, {TypePhoto type = TypePhoto.autre}) async {
+  Future<void> preparer(
+    int nombre, {
+    TypePhoto type = TypePhoto.autre,
+    void Function()? regler,
+  }) async {
     galerie = FausseGalerie([
       for (var i = 0; i < nombre; i++) photo(i, type: type),
     ]);
+    regler?.call();
     memoire = FausseMemoire();
     tri = nouveau();
     await tri.demarrer();
@@ -294,6 +363,22 @@ void main() {
     }
     expect((await toutSupprimer()).nombre, Tri.tailleLot + 1);
     expect([for (final d in galerie.demandes) d.length], [Tri.tailleLot, 1]);
+  });
+
+  test('une photo retouchée pendant la première demande ne part pas', () async {
+    await preparer(Tri.tailleLot + 2);
+    while (tri.courante != null) {
+      swipe(true);
+    }
+    final retouchee = tri.liste.last.id;
+    galerie.pendantLaDemande = () => galerie.contenu = [
+      for (final p in galerie.contenu)
+        p.id == retouchee ? photo(int.parse(p.id), modifiee: 5) : p,
+    ];
+    final bilan = await toutSupprimer();
+    expect((bilan.nombre, bilan.introuvables), (Tri.tailleLot + 1, 1));
+    expect(galerie.demandes.last, isNot(contains(retouchee)));
+    expect(ids(galerie.contenu), [retouchee]);
   });
 
   test('annuler remet la photo devant, même après « Passer »', () async {
@@ -494,6 +579,52 @@ void main() {
       },
     );
 
+    for (final (nom, recharger) in <(String, Future<void> Function())>[
+      (
+        'une autre photo a changé',
+        () async {
+          galerie.contenu = [
+            for (final p in galerie.contenu)
+              p.id == tri.liste.last.id
+                  ? photo(int.parse(p.id), modifiee: 5)
+                  : p,
+          ];
+          await toutSupprimer();
+        },
+      ),
+      ('« Choisir d’autres photos »', () => tri.choisirPhotos()),
+    ]) {
+      test('4. mémoire pleine, une photo gardée le reste : $nom', () async {
+        await preparer(4);
+        final gardee = swipe(true);
+        swipe(true);
+        final corbeille = swipe(true);
+        await tri.supprimer([tri.liste.firstWhere((p) => p.id == corbeille)]);
+        await pumpEventQueue();
+        expect(memoire.choix.values.where((s) => s), hasLength(2));
+
+        memoire.pleine = true;
+        tri.changer(
+          tri.liste.firstWhere((p) => p.id == gardee),
+          supprimer: false,
+        );
+        await pumpEventQueue();
+        await recharger();
+        // Même si la place n'est pas revenue pendant le rechargement.
+        await tri.choisirPhotos();
+        expect(ids(tri.liste), isNot(contains(gardee)));
+        expect(ids(tri.corbeille), [corbeille]);
+
+        memoire.pleine = false;
+        await tri.reessayer();
+        await toutSupprimer();
+        expect(ids(galerie.contenu), contains(gardee));
+        final suivant = nouveau();
+        await suivant.demarrer();
+        expect(ids(suivant.liste), isNot(contains(gardee)));
+      });
+    }
+
     test('5. une photo retouchée entre-temps ne part pas', () async {
       await preparer(1);
       swipe(true);
@@ -532,6 +663,34 @@ void main() {
       expect(tri.liste, hasLength(2));
     });
 
+    testWidgets('le doigt qui reste après un zoom ne choisit rien', (t) async {
+      await preparer(2);
+      telephone(t);
+      await t.pumpWidget(Application(tri));
+      await images(t);
+      final c = t.getCenter(find.byType(Carte));
+      final un = await t.startGesture(c - const Offset(20, 0), pointer: 1);
+      final deux = await t.startGesture(c + const Offset(20, 0), pointer: 2);
+      Future<void> glisser(double dx) async {
+        for (var i = 0; i < 6; i++) {
+          await un.moveBy(Offset(dx, 0));
+          await t.pump(const Duration(milliseconds: 16));
+        }
+      }
+
+      await glisser(-20);
+      await deux.up();
+      await t.pump(const Duration(milliseconds: 50));
+      await glisser(-40);
+      await un.up();
+      await t.pumpAndSettle();
+      expect(tri.liste, isEmpty);
+
+      await t.drag(find.byType(Carte), const Offset(-250, 0));
+      await t.pumpAndSettle();
+      expect(tri.liste, hasLength(1), reason: 'un seul doigt choisit encore');
+    });
+
     testWidgets('écarter deux doigts ne choisit rien', (t) async {
       await preparer(2);
       telephone(t);
@@ -566,13 +725,13 @@ void main() {
         expect(tri.octetsLiberes, 0);
         expect(galerie.effacees, isEmpty);
         galerie.accepte = false;
-        expect(await tri.effacer(tri.corbeille), 0);
+        expect((await tri.effacer(tri.corbeille)).nombre, 0);
         expect((tri.corbeille.length, tri.octetsLiberes), (2, 0));
         galerie.accepte = true;
         await pumpEventQueue();
         final suivant = nouveau(); // la corbeille survit au redémarrage
         await suivant.demarrer();
-        expect(await suivant.effacer(suivant.corbeille), 2);
+        expect((await suivant.effacer(suivant.corbeille)).nombre, 2);
         expect((suivant.corbeille.length, suivant.octetsLiberes), (0, 4000000));
         expect(galerie.contenu, hasLength(1));
       },
@@ -592,17 +751,283 @@ void main() {
       expect((suivant.restantes, suivant.liste.length), (2, 0));
     });
 
+    test('les aperçus gardés disparaissent avec les photos', () async {
+      await preparer(3);
+      expect(galerie.oublis, 1); // à l'ouverture
+      swipe(true);
+      await toutSupprimer();
+      galerie.accepte = false;
+      await tri.effacer(tri.corbeille);
+      expect(galerie.oublis, 1); // refus : rien n'a disparu
+      galerie.accepte = true;
+      expect((await tri.effacer(tri.corbeille)).nombre, 1);
+      expect(galerie.oublis, 2);
+    });
+
+    test('des aperçus impossibles à effacer ne bloquent rien', () async {
+      await preparer(3, regler: () => galerie.oubliPlante = true);
+      expect(tri.etat, Etat.pret);
+      swipe(true);
+      await toutSupprimer();
+      expect((await tri.effacer(tri.corbeille)).nombre, 1);
+      expect(tri.occupe, isFalse);
+    });
+
     test('seule une photo de la corbeille peut être effacée', () async {
       await preparer(2);
       swipe(true);
-      expect(await tri.effacer(tri.liste), 0);
+      expect((await tri.effacer(tri.liste)).nombre, 0);
       expect(galerie.effacees, isEmpty);
     });
   });
 
+  group('photos semblables', () {
+    /// [scenes] : une image par photo, prises à 10 secondes d'écart.
+    Future<void> serie(
+      List<int> scenes, {
+      TypePhoto type = TypePhoto.autre,
+      Set<int> floues = const {},
+      List<int>? largeurs,
+      int secondes = 10,
+      int Function(int)? moment,
+    }) async {
+      galerie = FausseGalerie([
+        for (var i = 0; i < scenes.length; i++)
+          Photo(
+            id: '$i',
+            date: DateTime(
+              2026,
+              1,
+              28,
+              12,
+            ).subtract(Duration(seconds: moment?.call(i) ?? i * secondes)),
+            largeur: largeurs?[i] ?? 400,
+            hauteur: 300,
+            type: type,
+          ),
+      ]);
+      for (final (i, scene) in scenes.indexed) {
+        galerie.images['$i'] = image(scene, flou: floues.contains(i));
+      }
+      memoire = FausseMemoire();
+      tri = nouveau();
+      await tri.demarrer();
+      await pumpEventQueue();
+    }
+
+    Set<String>? groupe() => tri.groupe?.map((p) => p.id).toSet();
+
+    test('elles sont montrées ensemble, sans rien décider', () async {
+      await serie([1, 1, 1]);
+      expect(groupe(), {'0', '1', '2'});
+      expect(tri.liste, isEmpty);
+      expect(tri.choisirGroupe(tri.groupe!, {'1'}), isTrue);
+      expect(ids(tri.liste).toSet(), {'0', '2'});
+      expect(tri.courante, isNull);
+      final bilan = await toutSupprimer();
+      expect((bilan.nombre, bilan.dernieres), (2, 0));
+      expect(ids(galerie.contenu), ['1']);
+    });
+
+    test('images différentes ou moments éloignés : pas de groupe', () async {
+      await serie([1, 2, 3]);
+      expect(groupe(), isNull);
+      await serie([1, 1], secondes: 200);
+      expect(groupe(), isNull);
+      expect(galerie.signees, isEmpty, reason: 'rien à comparer');
+    });
+
+    test('annuler rend tout le groupe', () async {
+      await serie([1, 1, 1]);
+      tri.choisirGroupe(tri.groupe!, {'0'});
+      tri.annuler();
+      expect(tri.liste, isEmpty);
+      expect(tri.restantes, 3);
+      expect(groupe(), {'0', '1', '2'});
+    });
+
+    test('les voir une par une', () async {
+      await serie([1, 1, 1]);
+      tri.separer();
+      expect(tri.groupe, isNull);
+      for (var i = 0; i < 3; i++) {
+        expect(tri.groupe, isNull);
+        swipe(true);
+      }
+      final bilan = await toutSupprimer();
+      expect(bilan.nombre, 3, reason: 'trois gestes explicites');
+    });
+
+    test('tout supprimer reste possible, par un geste explicite', () async {
+      await serie([1, 1]);
+      tri.choisirGroupe(tri.groupe!, {});
+      expect((await toutSupprimer()).nombre, 2);
+    });
+
+    for (final redemarrer in [false, true]) {
+      for (final (nom, abimer) in <(String, void Function())>[
+        (
+          'effacée ailleurs',
+          () => galerie.contenu.removeWhere((p) => p.id == '1'),
+        ),
+        ('illisible', () => galerie.orphelines.add('1')),
+      ]) {
+        test('la photo gardée est $nom : une autre est épargnée'
+            '${redemarrer ? ', même après un redémarrage' : ''}', () async {
+          await serie([1, 1, 1], largeurs: [300, 400, 380]);
+          tri.choisirGroupe(tri.groupe!, {'1'});
+          await pumpEventQueue();
+          abimer();
+          if (redemarrer) {
+            tri = nouveau();
+            await tri.demarrer();
+          }
+          final bilan = await toutSupprimer();
+          expect((bilan.nombre, bilan.dernieres, bilan.restees), (1, 1, 0));
+          expect(galerie.demandes.single, ['0'], reason: 'la 2 est meilleure');
+          expect(tri.liste, isEmpty);
+        });
+      }
+    }
+
+    for (final redemarrer in [false, true]) {
+      test('suppression définitive : la dernière copie est mise de côté'
+          '${redemarrer ? ', même après un redémarrage' : ''}', () async {
+        await serie([1, 1, 1], largeurs: [300, 400, 380]);
+        tri.choisirGroupe(tri.groupe!, {'1'});
+        expect((await toutSupprimer()).nombre, 2);
+        await pumpEventQueue();
+        galerie.contenu = []; // la photo gardée est effacée ailleurs
+        if (redemarrer) {
+          tri = nouveau();
+          await tri.demarrer();
+        }
+        final (:nombre, :dernieres) = await tri.effacer(tri.corbeille);
+        expect(nombre, 1);
+        expect(ids(dernieres), ['2']);
+        expect(ids(tri.corbeille), ['2']);
+        // Un deuxième appui ne passe pas outre, une confirmation si.
+        expect((await tri.effacer(tri.corbeille)).nombre, 0);
+        final fin = await tri.effacer(dernieres, memeLesDernieres: true);
+        expect(fin.nombre, 1);
+        expect(tri.corbeille, isEmpty);
+      });
+    }
+
+    test('suppression définitive normale si la photo gardée est là', () async {
+      await serie([1, 1, 1]);
+      tri.choisirGroupe(tri.groupe!, {'1'});
+      await toutSupprimer();
+      final fin = await tri.effacer(tri.corbeille);
+      expect(fin.nombre, 2);
+      expect(fin.dernieres, isEmpty);
+    });
+
+    test('hésiter en relecture ne retire pas la protection', () async {
+      await serie([1, 1, 1]);
+      tri.choisirGroupe(tri.groupe!, {'1'});
+      for (final p in tri.liste) {
+        tri.changer(p, supprimer: false);
+        tri.changer(p, supprimer: true);
+      }
+      galerie.contenu.removeWhere((p) => p.id == '1');
+      final bilan = await toutSupprimer();
+      expect((bilan.nombre, bilan.dernieres), (1, 1));
+    });
+
+    test('des milliers de photos à la même date : peu de comparaisons, '
+        'aucune suggestion', () async {
+      await serie(
+        List.filled(3000, 1),
+        type: TypePhoto.capture,
+        moment: (_) => 0,
+      );
+      expect(galerie.signees.length, lessThan(600));
+      final horloge = Stopwatch()..start();
+      for (var i = 0; i < 40; i++) {
+        if (tri.question != null) {
+          tri.repondre(TypePhoto.capture, Reponse.oui);
+        }
+        expect(tri.suggestion, isNull);
+        swipe(true);
+        await pumpEventQueue();
+      }
+      expect(tri.signaturesGardees, lessThanOrEqualTo(Tri.signaturesMax));
+      expect(horloge.elapsed, lessThan(const Duration(seconds: 10)));
+    });
+
+    test('une image qui ne répond pas ne bloque pas l’ouverture', () async {
+      galerie = GalerieMuette([
+        for (final s in [0, 5])
+          Photo(
+            id: '$s',
+            date: DateTime(2026, 1, 28, 12, 0, s),
+            largeur: 400,
+            hauteur: 300,
+          ),
+      ]);
+      memoire = FausseMemoire();
+      tri = nouveau();
+      await tri.demarrer().timeout(const Duration(seconds: 5));
+      expect((tri.etat, tri.restantes), (Etat.pret, 2));
+      expect(galerie.signees, hasLength(1), reason: 'pas en double');
+    });
+
+    test('la plus nette est conseillée, jamais une copie réduite', () async {
+      await serie([1, 1, 1], floues: {0, 2});
+      expect(tri.conseillee(tri.groupe!)?.id, '1');
+      await serie([1, 1, 1]);
+      expect(tri.conseillee(tri.groupe!), isNull, reason: 'pas d’écart clair');
+      await serie([1, 1, 1], floues: {0, 2}, largeurs: [400, 200, 400]);
+      expect(tri.conseillee(tri.groupe!)?.id, isNot('1'));
+    });
+
+    test('une capture semblable à une autre n’est jamais suggérée', () async {
+      // 20 paires identiques, puis 60 captures seules, à 10 minutes d'écart.
+      await serie(
+        [for (var i = 0; i < 100; i++) i < 40 ? i ~/ 2 : i],
+        type: TypePhoto.capture,
+        moment: (i) => (i < 40 ? i ~/ 2 : i) * 600 + (i < 40 ? i % 2 * 10 : 0),
+      );
+      final suggerees = <int>{};
+      while (tri.courante != null) {
+        if (tri.question != null) {
+          tri.repondre(TypePhoto.capture, Reponse.oui);
+        }
+        // Une par une, même devant un groupe : la deuxième devient la dernière.
+        if (tri.suggestion != null) suggerees.add(int.parse(tri.courante!.id));
+        swipe(true);
+        await pumpEventQueue();
+      }
+      expect(suggerees, isNotEmpty);
+      expect(suggerees.where((i) => i < 40), isEmpty);
+    });
+
+    testWidgets(
+      'l’écran compare, puis garde une photo et supprime les autres',
+      (t) async {
+        telephone(t);
+        await t.runAsync(() => serie([1, 1, 1], floues: {0, 2}));
+        await t.pumpWidget(Application(tri));
+        await images(t);
+        expect(find.text('3 photos semblables'), findsOneWidget);
+        expect(find.text('Semble la plus nette'), findsOneWidget);
+        expect(find.text('Gardée'), findsNothing, reason: 'rien de coché');
+        await t.tap(find.text('Garder').first);
+        await t.pump();
+        await t.tap(find.text('Garder 1, supprimer 2'));
+        await t.pump(const Duration(milliseconds: 300));
+        await t.pumpAndSettle();
+        expect(tri.liste, hasLength(2));
+        expect(find.text('Tout est trié'), findsOneWidget);
+      },
+    );
+  });
+
   group('suggestions', () {
-    Future<void> apprendre() async {
-      await preparer(60, type: TypePhoto.capture);
+    Future<void> apprendre({void Function()? regler}) async {
+      await preparer(60, type: TypePhoto.capture, regler: regler);
+      await pumpEventQueue(); // l'analyse des codes
       for (var i = 0; i < Apprentissage.choixMinimum; i++) {
         expect(tri.question, isNull);
         expect(tri.suggestion, isNull);
@@ -629,6 +1054,68 @@ void main() {
       },
     );
 
+    /// Trie tout et rend les photos suggérées en chemin.
+    Future<Set<String>> suggereesJusquAuBout() async {
+      final suggerees = <String>{};
+      while (tri.courante != null) {
+        if (tri.suggestion != null) suggerees.add(tri.courante!.id);
+        swipe(true);
+        await pumpEventQueue();
+      }
+      return suggerees;
+    }
+
+    test('un billet, ou une capture mal lue, n’est jamais suggéré', () async {
+      await apprendre(
+        regler: () {
+          for (var i = 0; i < 60; i++) {
+            if (i % 3 == 0) galerie.avecCode.add('$i');
+            if (i % 3 == 1) galerie.sansAnalyse.add('$i');
+          }
+        },
+      );
+      tri.repondre(TypePhoto.capture, Reponse.oui);
+      final suggerees = await suggereesJusquAuBout();
+      expect(suggerees, isNotEmpty);
+      expect({for (final id in suggerees) int.parse(id) % 3}, {2});
+      expect(tri.liste, hasLength(60), reason: 'toutes montrées quand même');
+    });
+
+    test('une capture pas encore analysée n’est pas suggérée', () async {
+      await apprendre(regler: () => galerie.lenteur = Completer());
+      tri.repondre(TypePhoto.capture, Reponse.oui);
+      expect(await suggereesJusquAuBout(), isEmpty);
+    });
+
+    test('l’analyse prend un peu d’avance et sert au redémarrage', () async {
+      await apprendre();
+      await pumpEventQueue();
+      expect(galerie.analysees.length, lessThan(40));
+      expect(galerie.analysees.toSet(), hasLength(galerie.analysees.length));
+      final faites = {...galerie.analysees};
+      galerie.analysees.clear();
+      final suivant = nouveau();
+      await suivant.demarrer();
+      await pumpEventQueue();
+      expect(faites.intersection(galerie.analysees.toSet()), isEmpty);
+
+      // Retouchées depuis : à analyser de nouveau.
+      galerie.contenu = [
+        for (final p in galerie.contenu)
+          photo(int.parse(p.id), type: TypePhoto.capture, modifiee: 9),
+      ];
+      galerie.analysees.clear();
+      await nouveau().demarrer();
+      await pumpEventQueue();
+      expect(faites.intersection(galerie.analysees.toSet()), isNotEmpty);
+    });
+
+    test('seules les captures sont analysées', () async {
+      await preparer(20);
+      await pumpEventQueue();
+      expect(galerie.analysees, isEmpty);
+    });
+
     test('un non, ou tout garder, ne suggère rien', () async {
       await apprendre();
       tri.repondre(TypePhoto.capture, Reponse.non);
@@ -654,6 +1141,72 @@ void main() {
         expect(suivant.etatType(TypePhoto.capture), EtatType.apprend);
       },
     );
+
+    test('« Tout oublier » efface l’appris, pas la liste à vérifier', () async {
+      await apprendre();
+      tri.repondre(TypePhoto.capture, Reponse.oui);
+      tri.toutOublier();
+      await pumpEventQueue();
+      for (final t in [tri, nouveau()]) {
+        if (t != tri) await t.demarrer();
+        expect(t.etatType(TypePhoto.capture), EtatType.apprend);
+        expect(t.comptage(TypePhoto.capture).total, 0);
+        expect(t.liste, hasLength(8));
+      }
+      expect(jsonEncode(memoire.habitudes), isNot(contains('|')));
+    });
+
+    test('après 90 jours, une photo disparue n’est plus identifiable, et les '
+        'comptages ne changent pas', () async {
+      await apprendre();
+      tri.repondre(TypePhoto.capture, Reponse.oui);
+      final parties = {for (final p in tri.liste) p.empreinte};
+      await pumpEventQueue();
+      // Effacées hors de l'application.
+      galerie.contenu = [
+        for (final p in galerie.contenu)
+          if (!parties.contains(p.empreinte)) p,
+      ];
+      String ecrit() =>
+          jsonEncode([memoire.choix, memoire.habitudes, memoire.corbeille]);
+      Future<Tri> ouvrir(int jours) async {
+        final t = Tri(
+          galerie,
+          memoire,
+          hasard: Random(1),
+          horloge: () => maintenant.add(Duration(days: jours)),
+        );
+        await t.demarrer();
+        await pumpEventQueue();
+        return t;
+      }
+
+      for (final (jours, gardees) in [(0, true), (89, true), (91, false)]) {
+        final t = await ouvrir(jours);
+        expect(parties.any(ecrit().contains), gardees, reason: '$jours j');
+        expect(t.comptage(TypePhoto.capture).supprimees, 8);
+        expect(t.etatType(TypePhoto.capture), EtatType.actif);
+      }
+    });
+
+    test('un accès partiel ne fait pas oublier les autres photos', () async {
+      await apprendre();
+      final triees = {for (final p in tri.liste) p.empreinte};
+      await pumpEventQueue();
+      final toutes = galerie.contenu;
+      galerie
+        ..droit = Acces.partiel
+        ..contenu = [toutes.last];
+      for (final jours in [0, 200]) {
+        await Tri(
+          galerie,
+          memoire,
+          horloge: () => maintenant.add(Duration(days: jours)),
+        ).demarrer();
+      }
+      await pumpEventQueue();
+      expect(memoire.choix.keys.toSet(), containsAll(triees));
+    });
 
     test('garder une photo suggérée se voit dans le comptage', () async {
       await apprendre();
