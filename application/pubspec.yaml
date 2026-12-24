@@ -1,7 +1,7 @@
 name: swipe_photos
 description: Trier les photos du téléphone d'un geste pour libérer de la place.
 publish_to: none
-version: 0.3.3+5001
+version: 0.3.4+5002
 
 environment:
   sdk: ^3.9.0

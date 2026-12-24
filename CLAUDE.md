@@ -18,8 +18,8 @@ Rien n'est supprimé sans relecture ni confirmation du téléphone.
 | Chemin | Contenu |
 |---|---|
 | `README.md` | Présentation et liens vers les documents |
-| `application/` | **Prototype** Android en Flutter, version 0.3.3, photos et vidéos ; carte du code et règles de sûreté dans `application/README.md` |
-| `securite/rapport-securite.md` | Défauts (1), risques supposés (2), points contrôlés (3), contrôle avant distribution (4), vidéos (5), version 0.3.2 (6), Google Play (7) |
+| `application/` | **Prototype** Android en Flutter, version 0.3.4, photos et vidéos ; carte du code et règles de sûreté dans `application/README.md` |
+| `securite/rapport-securite.md` | Défauts (1), risques supposés (2), points contrôlés (3), contrôle avant distribution (4), vidéos (5), version 0.3.2 (6), Google Play (7), mesures du lecteur vidéo (8) |
 | `securite/signature.md` | Sauvegarder, redéclarer ou changer la clé de publication, hors du dépôt |
 | `securite/envoyer-sur-google-play.md` | Marche à suivre pour le porteur du projet : clé, compilation, envoi, avec `google-play.ps1` |
 | `securite/verifier_apk.sh` | Contrôle d'un APK avant distribution : autorisations, réglages, signature |
@@ -40,7 +40,7 @@ Rien n'est supprimé sans relecture ni confirmation du téléphone.
 | `critique/verifications/` | Scripts qui contrôlent les simulations, les données des stores et la sûreté du prototype |
 | `candide/` | Regard neuf sur la maquette (`retour-candide.md`), la fiche de store (`retour-fiche-store.md`), les vidéos (`retour-videos.md`) et essais simulés (`retour-essais-maquette.md`) |
 
-Les numéros renvoient aux sections `## N.` des documents. État : version 0.3.3 dans `main`, nom provisoire Photolège, relue par le critique, pas encore validée sur un vrai téléphone. Le développement continue sur la branche `ingenieur`.
+Les numéros renvoient aux sections `## N.` des documents. État : version 0.3.4 dans `main`, nom provisoire Photolège, pas encore validée sur un vrai téléphone. Le développement continue sur la branche `ingenieur`.
 
 ## Économiser les tokens
 
