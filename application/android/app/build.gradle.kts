@@ -1,8 +1,20 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Clé de publication, décrite dans android/key.properties. Ni ce fichier ni la clé
+// ne vont dans le dépôt : voir securite/signature.md.
+val fichierCle = rootProject.file("key.properties")
+val cle = Properties().apply {
+    if (fichierCle.exists()) fichierCle.inputStream().use { load(it) }
+}
+
+fun valeurCle(nom: String): String =
+    requireNotNull(cle.getProperty(nom)) { "$nom manque dans key.properties" }
 
 android {
     namespace = "io.github.wezord.swipe_photos"
@@ -29,11 +41,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (fichierCle.exists()) {
+            create("publication") {
+                storeFile = file(valeurCle("storeFile"))
+                storePassword = valeurCle("storePassword")
+                keyAlias = valeurCle("keyAlias")
+                keyPassword = valeurCle("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Sans key.properties, clé de test : pour des essais, jamais pour distribuer.
+            signingConfig =
+                signingConfigs.getByName(if (fichierCle.exists()) "publication" else "debug")
         }
     }
 }
