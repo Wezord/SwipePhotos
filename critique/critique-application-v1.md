@@ -38,3 +38,25 @@
 ## Avis
 
 Corriger 1 à 4 avant de confier une vraie galerie à l'application. Les défauts 5 à 7 peuvent suivre, avant la bêta. Script : `verifications/surete_application.dart`.
+
+## Vérification des corrections, version 0.1.1 (commit `9998ce3`)
+
+**La branche peut être fusionnée dans `main` à ce commit**, sans conflit. **Mais pas encore de vraie galerie :** corriger N1 d'abord.
+
+| Défaut | État | Preuve |
+|---|---|---|
+| 1. Fermeture pendant une suppression | Corrigé : 500 photos sur 500 retrouvées | Rejoué |
+| 2. Photo restaurée ailleurs | Corrigé : plus dans la liste | Rejoué |
+| 3. Lecture ratée | Corrigé : toujours suivie | Rejoué |
+| 4. Enregistrement raté | **En partie** : signalé, et aucune demande de suppression. Reste N1 | Rejoué |
+| 5. Photo retouchée | Corrigé : laissée de côté | Rejoué, règle de la galerie réelle lue |
+| 6. Aperçu jamais affiché | Corrigé, corbeille comprise | Lu |
+| 7. Deux appuis rapides | Corrigé, 250 ms | Lu |
+
+**N1. Une photo gardée peut encore repasser « à supprimer », puis partir à la corbeille (rejoué).** Mémoire pleine, la personne repasse une photo à « garder ». L'application recharge ensuite ses choix depuis la mémoire, qui contient l'ancien. Cela arrive si une autre photo de la liste a changé (`lib/tri.dart`, `_charger` appelé à la fin de `supprimer`) ou avec « Choisir d'autres photos ». La place revenue, un nouvel appui sur « Supprimer » emporte la photo gardée. Cas rare, visible à l'écran, soumis à la confirmation du téléphone et récupérable.
+**Correction :** dans `_charger`, si `memoireEnPanne` est vrai après `await _ecriture`, garder les choix en cours au lieu de relire l'ancienne version. Ajouter ce cas aux tests.
+
+**Mineur, lu :** si l'on écarte deux doigts puis qu'un seul reste et glisse, le geste repart à un doigt et pourrait encore choisir (`lib/carte.dart`, `onScaleStart` remet `_deuxDoigts` à faux). À essayer sur un téléphone.
+
+La sortie des choix vers un nouveau téléphone est exclue par `dataExtractionRules`. Je n'ai pas relancé les tests Flutter : mémoire de l'ordinateur trop juste pendant que l'émulateur tourne. Google Photos reste à essayer.
+Script : `verifications/surete_application_v011.dart`.
