@@ -164,13 +164,13 @@ class Tri extends ChangeNotifier {
     _apresHabitudes();
   }
 
-  /// Efface ce qui a été appris et tout ce qui concerne des photos que l'on ne
-  /// voit plus. Les choix sur les photos visibles et la corbeille restent.
+  /// Efface ce qui a été appris, pas les choix ni la corbeille. Restent aussi
+  /// les moments des suppressions, sans rien qui désigne une photo : sinon une
+  /// dernière copie pourrait être suggérée.
   void toutOublier() {
     if (occupe) return;
+    _retenirMoments(_habitudes.choix);
     _habitudes.toutOublier();
-    _ailleurs.clear();
-    _disparues.clear();
     _codes.clear();
     _codesAEcrire = true;
     _apresHabitudes();
@@ -293,8 +293,9 @@ class Tri extends ChangeNotifier {
       if (_analysesRatees.contains(cle)) continue;
       final code = _codes[cle];
       if (code == null) return () => _lireCode(p);
-      if (code || _voisineSupprimee(p) || _tropDeVoisines.contains(p.id))
+      if (code || _voisineSupprimee(p) || _tropDeVoisines.contains(p.id)) {
         continue;
+      }
       final manque = _sansSignature(p, _voisines(p));
       if (manque != null) return () => _signer(manque);
       if (_semblable(p) == false && ++pretes >= analysesDAvance) return null;
@@ -379,6 +380,7 @@ class Tri extends ChangeNotifier {
     };
     final suivies = {
       ..._ailleurs.keys,
+      ..._copies.keys,
       for (final c in _habitudes.choix) c.id,
     }.where((e) => e.contains('|') && !connues.contains(e)).toSet();
     _disparues.removeWhere((e, _) => !suivies.contains(e));
@@ -386,22 +388,25 @@ class Tri extends ChangeNotifier {
     for (final e in suivies) {
       _disparues.putIfAbsent(e, () => maintenant);
     }
-    // Une photo prise au même moment est encore là : ce souvenir évite de
-    // suggérer la dernière copie.
-    final moments = {
-      for (final p in _ordre)
-        if (p.type.suggerable) _moment(p.date.millisecondsSinceEpoch),
-    };
     final anciennes = {
       for (final e in _disparues.entries)
-        if (maintenant.difference(e.value) >= conservation &&
-            !_autour(_momentDe(e.key)).any(moments.contains))
-          e.key,
+        if (maintenant.difference(e.value) >= conservation) e.key,
     };
+    _retenirMoments(_habitudes.choix.where((c) => anciennes.contains(c.id)));
     anciennes.forEach(_ailleurs.remove);
     anciennes.forEach(_disparues.remove);
+    anciennes.forEach(_copies.remove);
     _habitudes.anonymiser(anciennes);
   }
+
+  /// Moments des suppressions que plus rien d'autre ne rappelle : l'heure à
+  /// deux minutes près, sans la photo.
+  final _momentsRetenus = <int>{};
+
+  void _retenirMoments(Iterable<Choix> choix) => _momentsRetenus.addAll([
+    for (final c in choix)
+      if (c.supprimer) ?_momentDe(c.id),
+  ]);
 
   static int _moment(int ms) => ms ~/ ecartMaximal.inMilliseconds;
 
@@ -572,6 +577,7 @@ class Tri extends ChangeNotifier {
   void _noterMoments() {
     _momentsSupprimes
       ..clear()
+      ..addAll(_momentsRetenus)
       ..addAll([
         for (final c in _habitudes.choix)
           if (c.supprimer) ?_momentDe(c.id),
@@ -650,6 +656,27 @@ class Tri extends ChangeNotifier {
     _separees.addAll([for (final p in groupe) p.id]);
     _groupeDe = null;
     notifyListeners();
+  }
+
+  /// Parmi [lot], les photos gardées d'un groupe dont toutes les copies sont
+  /// déjà parties : les supprimer ne laisserait plus rien.
+  List<Photo> dernieresDeLeurGroupe(List<Photo> lot) {
+    if (_copies.isEmpty) return const [];
+    final parties = {
+      for (final p in [..._corbeille, ..._horsDeVue]) p.empreinte,
+    };
+    final restantes = {
+      for (final p in _photos.values)
+        if (!aSupprimer(p) && !parties.contains(p.empreinte)) p.empreinte,
+    };
+    return [
+      for (final p in lot)
+        if (!_copies.containsKey(p.empreinte) &&
+            _copies.values.any(
+              (g) => g.contains(p.empreinte) && !g.any(restantes.contains),
+            ))
+          p,
+    ];
   }
 
   /// Parmi [lot], à supprimer ou à effacer, les copies à garder car plus aucune photo de leur groupe ne
@@ -803,6 +830,10 @@ class Tri extends ChangeNotifier {
           _disparues[photo] = DateTime.fromMillisecondsSinceEpoch(ms);
         }
       }
+    }
+    _momentsRetenus.clear();
+    if (json case {'moments': final List moments}) {
+      _momentsRetenus.addAll(moments.whereType<int>());
     }
     _copies.clear();
     if (json case {'copies': final Map copies}) {
@@ -1069,7 +1100,9 @@ class Tri extends ChangeNotifier {
       {Lieu.absente},
       (photo) {
         octetsLiberes += _poids[photo.id] ?? 0;
-        _copies.remove(photo.empreinte);
+        if (photo.type.suggerable) {
+          _momentsRetenus.add(_moment(photo.date.millisecondsSinceEpoch));
+        }
       },
     );
     if (nombre > 0) await _oublierApercus();
@@ -1179,13 +1212,8 @@ class Tri extends ChangeNotifier {
         for (final e in _disparues.entries)
           e.key: e.value.millisecondsSinceEpoch,
       },
-      'copies': {
-        for (final c in _choixAEcrire().entries)
-          if (c.value) c.key: ?_copies[c.key],
-        // Encore utile à la corbeille, avant une suppression définitive.
-        for (final p in [..._corbeille, ..._horsDeVue, ..._enCours])
-          p.empreinte: ?_copies[p.empreinte],
-      },
+      'moments': [..._momentsRetenus],
+      'copies': {..._copies},
     };
   }
 

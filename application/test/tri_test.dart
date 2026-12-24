@@ -935,6 +935,90 @@ void main() {
       expect((bilan.nombre, bilan.dernieres), (1, 1));
     });
 
+    test('supprimer la photo gardée après ses copies : prévenir', () async {
+      await serie([1, 1, 1]);
+      tri.choisirGroupe(tri.groupe!, {'1'});
+      final gardee = galerie.contenu[1];
+      expect(tri.dernieresDeLeurGroupe(tri.liste), isEmpty);
+      await toutSupprimer();
+      for (final effacees in [false, true]) {
+        if (effacees) {
+          await tri.effacer(tri.corbeille);
+          tri = nouveau();
+          await tri.demarrer();
+        }
+        tri.changer(gardee, supprimer: true);
+        expect(ids(tri.dernieresDeLeurGroupe(tri.liste)), ['1']);
+        tri.changer(gardee, supprimer: false);
+        await pumpEventQueue();
+      }
+    });
+
+    test('après « Tout oublier », jamais de dernière copie suggérée', () async {
+      // Une paire identique, puis des captures seules.
+      await serie(
+        [for (var i = 0; i < 60; i++) i < 2 ? 0 : i],
+        type: TypePhoto.capture,
+        moment: (i) => i < 2 ? i : i * 600,
+      );
+      tri.separer();
+      final premiere = swipe(true);
+      await toutSupprimer();
+      await tri.effacer(tri.corbeille);
+      tri.toutOublier();
+      await pumpEventQueue();
+      expect(jsonEncode(memoire.corbeille), isNot(contains('400x300')));
+      tri = nouveau();
+      await tri.demarrer();
+      await pumpEventQueue();
+      final copie = premiere == '0' ? '1' : '0';
+      // La copie attend la fin, quand les suggestions sont actives.
+      final suggerees = <String>{};
+      while (tri.courante != null) {
+        if (tri.question != null) {
+          tri.repondre(TypePhoto.capture, Reponse.oui);
+        }
+        if (tri.courante!.id == copie &&
+            tri.restantes > 1 &&
+            tri.etatType(TypePhoto.capture) != EtatType.actif) {
+          tri.passer();
+          continue;
+        }
+        if (tri.suggestion != null) suggerees.add(tri.courante!.id);
+        swipe(true);
+        await pumpEventQueue();
+      }
+      expect(suggerees, isNotEmpty);
+      expect(suggerees, isNot(contains(copie)));
+    });
+
+    testWidgets('un appui trop rapide ne supprime pas tout un groupe', (
+      t,
+    ) async {
+      telephone(t);
+      // La première est seule dans un mois plus récent, donc montrée d'abord.
+      await t.runAsync(
+        () => serie([2, 1, 1, 1], moment: (i) => i == 0 ? -864000 : i),
+      );
+      await t.pumpWidget(Application(tri));
+      await images(t);
+      final bouton = t.getCenter(find.text('Supprimer'));
+      await t.tapAt(bouton);
+      await t.pump(const Duration(milliseconds: 400));
+      expect(tri.groupe, hasLength(3));
+      final tout = find.text('Supprimer les 3');
+      expect(t.getRect(tout).contains(bouton), isFalse);
+      await t.tapAt(bouton);
+      await t.tap(tout);
+      await t.pump();
+      expect(tri.liste, hasLength(1));
+      await t.pump(const Duration(seconds: 1));
+      await t.tap(tout);
+      await t.pump();
+      expect(tri.liste, hasLength(4), reason: 'le geste voulu marche encore');
+      await t.pumpAndSettle();
+    });
+
     test('des milliers de photos à la même date : peu de comparaisons, '
         'aucune suggestion', () async {
       await serie(
@@ -1014,7 +1098,7 @@ void main() {
         expect(find.text('Semble la plus nette'), findsOneWidget);
         expect(find.text('Gardée'), findsNothing, reason: 'rien de coché');
         await t.tap(find.text('Garder').first);
-        await t.pump();
+        await t.pump(const Duration(seconds: 1));
         await t.tap(find.text('Garder 1, supprimer 2'));
         await t.pump(const Duration(milliseconds: 300));
         await t.pumpAndSettle();
@@ -1154,6 +1238,25 @@ void main() {
         expect(t.liste, hasLength(8));
       }
       expect(jsonEncode(memoire.habitudes), isNot(contains('|')));
+    });
+
+    test('« Tout oublier » garde les choix sur une carte SD retirée', () async {
+      await apprendre();
+      await pumpEventQueue();
+      final toutes = galerie.contenu;
+      final retiree = tri.liste.first;
+      galerie.contenu = [
+        for (final p in toutes)
+          if (p.id != retiree.id) p,
+      ];
+      tri = nouveau();
+      await tri.demarrer();
+      tri.toutOublier();
+      await pumpEventQueue();
+      galerie.contenu = toutes;
+      final apres = nouveau();
+      await apres.demarrer();
+      expect(ids(apres.liste), contains(retiree.id));
     });
 
     test('après 90 jours, une photo disparue n’est plus identifiable, et les '
