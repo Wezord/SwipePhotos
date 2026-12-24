@@ -138,3 +138,29 @@ Trois points mineurs, non bloquants :
 1. « Écartées : N » ne compte pas les captures écartées dans un groupe de semblables, alors que la phrase au-dessus dit qu'écarter, c'est mettre dans la liste. Ajouter « hors photos semblables ».
 2. Une vidéo prête pendant que l'application est quittée est notée comme lue sans avoir été jouée : le rappel « lecture impossible » s'efface. Ne le noter qu'au démarrage réel de la lecture.
 3. Si le téléphone ne donne pas les poids et que des fichiers ne répondent pas, la suppression les attend 15 secondes par groupe de 16. Rien n'est perdu, mais l'attente peut être longue.
+
+## Avant Google Play : version 0.3.3 et fiche
+
+Relu : l'application de `a66798d` à `b6c8667`, `marketing/fiche-store.md` et les huit images de `design/google-play/pret/`. Pas essayé : un téléphone, la compilation, l'envoi.
+
+**Avis : l'application est prête pour un test interne. La fiche doit être corrigée avant toute publication ouverte au public**, et de préférence avant d'être saisie : points 1 à 3.
+
+### Application
+
+Les trois points mineurs sont réglés, sans nouveau risque de suppression. Les cas des versions précédentes donnent les mêmes résultats. Cas nouveau rejoué (`verifications/surete_application_v033.dart`) : 599 vidéos dont le poids n'arrive jamais partent en 4 secondes, en deux demandes, et la vidéo gardée reste. La lecture n'est notée qu'à son démarrage (lu). Le fichier pour Google Play refuse d'être produit sans clé de publication ou avec la clé de test (lu).
+
+### Fiche : à corriger
+
+1. **Trompeur : la fiche promet un apprentissage général.** L'application n'apprend que sur les captures d'écran, et ne suggère que celles de plus de 30 jours, sans code. Une personne qui trie ses paysages ne verra jamais de suggestion. « Les suggestions arrivent après quelques dizaines de photos triées, le temps de vous connaître » est donc faux pour elle. Proposition pour ce passage : « Pour l'instant, elle apprend sur vos captures d'écran. Si vous en écartez presque toujours, elle vous demande si elle peut vous signaler les suivantes. Chaque suggestion dit pourquoi elle est là. » Description courte : « Triez vos photos d'un geste. L'appli apprend quelles captures vous écartez. » Titre de la capture 1 : garder « Elle apprend de vos choix » est acceptable, car l'écran parle bien de captures d'écran.
+2. **Imprécis : « Les photos presque identiques s'affichent ensemble ».** Seulement si elles ont été prises à deux minutes d'écart au plus ; un doublon reçu plus tard n'est pas regroupé. Proposition : « Les photos presque identiques prises à la suite s'affichent ensemble. »
+3. **Nom différent** : la fiche dit « Photolège », le téléphone affichera « Swipe Photo ». Choisir le même nom partout.
+4. **Mineur** : « Vos favoris ne sont jamais proposés à la suppression » peut faire croire qu'ils ne passent pas dans le tri. Proposition : « L'application ne suggère jamais de supprimer un favori. »
+5. **Mineur** : pour rendre la place, l'application ne vide que ce qu'elle a mis elle-même à la corbeille. Proposition : « L'application peut supprimer définitivement, tout de suite, ce qu'elle a mis à la corbeille. »
+
+### Fiche : ce qui est exact
+
+Geste, « Passer », annulation, mois par mois, vidéos les plus lourdes d'abord et lisibles avant de choisir, aucune suggestion sur les vidéos, relecture avec la place occupée, corbeille, traitement sur le téléphone, ni compte ni publicité, avertissement Google Photos.
+
+### Images
+
+Les six captures montrent de vrais écrans de l'application, avec des photos d'exemple et des titres justes. Les auteurs des photos visibles sont tous cités. Un écart : la capture 4 date de la 0.3.2 et n'a pas la phrase ajoutée depuis sur les photos semblables. La refaire avant la publication.
