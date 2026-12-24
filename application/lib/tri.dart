@@ -277,7 +277,21 @@ class Tri extends ChangeNotifier {
 
   // Accès et chargement.
 
-  Future<void> demarrer() => _charger(galerie.acces, siRefus: Etat.accueil);
+  Future<void> demarrer() async {
+    // Avant tout affichage : des photos ont pu disparaître depuis la dernière
+    // fois, par exemple quand Android a vidé sa corbeille.
+    await _oublierApercus();
+    await _charger(galerie.acces, siRefus: Etat.accueil);
+  }
+
+  /// Un échec ou une lenteur ne doit bloquer ni l'ouverture ni le bilan.
+  Future<void> _oublierApercus() async {
+    try {
+      await galerie.oublierApercus().timeout(const Duration(seconds: 3));
+    } on Object catch (e) {
+      debugPrint('Aperçus non effacés : $e');
+    }
+  }
 
   Future<void> demanderAcces() => _charger(galerie.demanderAcces);
 
@@ -578,12 +592,13 @@ class Tri extends ChangeNotifier {
   });
 
   /// IRRÉVERSIBLE. Efface les photos [vues] de la corbeille.
-  Future<int> effacer(List<Photo> vues) => _surLaCorbeille(
-    vues,
-    galerie.effacer,
-    {Lieu.absente},
-    (photo) => octetsLiberes += _poids[photo.id] ?? 0,
-  );
+  Future<int> effacer(List<Photo> vues) async {
+    final nombre = await _surLaCorbeille(vues, galerie.effacer, {
+      Lieu.absente,
+    }, (photo) => octetsLiberes += _poids[photo.id] ?? 0);
+    if (nombre > 0) await _oublierApercus();
+    return nombre;
+  }
 
   Future<int> _surLaCorbeille(
     List<Photo> photos,
