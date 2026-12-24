@@ -27,16 +27,12 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // DÉFINITIF dès le premier envoi sur Google Play : ne plus jamais le changer.
         applicationId = "io.github.wezord.swipe_photos"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 30 // Première version avec la corbeille du système.
-        targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
+        targetSdk = 36 // Android 16, exigé par Google Play.
+        // Le nombre après « + » dans pubspec.yaml, le même pour tous les fichiers :
+        // voir gradle.properties. Il doit augmenter à chaque envoi.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
@@ -58,6 +54,24 @@ android {
             signingConfig =
                 signingConfigs.getByName(if (fichierCle.exists()) "publication" else "debug")
         }
+    }
+}
+
+// Un App Bundle ne sert qu'à Google Play : jamais avec la clé de test.
+gradle.taskGraph.whenReady {
+    if (allTasks.none { it.project == project && it.name == "bundleRelease" }) return@whenReady
+    val aide = "Voir securite/envoyer-sur-google-play.md."
+    if (!fichierCle.exists()) {
+        throw GradleException(
+            "Pas de clé de publication : aucun fichier pour Google Play avec la clé de test. $aide",
+        )
+    }
+    val declaree = file(valeurCle("storeFile"))
+    if (!declaree.exists()) {
+        throw GradleException("La clé indiquée dans key.properties est introuvable. $aide")
+    }
+    if (valeurCle("keyAlias") == "androiddebugkey" || declaree.name == "debug.keystore") {
+        throw GradleException("key.properties désigne la clé de test. $aide")
     }
 }
 

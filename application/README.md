@@ -57,6 +57,8 @@ flutter test
 flutter run
 ```
 
+Fichier pour Google Play : `../securite/envoyer-sur-google-play.md`. Augmenter le nombre après `+` dans `pubspec.yaml` à chaque version distribuée ; l'APK et Google Play partagent ce numéro.
+
 ## Pas encore là
 
 Tri d'un mois choisi, détection des visages (une capture avec un visage peut donc être suggérée), iPhone. Seules les captures d'écran sont reconnues.
