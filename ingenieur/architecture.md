@@ -112,13 +112,13 @@ La base, la corbeille, la relecture et les comptages acceptent les deux types d�
 
 ### Signaux
 
-Aucun taux d'erreur n'est encore mesuré. Un signal n'entre dans les suggestions qu'après mesure à l'étape 2.
+Seul le flou est mesuré (voir ci-dessous). Un signal n'entre dans les suggestions qu'après mesure à l'étape 2.
 
 | Signal | Méthode prévue | Coût | Limite connue |
 |---|---|---|---|
 | Capture d'écran | iPhone : marqueur du système. Android : nom du dossier | Presque nul | Dossiers différents selon les marques |
 | Doublon, rafale | Empreinte proche et prises à peu de temps d'écart | Une analyse par photo | Seuils à régler |
-| Flou | Contraste des détails sur la miniature | Faible | Confond flou et ciel ou mur uni |
+| Flou | Contraste des détails sur la miniature | Faible | **Mesuré : pas assez fiable pour suggérer.** Sert seulement à conseiller la plus nette d'un groupe |
 | Visage | Détecteur `BlazeFace` de `mediapipe_vision` | Une analyse par photo | Modèle à courte portée : visages lointains parfois manqués |
 | Favori | Donnée du système | Nul | |
 | Poids | Taille donnée par la bibliothèque galerie | À mesurer | Peu fiable sur iPhone, surtout pour les captures. Photo Live : vérifier que la partie vidéo est comptée |
@@ -126,6 +126,20 @@ Aucun taux d'erreur n'est encore mesuré. Un signal n'entre dans les suggestions
 | Document, reçu | **Pas de méthode fiable à ce stade** | | Retiré des règles de départ |
 
 Le détecteur dit seulement s'il y a un visage. Il ne reconnaît personne.
+
+### Photos floues : mesure et décision
+
+`simulation/mesure_flou.py` compare six mesures sur 490 paires floue et nette de la même scène (RealBlur-J) et 2 500 photos ordinaires (COCO).
+
+| Si 1 % des photos ordinaires sont signalées | Photos floues reconnues |
+|---|---|
+| Contraste des détails (mesure actuelle de l'application) | 59 %, et 13 % des nettes signalées à tort |
+| Mesure « reflou » (Crété) | 55 %, aucune nette signalée |
+| Six mesures combinées, testées sur d'autres scènes | 65 %, aucune nette signalée |
+
+- **Décision : le flou ne devient pas un type suggéré.** J'ai regardé les 36 photos ordinaires jugées les plus floues par « reflou » et par la combinaison : ce sont surtout des photos réussies à arrière-plan flou, des portraits, des enfants, des animaux et des plats. Les erreurs tomberaient sur les photos auxquelles on tient.
+- **Dans un groupe de photos semblables, la mesure actuelle convient.** Avec la marge de l'application (1,2 fois plus de détails), elle conseille la nette dans 98,6 % des paires et jamais la floue.
+- **Limites :** RealBlur montre surtout du flou de bougé, de nuit. COCO contient aussi quelques vraies photos floues, donc une partie des « erreurs » n'en sont pas. À reprendre avec un modèle qui reconnaît le sujet, si l'essai de la ressemblance visuelle en apporte un.
 
 ### Doublons : une copie reste toujours
 

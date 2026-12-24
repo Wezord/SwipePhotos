@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../apparence.dart';
@@ -32,6 +34,28 @@ class VueGroupe extends StatefulWidget {
 class _VueGroupeState extends State<VueGroupe> {
   final _gardees = <String>{};
 
+  /// À l'arrivée d'un groupe, un appui destiné à la photo précédente ne doit
+  /// pas décider pour toutes celles-ci.
+  static const delai = Duration(seconds: 1);
+  bool _pret = false;
+  late final Timer _arrivee = Timer(delai, () => _pret = true);
+
+  @override
+  void initState() {
+    super.initState();
+    _arrivee;
+  }
+
+  @override
+  void dispose() {
+    _arrivee.cancel();
+    super.dispose();
+  }
+
+  void _decider(VoidCallback action) {
+    if (_pret) action();
+  }
+
   @override
   Widget build(BuildContext context) {
     final total = widget.groupe.length;
@@ -47,45 +71,40 @@ class _VueGroupeState extends State<VueGroupe> {
             itemBuilder: (_, i) => _case(widget.groupe[i], i + 1),
           ),
         ),
-        TextButton(
-          onPressed: widget.quandSepare,
-          child: const Text('Les voir une par une'),
+        Wrap(
+          alignment: WrapAlignment.center,
+          children: [
+            TextButton(
+              onPressed: () => _decider(widget.quandSepare),
+              child: const Text('Les voir une par une'),
+            ),
+            // Loin de la place du bouton « Supprimer » d'une photo seule.
+            if (n == 0)
+              TextButton(
+                onPressed: () => _decider(() => widget.quandChoisi(const {})),
+                child: Text(
+                  'Supprimer les $total',
+                  style: const TextStyle(color: rouge),
+                ),
+              ),
+          ],
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: n > 0
               ? FilledButton(
-                  onPressed: () => widget.quandChoisi({..._gardees}),
+                  onPressed: () =>
+                      _decider(() => widget.quandChoisi({..._gardees})),
                   child: Text(
                     n == total
                         ? 'Garder les $total'
                         : 'Garder $n, supprimer ${total - n}',
                   ),
                 )
-              : Row(
-                  spacing: 6,
-                  children: [
-                    Expanded(
-                      child: FilledButton(
-                        style: boutonCouleur(rouge),
-                        onPressed: () => widget.quandChoisi(const {}),
-                        child: Text(
-                          'Supprimer les $total',
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: FilledButton(
-                        style: boutonCouleur(bleu),
-                        onPressed: () => widget.quandChoisi(tout),
-                        child: Text(
-                          'Garder les $total',
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                  ],
+              : FilledButton(
+                  style: boutonCouleur(bleu),
+                  onPressed: () => _decider(() => widget.quandChoisi(tout)),
+                  child: Text('Garder les $total'),
                 ),
         ),
       ],

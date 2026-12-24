@@ -87,6 +87,7 @@ class _EcranRelectureState extends State<EcranRelecture> {
           : cochees;
       final cachees = cochees.length - liste.length;
       final n = liste.length;
+      final dernieres = tri.dernieresDeLeurGroupe(liste).length;
       final textes = Theme.of(context).textTheme;
       return PopScope(
         canPop: !tri.occupe,
@@ -150,6 +151,18 @@ class _EcranRelectureState extends State<EcranRelecture> {
                     ),
                   ),
                   AlertePanne(tri),
+                  if (dernieres > 0)
+                    Text(
+                      dernieres > 1
+                          ? 'Attention : $dernieres photos sont peut-être des '
+                                'dernières copies. Leurs photos semblables '
+                                'sont déjà supprimées.'
+                          : 'Attention : une photo est peut-être une dernière '
+                                'copie. Ses photos semblables sont déjà '
+                                'supprimées.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   if (cachees > 0)
                     Text(
                       '${photos(cachees)} pas encore affichées : elles ne '
