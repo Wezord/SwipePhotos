@@ -9,7 +9,12 @@ import 'apprentissage.dart';
 import 'codes.dart' as codes;
 import 'semblables.dart';
 
-/// Une photo de la galerie, sans dépendance à la bibliothèque utilisée.
+/// Photos et vidéos sont triées à part : chacune a son accès, sa liste, sa
+/// corbeille et sa mémoire.
+enum Media { photo, video }
+
+/// Une photo ou une vidéo de la galerie, sans dépendance à la bibliothèque
+/// utilisée.
 class Photo {
   Photo({
     required this.id,
@@ -19,6 +24,7 @@ class Photo {
     this.type = TypePhoto.autre,
     this.favori = false,
     this.modifiee = 0,
+    this.duree,
   });
 
   final String id;
@@ -32,6 +38,10 @@ class Photo {
   /// comparée juste avant une suppression : une retouche peut garder la date de
   /// prise de vue et les dimensions.
   final int modifiee;
+
+  /// Pour une vidéo seulement.
+  final Duration? duree;
+  bool get estVideo => duree != null;
 
   /// Change aussi après une retouche, qui garde souvent l'empreinte. Gardée,
   /// comme l'empreinte : comparer des centaines de photos la relit sans cesse.
@@ -47,6 +57,7 @@ class Photo {
     'hauteur': hauteur,
     'type': type.name,
     'favori': favori,
+    if (duree case final d?) 'duree': d.inSeconds,
   };
 
   /// Nul si les données sont illisibles.
@@ -66,6 +77,10 @@ class Photo {
         hauteur: hauteur,
         type: TypePhoto.values.asNameMap()[type] ?? TypePhoto.autre,
         favori: favori,
+        duree: switch (json['duree']) {
+          final int s => Duration(seconds: s),
+          _ => null,
+        },
       ),
     _ => null,
   };
@@ -99,6 +114,8 @@ enum Acces { refuse, partiel, complet }
 /// Tout accès à la galerie passe par ici, pour pouvoir tester sans téléphone
 /// et changer de bibliothèque.
 abstract class Galerie {
+  Media get media;
+
   Future<Acces> acces();
   Future<Acces> demanderAcces();
   Future<void> choisirPhotos();
@@ -121,6 +138,10 @@ abstract class Galerie {
   /// l'image est illisible.
   Future<Signature> signature(Photo photo);
 
+  /// L'adresse à donner au lecteur, sans copier le fichier. Nulle si la vidéo
+  /// est introuvable.
+  Future<Uri?> adresse(Photo video);
+
   Future<Lieu> lieu(Photo photo);
 
   /// Remet dans la galerie des photos de la corbeille, avec confirmation.
@@ -138,9 +159,19 @@ abstract class Galerie {
 typedef _Pixels = (int, int, Uint8List);
 
 class GalerieTelephone implements Galerie {
-  static const _option = PermissionRequestOption(
+  GalerieTelephone([this.media = Media.photo]);
+
+  @override
+  final Media media;
+
+  late final _sorte = switch (media) {
+    Media.photo => (demande: RequestType.image, type: AssetType.image),
+    Media.video => (demande: RequestType.video, type: AssetType.video),
+  };
+
+  late final _option = PermissionRequestOption(
     androidPermission: AndroidPermission(
-      type: RequestType.image,
+      type: _sorte.demande,
       mediaLocation: false,
     ),
   );
@@ -162,12 +193,20 @@ class GalerieTelephone implements Galerie {
       _lire(await PhotoManager.getPermissionState(requestOption: _option));
 
   @override
-  Future<Acces> demanderAcces() async =>
-      _lire(await PhotoManager.requestPermissionExtend(requestOption: _option));
+  Future<Acces> demanderAcces() async {
+    await PhotoManager.requestPermissionExtend(requestOption: _option);
+    final obtenu = await acces();
+    if (media == Media.photo || obtenu == Acces.complet) return obtenu;
+    // Depuis Android 14, un accès aux photos fait croire à la bibliothèque que
+    // les vidéos sont déjà accordées : elle ne demande rien. Ceci demande
+    // vraiment, et ne fait rien avant Android 14.
+    await choisirPhotos();
+    return acces();
+  }
 
   @override
   Future<void> choisirPhotos() =>
-      PhotoManager.presentLimited(type: RequestType.image);
+      PhotoManager.presentLimited(type: _sorte.demande);
 
   @override
   Future<void> ouvrirReglages() => PhotoManager.openSetting();
@@ -178,11 +217,15 @@ class GalerieTelephone implements Galerie {
       imageOption: const FilterOption(
         sizeConstraint: SizeConstraint(ignoreSize: true),
       ),
+      videoOption: const FilterOption(
+        sizeConstraint: SizeConstraint(ignoreSize: true),
+        durationConstraint: DurationConstraint(allowNullable: true),
+      ),
       createTimeCond: DateTimeCond.def().copyWith(ignore: true),
       orders: const [OrderOption()],
     );
     final total = await PhotoManager.getAssetCount(
-      type: RequestType.image,
+      type: _sorte.demande,
       filterOption: filtre,
     );
     // Par identifiant : si la galerie change entre deux pages, une photo peut
@@ -192,7 +235,7 @@ class GalerieTelephone implements Galerie {
       final page = await PhotoManager.getAssetListRange(
         start: debut,
         end: math.min(debut + _page, total),
-        type: RequestType.image,
+        type: _sorte.demande,
         filterOption: filtre,
       );
       for (final entite in page) {
@@ -212,9 +255,13 @@ class GalerieTelephone implements Galerie {
     date: e.createDateTime,
     largeur: e.orientatedWidth,
     hauteur: e.orientatedHeight,
-    type: typeDepuisDossier(e.relativePath),
+    // Aucune suggestion sur les vidéos, enregistrements d'écran compris.
+    type: e.type == AssetType.video
+        ? TypePhoto.autre
+        : typeDepuisDossier(e.relativePath),
     favori: e.isFavorite,
     modifiee: e.modifiedDateSecond ?? 0,
+    duree: e.type == AssetType.video ? e.videoDuration : null,
   );
 
   @override
@@ -304,6 +351,13 @@ class GalerieTelephone implements Galerie {
   }
 
   @override
+  Future<Uri?> adresse(Photo video) async {
+    final entite = _entites[video.id] ?? await _relire(video);
+    final adresse = await entite?.getMediaUrl();
+    return adresse == null ? null : Uri.parse(adresse);
+  }
+
+  @override
   Future<Lieu> lieu(Photo photo) async {
     final AssetEntity? entite;
     try {
@@ -330,7 +384,7 @@ class GalerieTelephone implements Galerie {
   /// échoue, contrairement à `AssetEntity.fromId` qui la cache.
   Future<AssetEntity?> _relire(Photo photo) => AssetEntity(
     id: photo.id,
-    typeInt: AssetType.image.index,
+    typeInt: _sorte.type.index,
     width: photo.largeur,
     height: photo.hauteur,
   ).obtainForNewProperties();

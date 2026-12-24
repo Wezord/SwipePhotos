@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'apprentissage.dart';
+import 'galerie.dart';
 
 const rouge = Color(0xFFCF2318);
 const bleu = Color(0xFF1B48C4);
@@ -19,7 +20,28 @@ String nomType(TypePhoto type) => switch (type) {
   TypePhoto.autre => 'autres photos',
 };
 
-String photos(int n) => n > 1 ? '$n photos' : '$n photo';
+/// Les deux mots sont féminins : les mêmes phrases servent aux deux.
+extension Mots on Media {
+  String get nom => this == Media.photo ? 'photo' : 'vidéo';
+  String get nomMajuscule => this == Media.photo ? 'Photo' : 'Vidéo';
+
+  /// « 3 vidéos ».
+  String nombre(int n) => n > 1 ? '$n ${nom}s' : '$n $nom';
+}
+
+String titreDuree(Photo video) => switch (video.duree) {
+  final d? when d > Duration.zero => 'durée ${duree(d)}',
+  _ => 'durée inconnue',
+};
+
+/// « 1:05 », ou « 1:02:05 » au-delà d'une heure.
+String duree(Duration d) {
+  String deux(int n) => n.toString().padLeft(2, '0');
+  final minutes = d.inMinutes % 60, secondes = deux(d.inSeconds % 60);
+  return d.inHours > 0
+      ? '${d.inHours}:${deux(minutes)}:$secondes'
+      : '$minutes:$secondes';
+}
 
 String poids(int octets) {
   final mo = octets / 1e6;

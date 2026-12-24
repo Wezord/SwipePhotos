@@ -19,13 +19,22 @@ abstract class Memoire {
   /// Captures déjà analysées -> montre un code. Peut se perdre sans danger.
   Future<Object?> lireCodes();
   Future<void> ecrireCodes(Object codes);
+
+  /// La réponse à « Ajouter vos vidéos ? ». Nulle si la question est à poser.
+  Future<bool?> lireReponse();
+  Future<void> ecrireReponse(bool oui);
 }
 
 class MemoireTelephone implements Memoire {
-  static const _cle = 'choix_v1';
-  static const _cleHabitudes = 'habitudes_v1';
-  static const _cleCorbeille = 'corbeille_v1';
-  static const _cleCodes = 'codes_v1';
+  /// [prefixe] sépare la mémoire des vidéos de celle des photos.
+  MemoireTelephone([this._prefixe = '']);
+
+  final String _prefixe;
+  late final _cle = '${_prefixe}choix_v1';
+  late final _cleHabitudes = '${_prefixe}habitudes_v1';
+  late final _cleCorbeille = '${_prefixe}corbeille_v1';
+  late final _cleCodes = '${_prefixe}codes_v1';
+  late final _cleReponse = '${_prefixe}reponse_v1';
   final _prefs = SharedPreferencesAsync();
 
   @override
@@ -75,4 +84,10 @@ class MemoireTelephone implements Memoire {
   @override
   Future<void> ecrireCodes(Object codes) =>
       _prefs.setString(_cleCodes, jsonEncode(codes));
+
+  @override
+  Future<bool?> lireReponse() => _prefs.getBool(_cleReponse);
+
+  @override
+  Future<void> ecrireReponse(bool oui) => _prefs.setBool(_cleReponse, oui);
 }

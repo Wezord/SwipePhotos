@@ -9,18 +9,24 @@ void main() {
     'android/app/src/main/AndroidManifest.xml',
   ).readAsStringSync();
 
-  test('seules les autorisations de lecture des photos sont demandées', () {
-    final demandees = {
-      for (final m in RegExp(r'<uses-permission\s[^>]*>').allMatches(manifeste))
-        if (!m[0]!.contains('tools:node="remove"'))
-          RegExp(r'android:name="([^"]+)"').firstMatch(m[0]!)![1],
-    };
-    expect(demandees, {
-      'android.permission.READ_EXTERNAL_STORAGE',
-      'android.permission.READ_MEDIA_IMAGES',
-      'android.permission.READ_MEDIA_VISUAL_USER_SELECTED',
-    });
-  });
+  test(
+    'seules les autorisations de lecture des photos et des vidéos sont demandées',
+    () {
+      final demandees = {
+        for (final m in RegExp(
+          r'<uses-permission\s[^>]*>',
+        ).allMatches(manifeste))
+          if (!m[0]!.contains('tools:node="remove"'))
+            RegExp(r'android:name="([^"]+)"').firstMatch(m[0]!)![1],
+      };
+      expect(demandees, {
+        'android.permission.READ_EXTERNAL_STORAGE',
+        'android.permission.READ_MEDIA_IMAGES',
+        'android.permission.READ_MEDIA_VIDEO',
+        'android.permission.READ_MEDIA_VISUAL_USER_SELECTED',
+      });
+    },
+  );
 
   test('l’accès à Internet est retiré, même demandé par une bibliothèque', () {
     expect(

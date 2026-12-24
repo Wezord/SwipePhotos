@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'apparence.dart' as apparence;
 import 'galerie.dart';
 
 /// Affiche une photo entière, à la taille demandée en pixels.
@@ -74,10 +75,68 @@ class _ImagePhotoState extends State<ImagePhoto> {
 
   Widget _illisible(Color fond) => ColoredBox(
     color: fond,
-    child: const Center(
-      child: Padding(
+    // Au-dessus du triangle de lecture d'une vidéo.
+    child: Align(
+      alignment: widget.photo.estVideo
+          ? const Alignment(0, -.6)
+          : Alignment.center,
+      child: const Padding(
         padding: EdgeInsets.all(8),
         child: Text('Aperçu impossible', textAlign: TextAlign.center),
+      ),
+    ),
+  );
+}
+
+/// Un triangle de lecture et la durée, sur l'image d'une vidéo.
+class SignesVideo extends StatelessWidget {
+  const SignesVideo(this.duree, {super.key, this.octets});
+  final Duration duree;
+
+  /// Dans une grille, le poids à côté de la durée.
+  final int? octets;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: ExcludeSemantics(
+      child: Stack(
+        children: [
+          const Center(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Color(0xB30B0C0D),
+                shape: BoxShape.circle,
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(10),
+                child: Icon(Icons.play_arrow, color: Colors.white, size: 36),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 8,
+            bottom: 8,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: const Color(0xB30B0C0D),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                child: Text(
+                  [
+                    // Certaines vidéos n'annoncent pas leur durée.
+                    duree > Duration.zero
+                        ? apparence.duree(duree)
+                        : 'Durée inconnue',
+                    if (octets case final o? when o > 0) apparence.poids(o),
+                  ].join(', '),
+                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     ),
   );

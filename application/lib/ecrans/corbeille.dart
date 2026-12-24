@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../apparence.dart';
 import '../case_photo.dart';
 import '../galerie.dart';
+import '../lecteur.dart';
 import '../tri.dart';
 
 /// Reprendre une photo regrettée, ou rendre la place pour de bon.
@@ -30,7 +31,7 @@ class _EcranCorbeilleState extends State<EcranCorbeille> {
       SnackBar(
         content: Text(
           n > 0
-              ? '${photos(n)} de retour dans votre galerie.'
+              ? '${tri.media.nombre(n)} de retour dans votre galerie.'
               : 'Rien n’a changé.',
         ),
       ),
@@ -42,10 +43,12 @@ class _EcranCorbeilleState extends State<EcranCorbeille> {
         context: context,
         builder: (context) => AlertDialog(
           title: Text(
-            n > 1 ? '$n photos mises de côté' : 'Une photo mise de côté',
+            n > 1
+                ? '$n ${tri.media.nom}s mises de côté'
+                : 'Une ${tri.media.nom} mise de côté',
           ),
           content: Text(
-            'Vous aviez gardé une photo semblable, mais elle n’est plus dans '
+            'Vous aviez gardé une ${tri.media.nom} semblable, mais elle n’est plus dans '
             'votre galerie. ${n > 1 ? 'Ce sont' : 'C’est'} peut-être '
             '${n > 1 ? 'les dernières copies' : 'la dernière copie'}. '
             'Une suppression définitive ne peut pas être annulée.',
@@ -104,17 +107,17 @@ class _EcranCorbeilleState extends State<EcranCorbeille> {
                   children: [
                     Text(
                       n > 0
-                          ? '${photos(n)} dans la corbeille'
+                          ? '${tri.media.nombre(n)} dans la corbeille'
                           : 'Rien dans la corbeille',
                       style: Theme.of(context).textTheme.headlineLarge,
                     ),
                     const SizedBox(height: 10),
                     Text(
                       n > 0
-                          ? 'Une photo vous manque ? Touchez la flèche pour la '
+                          ? 'Une ${tri.media.nom} vous manque ? Touchez la flèche pour la '
                                 'remettre dans votre galerie. Le téléphone '
                                 'videra sa corbeille tout seul après un délai.'
-                          : 'Cet écran montre les photos supprimées avec '
+                          : 'Cet écran montre les ${tri.media.nom}s supprimées avec '
                                 'cette application et encore récupérables.',
                     ),
                     if (n > 1)
@@ -142,8 +145,13 @@ class _EcranCorbeilleState extends State<EcranCorbeille> {
                     quandAffichee: () {
                       if (_affichees.add(contenu[i].id)) setState(() {});
                     },
+                    octets: tri.poidsConnu(contenu[i]),
+                    quandOuverte: contenu[i].estVideo
+                        ? () => lireVideo(context, tri, contenu[i])
+                        : null,
                     icone: const Icon(Icons.undo),
-                    action: 'Reprendre la photo du ${jour(contenu[i].date)}',
+                    action:
+                        'Reprendre la ${tri.media.nom} du ${jour(contenu[i].date)}',
                     quandTouchee: () => _reprendre(context, [contenu[i]]),
                   ),
                 ),
@@ -156,9 +164,13 @@ class _EcranCorbeilleState extends State<EcranCorbeille> {
                       Text(
                         'Pour rendre la place tout de suite, environ '
                         '${poids(tri.poidsDe(vues))}. Vous ne pourrez plus '
-                        'récupérer ces photos.',
+                        'récupérer ces ${tri.media.nom}s.',
                       ),
                       const SizedBox(height: 12),
+                      if (vues.any(tri.illisible)) ...[
+                        RappelIllisibles(tri, vues),
+                        const SizedBox(height: 12),
+                      ],
                       OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size.fromHeight(54),
@@ -170,7 +182,7 @@ class _EcranCorbeilleState extends State<EcranCorbeille> {
                             ? () => _effacer(context, vues)
                             : null,
                         child: Text(
-                          'Supprimer définitivement ${photos(vues.length)}',
+                          'Supprimer définitivement ${tri.media.nombre(vues.length)}',
                         ),
                       ),
                     ],

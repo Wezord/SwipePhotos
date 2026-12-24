@@ -106,7 +106,9 @@ La base, la corbeille, la relecture et les comptages acceptent les deux types d�
 - des comptages séparés, car les habitudes sur les photos ne valent pas pour les vidéos ;
 - une étape « Ajouter mes vidéos », proposée après une première session réussie.
 
-**Un point à régler sur Android :** la documentation de `photo_manager` indique que les autorisations photo **et** vidéo sont nécessaires même pour lire seulement les photos [14]. À trancher à l'étape 0 : soit la version 1 demande les deux, soit nous adaptons la bibliothèque. En attendant, ne pas promettre « aucun accès aux vidéos ».
+**Fait en 0.3.0 :** second tri à part, les plus lourdes d'abord, sans suggestion.
+
+**Réglé sur Android :** les photos se lisent avec leur seule autorisation. Une fois les photos accordées, Android 16 accorde aussi les vidéos sans rien afficher : c'est l'écran « Trier aussi vos vidéos ? » qui recueille l'accord.
 
 ## 5. Suggestions et apprentissage
 
@@ -181,6 +183,19 @@ Données **inventées**, sans valeur de prédiction. J'ai retiré les doublons d
 - **Ma première simulation était trop favorable**, comme l'a montré le critique.
 - Les comptages apportent déjà l'essentiel du gain pour des goûts variés. Avec une empreinte faible, la ressemblance fait même un peu moins bien. D'où l'ordre retenu.
 - Pour un utilisateur très différent de la moyenne, la ressemblance peut compter davantage : 76 % contre 55 % avec une très bonne empreinte, 59 % contre 55 % avec une faible.
+
+### Une vraie empreinte, des goûts inventés
+
+`simulation/mesure_ressemblance.py` remplace l'empreinte inventée par celle de MobileNetV3 Small, sur 5 000 vraies photos (COCO). Les goûts restent **inventés** : ils dépendent du sujet de la photo, avec 20 % de captures. « Sujets reconnus » compte les choix par sujet (repas, animal…), reconnu à partir de l'empreinte dans 75 % des cas. 300 personnes simulées, 300 photos chacune :
+
+| Précision des photos les mieux classées | Comptages | Ressemblance | Sujets reconnus | Classement parfait |
+|---|---|---|---|---|
+| Toutes les photos | 74 % | 76 % | 77 % | 80 % |
+| Sans les captures | 39 % | 50 % | 56 % | 68 % |
+
+- **Décision : ne pas ajouter la ressemblance.** Elle ne gagne qu'environ 1,6 point sur les comptages, et 30 personnes n'auraient que 35 % de chances de le prouver. Avec des goûts plus précis ou plus capricieux, le gain tombe à 1 point ou moins.
+- **Sans les captures, le gain est net mais ne suffit pas :** environ une suggestion sur deux serait fausse.
+- **Pour l'essai en bêta :** regarder aussi les photos hors captures à part, sinon les captures cachent l'effet. Essayer d'abord les sujets reconnus : ils font mieux ici quand les goûts sont larges, et s'expliquent (« vous supprimez souvent vos photos de repas »).
 
 ### Comment prouver que l'apprentissage sert
 

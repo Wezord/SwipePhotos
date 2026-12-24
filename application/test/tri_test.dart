@@ -12,6 +12,7 @@ import 'package:swipe_photos/main.dart';
 import 'package:swipe_photos/memoire.dart';
 import 'package:swipe_photos/semblables.dart';
 import 'package:swipe_photos/tri.dart';
+import 'package:swipe_photos/videos.dart';
 
 final maintenant = DateTime(2026, 6, 1);
 
@@ -59,7 +60,10 @@ Signature image(int scene, {bool flou = false}) {
 }
 
 class FausseGalerie implements Galerie {
-  FausseGalerie(this.contenu);
+  FausseGalerie(this.contenu, [this.media = Media.photo]);
+
+  @override
+  final Media media;
 
   List<Photo> contenu;
   Acces droit = Acces.complet;
@@ -97,8 +101,11 @@ class FausseGalerie implements Galerie {
     return [...contenu];
   }
 
+  final lourdes = <String, int>{};
   @override
-  Future<int> poids(Photo photo) async => 2000000;
+  Future<int> poids(Photo photo) async => lourdes[photo.id] ?? 2000000;
+  @override
+  Future<Uri?> adresse(Photo video) async => null;
   @override
   Future<Uint8List?> miniature(Photo photo, int cotePx) async => apercu;
   int oublis = 0;
@@ -194,6 +201,11 @@ class FausseMemoire implements Memoire {
   bool pleine = false;
   Object? corbeille;
   Object? codes;
+  bool? reponse;
+  @override
+  Future<bool?> lireReponse() async => reponse;
+  @override
+  Future<void> ecrireReponse(bool oui) async => reponse = oui;
   @override
   Future<Object?> lireCodes() async => codes;
   @override
@@ -219,6 +231,15 @@ class FausseMemoire implements Memoire {
   @override
   Future<void> ecrireHabitudes(Object h) async => habitudes = h;
 }
+
+/// L'application avec le tri de vidéos [videos], sans vidéo par défaut.
+Application application(Tri photos, [Tri? videos]) => Application(
+  photos,
+  Videos(
+    photos,
+    videos ?? Tri(FausseGalerie([], Media.video), FausseMemoire()),
+  ),
+);
 
 List<String> ids(Iterable<Photo> l) => [for (final p in l) p.id];
 
@@ -638,7 +659,7 @@ void main() {
       swipe(true);
       galerie.apercu = null;
       telephone(t);
-      await t.pumpWidget(Application(tri));
+      await t.pumpWidget(application(tri));
       await images(t);
       await t.tap(find.text('Vérifier'));
       await images(t);
@@ -651,7 +672,7 @@ void main() {
     testWidgets('7. deux appuis rapides ne marquent qu’une photo', (t) async {
       await preparer(4);
       telephone(t);
-      await t.pumpWidget(Application(tri));
+      await t.pumpWidget(application(tri));
       await images(t);
       await t.tap(find.text('Supprimer'));
       await t.pump(const Duration(milliseconds: 80));
@@ -666,7 +687,7 @@ void main() {
     testWidgets('le doigt qui reste après un zoom ne choisit rien', (t) async {
       await preparer(2);
       telephone(t);
-      await t.pumpWidget(Application(tri));
+      await t.pumpWidget(application(tri));
       await images(t);
       final c = t.getCenter(find.byType(Carte));
       final un = await t.startGesture(c - const Offset(20, 0), pointer: 1);
@@ -694,7 +715,7 @@ void main() {
     testWidgets('écarter deux doigts ne choisit rien', (t) async {
       await preparer(2);
       telephone(t);
-      await t.pumpWidget(Application(tri));
+      await t.pumpWidget(application(tri));
       await images(t);
       final c = t.getCenter(find.byType(Carte));
       final un = await t.startGesture(c - const Offset(20, 0), pointer: 1);
@@ -935,62 +956,132 @@ void main() {
       expect((bilan.nombre, bilan.dernieres), (1, 1));
     });
 
+    for (final sort in ['à la corbeille', 'effacées', 'reprises']) {
+      test('rafale de 14, les 11 premières $sort', () async {
+        await serie([for (var i = 0; i < 14; i++) 1]);
+        final un = tri.groupe!;
+        expect(un, hasLength(12));
+        tri.choisirGroupe(un, {un.first.id});
+        await toutSupprimer();
+        final parties = tri.corbeille;
+        expect(parties, hasLength(11));
+        if (sort == 'effacées') await tri.effacer(parties);
+        if (sort == 'reprises') await tri.restaurer(parties);
+        // Recalcule tout ce qui dépend des voisines.
+        tri.toutOublier();
+        await pumpEventQueue();
+        final deux = tri.groupe!;
+        expect(deux, hasLength(2));
+        expect(ids(deux).toSet().intersection(ids(un).toSet()), isEmpty);
+        expect(tri.choisirGroupe(deux, {deux.first.id}), isTrue);
+        expect(ids(tri.liste), [deux.last.id]);
+        expect(tri.gardees, isNotEmpty);
+        expect(await tri.reessayer(), isTrue);
+        expect((await toutSupprimer()).nombre, 1);
+        expect(tri.courante, isNull);
+      });
+    }
+
+    test('un choix sur une photo disparue ne bloque rien', () async {
+      await serie([1, 2, 3]);
+      final p = tri.courante!;
+      tri.choisir(p, supprimer: true);
+      await toutSupprimer();
+      // Le téléphone ne répond plus : on ne sait pas où elle est.
+      galerie.illisible = true;
+      tri = nouveau();
+      galerie.contenu = [...galerie.contenu, p];
+      await tri.demarrer();
+      expect(ids(tri.corbeille), [p.id]);
+      expect(tri.restantes, 2);
+      while (tri.courante != null) {
+        expect(tri.courante!.id, isNot(p.id));
+        swipe(true);
+      }
+      expect(tri.liste, hasLength(2));
+      expect(await tri.reessayer(), isTrue);
+    });
+
     test('supprimer la photo gardée après ses copies : prévenir', () async {
       await serie([1, 1, 1]);
       tri.choisirGroupe(tri.groupe!, {'1'});
       final gardee = galerie.contenu[1];
       expect(tri.dernieresDeLeurGroupe(tri.liste), isEmpty);
       await toutSupprimer();
-      for (final effacees in [false, true]) {
-        if (effacees) {
-          await tri.effacer(tri.corbeille);
+      for (final etape in ['corbeille', 'effacées', 'réouverture']) {
+        if (etape == 'effacées') await tri.effacer(tri.corbeille);
+        if (etape == 'réouverture') {
           tri = nouveau();
           await tri.demarrer();
         }
         tri.changer(gardee, supprimer: true);
-        expect(ids(tri.dernieresDeLeurGroupe(tri.liste)), ['1']);
+        expect(ids(tri.dernieresDeLeurGroupe(tri.liste)), ['1'], reason: etape);
         tri.changer(gardee, supprimer: false);
         await pumpEventQueue();
       }
     });
 
-    test('après « Tout oublier », jamais de dernière copie suggérée', () async {
-      // Une paire identique, puis des captures seules.
-      await serie(
-        [for (var i = 0; i < 60; i++) i < 2 ? 0 : i],
-        type: TypePhoto.capture,
-        moment: (i) => i < 2 ? i : i * 600,
-      );
-      tri.separer();
-      final premiere = swipe(true);
-      await toutSupprimer();
-      await tri.effacer(tri.corbeille);
-      tri.toutOublier();
-      await pumpEventQueue();
-      expect(jsonEncode(memoire.corbeille), isNot(contains('400x300')));
-      tri = nouveau();
-      await tri.demarrer();
-      await pumpEventQueue();
-      final copie = premiere == '0' ? '1' : '0';
-      // La copie attend la fin, quand les suggestions sont actives.
-      final suggerees = <String>{};
-      while (tri.courante != null) {
-        if (tri.question != null) {
-          tri.repondre(TypePhoto.capture, Reponse.oui);
-        }
-        if (tri.courante!.id == copie &&
-            tri.restantes > 1 &&
-            tri.etatType(TypePhoto.capture) != EtatType.actif) {
-          tri.passer();
-          continue;
-        }
-        if (tri.suggestion != null) suggerees.add(tri.courante!.id);
-        swipe(true);
-        await pumpEventQueue();
+    for (final tout in [true, false]) {
+      for (final ailleurs in [true, false]) {
+        test('après « ${tout ? 'Tout oublier' : 'Oublier'} », jamais de '
+            'dernière copie suggérée, supprimée '
+            '${ailleurs ? 'ailleurs' : 'ici'}', () async {
+          // Douze paires identiques, puis des captures seules.
+          await serie(
+            [for (var i = 0; i < 60; i++) i < 24 ? i ~/ 2 : i],
+            type: TypePhoto.capture,
+            moment: (i) => i < 24 ? i ~/ 2 * 600 + i % 2 : i * 600,
+          );
+          bool copie(Photo p) {
+            final n = int.parse(p.id);
+            return n < 24 && n.isOdd;
+          }
+
+          // Les copies et les autres n'arrivent qu'ensuite.
+          final toutes = galerie.contenu;
+          galerie.contenu = [
+            for (final p in toutes)
+              if (int.parse(p.id) < 24 && !copie(p)) p,
+          ];
+          tri = nouveau();
+          await tri.demarrer();
+          while (tri.courante != null) {
+            if (tri.question != null) {
+              tri.repondre(TypePhoto.capture, Reponse.non);
+            }
+            swipe(true);
+            await pumpEventQueue();
+          }
+          if (!ailleurs) {
+            await toutSupprimer();
+            await tri.effacer(tri.corbeille);
+          }
+          tout ? tri.toutOublier() : tri.oublier(TypePhoto.capture);
+          await pumpEventQueue();
+          if (tout && !ailleurs) {
+            expect(jsonEncode(memoire.corbeille), isNot(contains('400x300')));
+          }
+          galerie.contenu = [
+            for (final p in toutes)
+              if (int.parse(p.id) >= 24 || copie(p)) p,
+          ];
+          tri = nouveau();
+          await tri.demarrer();
+          await pumpEventQueue();
+          final suggerees = <Photo>[];
+          while (tri.courante != null) {
+            if (tri.question != null) {
+              tri.repondre(TypePhoto.capture, Reponse.oui);
+            }
+            if (tri.suggestion != null) suggerees.add(tri.courante!);
+            swipe(true);
+            await pumpEventQueue();
+          }
+          expect(suggerees, isNotEmpty);
+          expect(ids(suggerees.where(copie).toList()), isEmpty);
+        });
       }
-      expect(suggerees, isNotEmpty);
-      expect(suggerees, isNot(contains(copie)));
-    });
+    }
 
     testWidgets('un appui trop rapide ne supprime pas tout un groupe', (
       t,
@@ -1000,7 +1091,7 @@ void main() {
       await t.runAsync(
         () => serie([2, 1, 1, 1], moment: (i) => i == 0 ? -864000 : i),
       );
-      await t.pumpWidget(Application(tri));
+      await t.pumpWidget(application(tri));
       await images(t);
       final bouton = t.getCenter(find.text('Supprimer'));
       await t.tapAt(bouton);
@@ -1092,7 +1183,7 @@ void main() {
       (t) async {
         telephone(t);
         await t.runAsync(() => serie([1, 1, 1], floues: {0, 2}));
-        await t.pumpWidget(Application(tri));
+        await t.pumpWidget(application(tri));
         await images(t);
         expect(find.text('3 photos semblables'), findsOneWidget);
         expect(find.text('Semble la plus nette'), findsOneWidget);
@@ -1346,7 +1437,7 @@ void main() {
   testWidgets('parcours complet : glisser, vérifier, supprimer', (t) async {
     await preparer(3);
     telephone(t);
-    await t.pumpWidget(Application(tri));
+    await t.pumpWidget(application(tri));
     await t.pumpAndSettle();
     final a = tri.courante!.id;
     await t.drag(find.byType(Carte), const Offset(-200, 0));
@@ -1360,6 +1451,8 @@ void main() {
     expect(galerie.contenu, hasLength(3));
     await t.tap(find.textContaining('Supprimer 1 photo'));
     await t.pumpAndSettle();
+    await t.tap(find.textContaining('continuer'));
+    await t.pumpAndSettle();
     expect(find.text('Environ 2,0\u00a0Mo dans la corbeille'), findsOneWidget);
     expect(ids(galerie.contenu), isNot(contains(a)));
   });
@@ -1370,7 +1463,7 @@ void main() {
       swipe(true);
     }
     telephone(t);
-    await t.pumpWidget(Application(tri));
+    await t.pumpWidget(application(tri));
     await t.pumpAndSettle();
     await t.tap(find.text('Vérifier et supprimer'));
     await images(t);
@@ -1383,6 +1476,8 @@ void main() {
     expect(galerie.demandes, isEmpty);
     await t.tap(find.textContaining('Supprimer 20 photos'));
     await t.pumpAndSettle();
+    await t.tap(find.textContaining('continuer'));
+    await t.pumpAndSettle();
     expect(galerie.demandes.single, hasLength(20));
     await t.tap(find.text('Voir la corbeille ou reprendre une photo'));
     await t.pumpAndSettle();
@@ -1393,7 +1488,7 @@ void main() {
   testWidgets('« Passer » pendant le départ d’une carte', (t) async {
     await preparer(4);
     telephone(t);
-    await t.pumpWidget(Application(tri));
+    await t.pumpWidget(application(tri));
     await t.pumpAndSettle();
     final a = tri.courante!.id;
     await t.tap(find.text('Supprimer'));
@@ -1411,7 +1506,7 @@ void main() {
   ) async {
     await preparer(4);
     telephone(t);
-    await t.pumpWidget(Application(tri));
+    await t.pumpWidget(application(tri));
     await t.pumpAndSettle();
     final a = tri.courante!.id;
     await t.tap(find.text('Supprimer'));
@@ -1434,7 +1529,7 @@ void main() {
   ) async {
     await preparer(40, type: TypePhoto.capture);
     telephone(t);
-    await t.pumpWidget(Application(tri));
+    await t.pumpWidget(application(tri));
     await t.pumpAndSettle();
     for (var i = 0; i < 8; i++) {
       await t.tap(find.text('Supprimer'));
@@ -1462,7 +1557,7 @@ void main() {
     memoire = FausseMemoire();
     tri = nouveau();
     telephone(t);
-    await t.pumpWidget(Application(tri));
+    await t.pumpWidget(application(tri));
     await t.pumpAndSettle();
     await t.tap(find.text('Commencer'));
     await t.pumpAndSettle();

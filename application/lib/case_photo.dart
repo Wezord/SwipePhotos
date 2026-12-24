@@ -23,6 +23,8 @@ class CasePhoto extends StatelessWidget {
     this.active = true,
     this.entouree = false,
     this.quandAffichee,
+    this.octets,
+    this.quandOuverte,
   });
 
   final Galerie galerie;
@@ -33,6 +35,12 @@ class CasePhoto extends StatelessWidget {
   final bool active;
   final bool entouree;
   final VoidCallback? quandAffichee;
+
+  /// Affichés sur une vidéo.
+  final int? octets;
+
+  /// À la place de l'agrandissement, pour une vidéo.
+  final VoidCallback? quandOuverte;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -46,17 +54,27 @@ class CasePhoto extends StatelessWidget {
       children: [
         Semantics(
           button: true,
-          label: 'Agrandir la photo du ${jour(photo.date)}',
+          label: photo.estVideo
+              ? 'Lire la vidéo du ${jour(photo.date)}'
+              : 'Agrandir la photo du ${jour(photo.date)}',
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: active ? () => agrandir(context, galerie, photo) : null,
+            onTap: !active
+                ? null
+                : quandOuverte ?? () => agrandir(context, galerie, photo),
             child: Padding(
               padding: const EdgeInsets.all(6),
-              child: ImagePhoto(
-                galerie,
-                photo,
-                cote: 512,
-                quandAffichee: quandAffichee,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ImagePhoto(
+                    galerie,
+                    photo,
+                    cote: 512,
+                    quandAffichee: quandAffichee,
+                  ),
+                  if (photo.duree case final d?) SignesVideo(d, octets: octets),
+                ],
               ),
             ),
           ),
