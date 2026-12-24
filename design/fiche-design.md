@@ -1,6 +1,6 @@
 # Fiche design : proposition
 
-24 décembre 2026. Version 6, qui ajoute les vidéos sur Android. Elle suit les critiques v1 et v2, le test de l'agent candide et dix essais simulés (quatre du candide, six du critique).
+24 décembre 2026. Version 7 : corrections après les essais avec vidéos (trois personnes simulées). Elle suit aussi les critiques v1 et v2, le test de l'agent candide et dix essais simulés (quatre du candide, six du critique).
 
 **But du projet :** libérer de la place sur le téléphone. Photos d'abord ; les vidéos sont proposées ensuite.
 
@@ -18,11 +18,12 @@ L'étude marketing place la peur de se tromper parmi les principales plaintes. L
 | Accès aux photos | La demande du téléphone, avec accès partiel ou refus | Les trois réponses mènent à un écran utile |
 | Tri | Une photo entière, jamais recadrée | On ne juge pas une photo coupée |
 | Photos presque identiques | Les 3 ensemble, « semble la plus nette » en conseil, **rien de coché** | Des avis sur Swipewipe regrettent de ne pas pouvoir comparer [1] |
-| Suggestion | « Vous avez supprimé 3 captures d'écran sur 3 » | La raison est vérifiable |
+| Suggestion | « Vous avez écarté 3 captures d'écran sur 3 » | La raison est vérifiable |
 | Question | « Voulez-vous être averti quand une photo ressemble à celles-ci ? » | L'application demande avant de conclure |
 | Lot de suggestions | Un lien « Les voir », jamais un écran imposé. Validation possible après avoir tout fait défiler | Gagner du temps sans valider à l'aveugle |
 | Relecture | Photos entières, croix rouge sur celles qui partent, bouton écrit « Garder » sous chacune. Toucher la photo l'agrandit | Dernier filet avant la suppression. Le bouton « Supprimer » n'apparaît qu'après avoir tout fait défiler |
 | Avertissement iCloud, iPhone seulement | « Ces photos partiront aussi de vos autres appareils », avant la première suppression | L'application écrit « si vous utilisez Photos iCloud ». Un rappel figure dès l'accueil et dans la relecture. L'étape revient tant qu'aucune suppression n'a abouti, et « Revoir la liste » ramène à la relecture |
+| Avertissement sauvegarde, Android seulement | « Vos photos sont-elles sauvegardées ? », avant la première suppression, puis avant celle des vidéos | Texte repris de l'application 0.3.1. Il revient tant qu'aucune suppression n'a abouti |
 | Bilan | « Étape 1 faite », puis « Étape 2 : libérer la place ». Un lien à part, « Retrouver une photo regrettée » | La place n'est pas libérée tant que la corbeille est pleine |
 | Vidéos, Android | Proposées après une première suppression confirmée ou quand toutes les photos sont triées. Détail en section 5 bis | Les photos d'abord, puis ce qui pèse le plus |
 | Vidéos, iPhone | Une ligne « Bientôt », sans bouton | Ne rien proposer qui n'existe pas |
@@ -31,12 +32,12 @@ L'étude marketing place la peur de se tromper parmi les principales plaintes. L
 
 ## 3. Compter la place honnêtement
 
-Le compteur a trois cases : **à vérifier**, **dans la corbeille**, **libérés**. La place n'est jamais annoncée comme libérée tant que les photos sont dans la corbeille.
+Le compteur a deux cases, **à vérifier** et **dans la corbeille**, séparées pour les photos et les vidéos. Dessous, **un seul total libéré**, photos et vidéos ensemble, affiché seulement quand il existe. Après une suppression définitive, l'écran donne d'abord le gain de cette fois, puis ce total. La place n'est jamais annoncée comme libérée tant que les photos sont dans la corbeille.
 
 | | Android | iPhone |
 |---|---|---|
-| Récupérer la place | « Supprimer définitivement », irréversible, jamais mis en avant. Les photos concernées sont montrées avant | Guide pour vider « Supprimés récemment » |
-| Case « libérés » | Après une suppression définitive confirmée | N'existe pas : l'application ne peut pas le vérifier |
+| Récupérer la place | « Supprimer définitivement », irréversible, jamais mis en avant. Les photos concernées sont montrées avant, chacune avec « Reprendre », qui la remet dans la galerie | Guide pour vider « Supprimés récemment » |
+| Total libéré | Après une suppression définitive confirmée | N'existe pas : l'application ne peut pas le vérifier |
 
 **Tailles :** toujours « environ », tant que le poids annoncé par l'iPhone n'est pas vérifié (critique v2, C3).
 
@@ -77,12 +78,12 @@ Le bleu remplace le vert habituel : le couple rouge et vert se distingue mal en 
 
 ## 5 bis. Les vidéos, sur Android
 
-Mêmes gestes, mêmes écrans, mot « vidéo ». **La file, la liste à vérifier, la corbeille et le compteur des vidéos sont séparés de ceux des photos.** Aucune suggestion.
+Mêmes gestes, mêmes écrans, mot « vidéo ». **La file, la liste à vérifier et la corbeille des vidéos sont séparées de celles des photos.** Seul le total libéré est commun. Aucune suggestion.
 
 | Étape | Ce que voit la personne |
 |---|---|
 | Proposition | Un encadré « Et vos vidéos ? » sur le bilan, sous l'étape en cours, ou à la fin du tri des photos. « Libérer la place » reste le bouton principal |
-| Écran « Trier aussi vos vidéos ? » | « Ajouter mes vidéos » ou « Pas maintenant ». Après « Pas maintenant », aucune relance : une ligne reste dans « Vos photos » |
+| Écran « Trier aussi vos vidéos ? » | « Ajouter mes vidéos » ou « Pas maintenant ». Après « Pas maintenant », aucune relance : une simple ligne reste dans « Vos photos », juste sous « Continuer le tri » |
 | Accès | La demande du téléphone, si elle s'affiche. Tout, une partie ou rien |
 | Refus | « Continuer avec les photos » d'abord, « Ouvrir les réglages » ensuite. Rien ne change pour les photos |
 | Accès partiel | Seules les vidéos choisies sont triées. « Choisir d'autres vidéos » reste dans « Vos vidéos » |
@@ -99,12 +100,14 @@ Mêmes gestes, mêmes écrans, mot « vidéo ». **La file, la liste à vérifie
 - **Animations :** coupées si le téléphone demande de les réduire.
 - **Retour Android :** un geste depuis le bord de l'écran déclenche le retour du système. La photo laisse 18 px de marge ; à tester avec de vraies personnes.
 - **Question sur les suggestions :** elle s'ouvre avec la photo suivante, jamais pendant un geste. Ses deux boutons ont le même poids et attendent 0,7 seconde.
+- **« Écarter » :** mettre dans la liste à supprimer. « Supprimé » ne s'écrit que si le téléphone a confirmé.
+- **« Garder » :** seulement quand la photo reste dans la galerie. Jamais dans la corbeille, où l'on écrit « Reprendre » ou « Laisser dans la corbeille ».
 - **Mots réservés :** « libérer » pour la place, « récupérer » ou « retrouver » pour une photo. La croix rouge veut toujours dire supprimer.
 - **Refus de la confirmation système :** retour à la relecture, liste intacte.
 
 ## 7. Pas encore dans la maquette
 
-- **Durée de corbeille :** la maquette n'en donne plus. Afficher 30 jours sur iPhone, et la date donnée par le système sur Android.
+- **Durée de corbeille :** la maquette écrit « en général au bout de 30 jours » sur Android. La documentation Android parle d'un délai fixé par le système [2] ; Google Files annonce 30 jours [3]. Mieux : afficher la date donnée par le téléphone.
 - **Vidéos sur iPhone :** pas dessinées, la ligne « Bientôt » y reste.
 - **Vraies vidéos :** la lecture est simulée avec deux images fixes. Chargement, vidéo illisible et vidéo stockée en ligne ne sont pas dessinés.
 - **Relecture de très longues listes :** les vignettes passent à trois colonnes dès 9 photos. Pour plusieurs centaines, prévoir une relecture par type.
@@ -165,6 +168,16 @@ Mêmes gestes, mêmes écrans, mot « vidéo ». **La file, la liste à vérifie
 | Un mois déborde sur un autre | Écran de pause à la fin du mois |
 | Pas de « je ne sais pas » | Lien « Passer » : la photo revient à la fin et ne compte pas |
 
+### Réponses aux essais simulés avec vidéos
+
+| Remarque | Réponse |
+|---|---|
+| Rien sur Google Photos | Corrigé : avertissement de l'application 0.3.1 repris |
+| « Garder » dans la corbeille ne garde pas | Corrigé autrement : « Reprendre » remet la photo dans la galerie, comme dans l'application. Un bouton « Laisser dans la corbeille » sous chaque photo n'aurait sauvé aucune photo ; il existe en bas, pour toute la liste |
+| Vidéos trop basses | Corrigé : sous « Continuer le tri », sur une ligne discrète |
+| « Supprimé » fait peur pendant le tri | Corrigé : « écarté » |
+| Place libérée difficile à suivre | Corrigé : gain de cette fois, puis un seul total. Rien ne s'affiche à zéro |
+
 ## 9. À reprendre par l'ingénieur
 
 1. Enregistrer chaque choix tout de suite. L'annulation remonte dans la session, et dans le mois si l'on trie un mois.
@@ -180,19 +193,30 @@ Mêmes gestes, mêmes écrans, mot « vidéo ». **La file, la liste à vérifie
 8. Demander l'accès aux vidéos seulement après « Ajouter mes vidéos ». Android peut l'accorder sans rien afficher : notre écran doit suffire à lui seul.
 9. Un refus ne retire rien aux photos. L'écran de refus mène aux réglages.
 10. Accès partiel : rouvrir le choix du téléphone depuis « Choisir d'autres vidéos ».
-11. Séparer la file, l'historique d'annulation, la liste à vérifier, la corbeille et le compteur. Une demande de suppression ne contient que des photos ou que des vidéos.
+11. Séparer la file, l'historique d'annulation, la liste à vérifier et la corbeille. Une demande de suppression ne contient que des photos ou que des vidéos.
 12. Trier par poids réel du fichier. Afficher en Go à partir de 1 000 Mo.
 13. Exclure les vidéos de l'apprentissage, des suggestions, des lots et du tri par mois.
 14. Lecteur : ouvert au toucher, son coupé, arrêté dès qu'un choix est fait ou que l'écran se ferme, puis mémoire libérée. La barre de position reste hors de la zone du geste.
 15. Afficher la proposition seulement après une suppression confirmée, ou à la fin des photos. Enregistrer « Pas maintenant » pour ne plus relancer.
 16. Remplacer « Bientôt » dans « Vos photos » par « Ajouter mes vidéos », puis par l'état du tri des vidéos.
 
+### Version 7, à changer dans l'application 0.3.1
+
+17. Écrire « écarté » à la place de « supprimé » dans la suggestion, la question et « Vos habitudes » : « Vous avez écarté 3 captures sur 3 », « Écartées : 3. Gardées : 1. »
+18. Corbeille : remplacer « après un délai » par « en général au bout de 30 jours », ou par la date réelle. Ajouter le mot « Reprendre » à côté de la flèche, et « Laisser dans la corbeille » en bas.
+19. « Vos photos » : placer la ligne des vidéos juste sous « Continuer le tri », ou en premier après les états si cette ligne n'existe pas.
+20. Après une suppression définitive : « Environ 82 Mo libérés cette fois », puis « Environ 3 Go libérés en tout, photos et vidéos ensemble ».
+21. Remplacer les deux lignes « Libéré » par ce total commun, masqué tant qu'il vaut zéro.
+22. L'avertissement Google Photos est déjà en place. Rien à changer.
+
 ## 10. Ce qui a été vérifié
 
-Version 6 : parcours photos rejoués sur Android et iPhone, et parcours vidéos sur Android (accès total, partiel, refus, réglages, « Pas maintenant », lecture, pause, position, annulation, relecture, corbeille), joués automatiquement dans Chrome, écran de 360 px de large (393 px en version 2), au doigt simulé et par les boutons. **Pas encore testé sur un vrai téléphone ni par une personne.**
+Version 7 : parcours photos rejoués sur Android et iPhone, et parcours vidéos sur Android (accès total, partiel, refus, réglages, « Pas maintenant », lecture, pause, position, annulation, relecture, corbeille, reprise, avertissement, totaux), joués automatiquement dans Chrome, écran de 360 px de large (393 px en version 2), au doigt simulé et par les boutons. **Pas encore testé sur un vrai téléphone ni par une personne.**
 
 ## Sources
 
 1. [Avis sur Swipewipe, JustUseApp](https://justuseapp.com/en/app/1583884012/swipewipe/reviews)
+2. [Accéder aux médias partagés, Android](https://developer.android.com/training/data-storage/shared/media)
+3. [Corbeille de Google Files, aide Google](https://support.google.com/files/answer/10607740?hl=en)
 
 Photos d'exemple : Flickr, licence CC BY 2.0, auteurs et liens dans `maquette/CREDITS.md`. Les captures, tickets et papiers sont fictifs.
