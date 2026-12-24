@@ -517,7 +517,7 @@ class Tri extends ChangeNotifier {
     final photo = courante;
     if (photo == null) return;
     final attente = Stopwatch()..start();
-    while (attente.elapsedMilliseconds < 1500) {
+    while (attente.elapsedMilliseconds < 3000) {
       final p = _sansSignature(photo, _voisines(photo).where(_aVoir));
       if (p == null) break;
       await _signer(p);
