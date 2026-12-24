@@ -19,8 +19,12 @@ class EcranConfidentialite extends StatelessWidget {
       'Ce que l’application consulte',
       [
         'Avec votre autorisation, elle lit les photos de votre téléphone. Elle '
-            'lit aussi vos vidéos, seulement si vous les avez ajoutées. Vous '
-            'pouvez n’en partager que certaines.',
+            'lit aussi vos vidéos, seulement si vous les avez ajoutées. À '
+            'partir d’Android 14, vous pouvez n’en partager que certaines.',
+        'Si vous avez déjà autorisé l’accès à toutes vos photos, Android donne '
+            'accès aux vidéos sans rien afficher. C’est donc le bouton « Ajouter '
+            'mes vidéos » de l’application qui recueille votre accord : sans '
+            'lui, elle ne lit aucune vidéo.',
         'Elle lit la date, les dimensions, le poids, le dossier et la marque '
             '« favori », ainsi que la durée des vidéos.',
         'Les photos sont analysées sur le téléphone pour rapprocher celles qui '
@@ -56,8 +60,10 @@ class EcranConfidentialite extends StatelessWidget {
             'et l’heure approximative des suppressions. Avec un accès limité à '
             'certaines photos, ce délai ne court pas.',
         '« Tout oublier », dans « Vos habitudes », efface ce que l’application '
-            'a appris. Vos choix, la liste de la corbeille et l’heure '
-            'approximative des suppressions restent.',
+            'a appris. Restent vos choix, les photos semblables que vous '
+            'avez triées ensemble, la liste de la corbeille, l’heure '
+            'approximative des suppressions et votre réponse sur l’ajout des '
+            'vidéos.',
         'Pour tout effacer, désinstallez l’application ou effacez ses données '
             'dans les réglages d’Android. Vos photos et vos vidéos ne sont pas '
             'touchées.',
