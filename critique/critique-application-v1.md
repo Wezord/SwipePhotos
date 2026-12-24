@@ -81,3 +81,12 @@ Restent quatre points, du plus au moins utile à corriger :
 4. **Le texte de « Tout oublier » est inexact** (lu). Il promet que la liste ne change pas, mais les choix sur les photos hors de vue (accès partiel, carte SD retirée) sont effacés. Elles seront seulement à retrier.
 
 Fusion : un seul conflit avec `main`, dans `.gitignore`, ajouté des deux côtés. Garder toutes les lignes des deux versions : celles d'`ingenieur` empêchent de publier la clé de signature.
+
+### Vérification de la version 0.2.1
+
+Différences de `106b46c` à `0519d45`, lues, puis cas rejoués avec les deux scripts (`surete_application_v020.dart` et `_v021.dart`). **Avis : bon pour `main`**, sans conflit. Aucun nouveau risque de suppression trouvé. Points 1 et 4 réglés (lus), 2 et 3 réglés sauf un cas chacun (rejoués) :
+
+- **Point 2** : une copie est effacée définitivement, puis la photo gardée est mise à supprimer sans relancer l'application. L'avertissement de dernière copie n'apparaît pas ; il apparaît après une relance. `effacer` laisse la photo dans `_photos`, et `dernieresDeLeurGroupe` la croit encore là. Correction : l'en retirer.
+- **Point 3** : « Oublier ces choix », pour un seul type, ne retient pas les moments. Si Android a vidé sa corbeille et que 60 jours ont passé, la dernière copie peut être suggérée. Correction : appeler `_retenirMoments` dans `oublier` comme dans `toutOublier`.
+
+Dans les deux cas, il faut encore le choix de la personne, la relecture et la confirmation du téléphone.
