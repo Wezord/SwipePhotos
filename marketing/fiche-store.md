@@ -45,9 +45,9 @@ Photos d'exemple (CC BY 2.0, modifiées) : Jackson West, nyuhuhuu, cloud2013, Up
 
 Fichiers prêts à envoyer dans `design/google-play/pret/`.
 
-1. Une capture d'écran avec « Vous avez écarté 9 captures d'écran sur 10 ». Titre : **Elle apprend de vos choix**
+1. Une capture d'écran avec « Vous avez écarté 9 captures d'écran sur 10 ». Titre : **Elle apprend quelles captures d'écran vous écartez**
 2. Une vidéo à trier, avec sa durée et son poids. Titre : **Les vidéos les plus lourdes d'abord**
 3. La relecture avant suppression. Titre : **Rien ne part sans vous**
-4. L'écran « Vos habitudes ». Titre : **Vous voyez ce qu'elle a retenu**
+4. L'écran « Vos habitudes ». Titre : **Vous voyez vos choix sur les captures d'écran**
 5. Trois photos presque identiques. Titre : **Gardez la bonne**
 6. Une photo glissée vers la droite. Titre : **Triez d'un geste**
