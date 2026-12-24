@@ -13,6 +13,7 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 | `lib/galerie.dart` | Seul accès à la galerie du téléphone (`photo_manager`) |
 | `android/…/MainActivity.kt` | Deux lectures directes, sans rien modifier : poids des vidéos et date d'effacement de la corbeille |
 | `android/…/res/drawable/icone_*.xml` | Icône de lancement, en couleur et monochrome, d'après `design/google-play/icone.svg` |
+| `android/…/SansMesures.kt` | Cache au lecteur de vidéos le service de mesures d'Android |
 | `lib/videos.dart` | Ajout des vidéos : quand le proposer, réponse retenue, second `Tri` à part |
 | `lib/lecteur.dart` | Lecteur de vidéo plein écran, son coupé au départ |
 | `lib/memoire.dart` | Choix et habitudes gardés entre deux ouvertures |
@@ -59,6 +60,10 @@ flutter run
 ```
 
 Fichier pour Google Play : `../securite/envoyer-sur-google-play.md`. Augmenter le nombre après `+` dans `pubspec.yaml` à chaque version distribuée ; l'APK et Google Play partagent ce numéro.
+
+## Après une mise à jour de `video_player`
+
+`SansMesures.kt` compte sur le fait que le lecteur (Media3 1.9.2 aujourd'hui) accepte l'absence du service de mesures. Installer l'application, lire une vidéo, puis vérifier avec `adb logcat -d | grep MediaMetrics` que le message « MediaMetricsService unavailable » apparaît à chaque lecture. S'il manque, les mesures sont peut-être revenues : ne pas publier avant d'avoir compris.
 
 ## Pas encore là
 
