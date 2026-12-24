@@ -196,8 +196,12 @@ class Tri extends ChangeNotifier {
     final places = _habitudes
         .composer(
           candidates.values.map(
-            (p) =>
-                _aTrier(p, code: _codes[_cleCode(p)], semblable: _semblable(p)),
+            (p) => _aTrier(
+              p,
+              code: _codes[_cleCode(p)],
+              // Coûteux dans une rafale, et utile aux seules suggestions.
+              semblable: p.type.suggerable ? _semblable(p) : null,
+            ),
           ),
           hasard: _hasard,
           maintenant: _horloge(),

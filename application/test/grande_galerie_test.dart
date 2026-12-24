@@ -1,7 +1,9 @@
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:swipe_photos/galerie.dart';
+import 'package:swipe_photos/semblables.dart';
 import 'package:swipe_photos/tri.dart';
 
 import 'tri_test.dart' show FausseGalerie, FausseMemoire, ids, photo;
@@ -26,7 +28,47 @@ class GalerieComptee extends FausseGalerie {
   }
 }
 
+/// Des images toutes différentes : aucune comparaison ne s'arrête tôt.
+class GalerieVariee extends FausseGalerie {
+  GalerieVariee(super.contenu);
+
+  @override
+  Future<Signature> signature(Photo photo) async {
+    final h = Random(int.parse(photo.id));
+    return Signature.depuisRgba(
+      32,
+      32,
+      Uint8List.fromList([
+        for (var i = 0; i < 32 * 32 * 4; i++) h.nextInt(256),
+      ]),
+    );
+  }
+}
+
 void main() {
+  test('une rafale de 100 photos ne fige pas l’écran', () async {
+    final photos = [
+      for (var i = 0; i < 100; i++)
+        Photo(
+          id: '$i',
+          date: DateTime(2026, 1, 28, 12).subtract(Duration(milliseconds: i)),
+          largeur: 400,
+          hauteur: 300,
+        ),
+    ];
+    final tri = Tri(GalerieVariee(photos), FausseMemoire());
+    await tri.demarrer();
+    await pumpEventQueue(times: 500);
+    final duree = Stopwatch()..start();
+    for (var i = 0; i < 12; i++) {
+      tri.choisir(tri.courante!, supprimer: false);
+      tri.groupe;
+    }
+    // Moins d'une demi-seconde en temps normal, plus de 9 s si l'on compare
+    // toutes les photos du mois entre elles. Marge pour une machine chargée.
+    expect(duree.elapsed, lessThan(const Duration(seconds: 4)));
+  });
+
   test(
     'les poids sont lus par petits groupes, une panne n’arrête rien',
     () async {

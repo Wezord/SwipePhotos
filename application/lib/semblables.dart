@@ -72,59 +72,77 @@ class Signature {
       final ecart = (_teinte[i] - autre._teinte[i]).abs();
       if (ecart > (strict ? .05 : .1)) return false;
     }
-    if (strict) return _correlation(_gris, autre._gris) >= .97;
-    return _meilleure(_gris, autre._gris) >= .85 ||
-        _meilleure(autre._gris, _gris) >= .85;
+    if (strict) return _correlation(_gris, autre._gris, _n * _n) >= .97;
+    return _memeCadrage(_blocs, autre._blocs, .85) ||
+        _memeCadrage(autre._blocs, _blocs, .85);
   }
 
-  /// Le même cadrage à un petit zoom ou un petit déplacement près.
-  static double _meilleure(Float64List a, Float64List b) {
-    double bloc(Float64List g, int y, int x) =>
-        (g[y * _n + x] +
-            g[y * _n + x + 1] +
-            g[(y + 1) * _n + x] +
-            g[(y + 1) * _n + x + 1]) /
-        4;
-    const cases = _n ~/ 2;
-    var meilleure = -1.0;
-    for (final zoom in const [.84, .92, 1.0, 1.09, 1.19]) {
-      List<int> places(int decalage) => [
-        for (var i = 0; i < cases; i++)
-          ((((i + .5) / cases - .5) * zoom + .5 + decalage / cases) * _n)
-                  .round() -
-              1,
-      ];
-      for (var dx = -2; dx <= 2; dx++) {
-        final xs = places(dx);
-        for (var dy = -2; dy <= 2; dy++) {
-          final ys = places(dy);
-          final pa = <double>[], pb = <double>[];
-          for (var i = 0; i < cases; i++) {
+  /// Moyennes des carrés de 2 x 2, rangées par leur coin haut gauche. Calculées
+  /// une fois : une comparaison les relit des dizaines de milliers de fois, sur
+  /// le fil de l'écran.
+  late final Float64List _blocs = () {
+    final blocs = Float64List(_n * _n);
+    for (var y = 0; y < _n - 1; y++) {
+      for (var i = y * _n; i < y * _n + _n - 1; i++) {
+        blocs[i] =
+            (_gris[i] + _gris[i + 1] + _gris[i + _n] + _gris[i + _n + 1]) / 4;
+      }
+    }
+    return blocs;
+  }();
+
+  static const _cases = _n ~/ 2;
+
+  /// Pour chaque zoom, puis chaque décalage de -2 à 2 : où lire chaque case.
+  /// Une valeur hors de l'image est à ignorer.
+  static final List<List<List<int>>> _cadrages = [
+    for (final zoom in const [.84, .92, 1.0, 1.09, 1.19])
+      [
+        for (var decalage = -2; decalage <= 2; decalage++)
+          [
+            for (var i = 0; i < _cases; i++)
+              ((((i + .5) / _cases - .5) * zoom + .5 + decalage / _cases) * _n)
+                      .round() -
+                  1,
+          ],
+      ],
+  ];
+
+  /// Vrai si les images ont le même cadrage, à un petit zoom ou un petit
+  /// déplacement près. S'arrête au premier cadrage qui convient.
+  static bool _memeCadrage(Float64List a, Float64List b, double seuil) {
+    final pa = Float64List(_cases * _cases), pb = Float64List(_cases * _cases);
+    for (final places in _cadrages) {
+      for (final xs in places) {
+        for (final ys in places) {
+          var n = 0;
+          for (var i = 0; i < _cases; i++) {
             if (ys[i] < 0 || ys[i] > _n - 2) continue;
-            for (var j = 0; j < cases; j++) {
+            for (var j = 0; j < _cases; j++) {
               if (xs[j] < 0 || xs[j] > _n - 2) continue;
-              pa.add(bloc(a, 2 * i, 2 * j));
-              pb.add(bloc(b, ys[i], xs[j]));
+              pa[n] = a[2 * i * _n + 2 * j];
+              pb[n++] = b[ys[i] * _n + xs[j]];
             }
           }
-          if (pa.length < 150) continue;
-          meilleure = math.max(meilleure, _correlation(pa, pb));
+          // Trop peu de surface commune pour conclure.
+          if (n >= 150 && _correlation(pa, pb, n) >= seuil) return true;
         }
       }
     }
-    return meilleure;
+    return false;
   }
 
-  static double _correlation(List<double> a, List<double> b) {
+  /// Sur les [n] premières valeurs, entre -1 et 1.
+  static double _correlation(Float64List a, Float64List b, int n) {
     var ma = 0.0, mb = 0.0;
-    for (var i = 0; i < a.length; i++) {
+    for (var i = 0; i < n; i++) {
       ma += a[i];
       mb += b[i];
     }
-    ma /= a.length;
-    mb /= b.length;
+    ma /= n;
+    mb /= n;
     var ab = 0.0, aa = 0.0, bb = 0.0;
-    for (var i = 0; i < a.length; i++) {
+    for (var i = 0; i < n; i++) {
       final x = a[i] - ma, y = b[i] - mb;
       ab += x * y;
       aa += x * x;
