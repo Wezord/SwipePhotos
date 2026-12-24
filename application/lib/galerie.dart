@@ -32,6 +32,10 @@ class Photo {
   /// prise de vue et les dimensions.
   final int modifiee;
 
+  /// Faux aussi après une retouche, qui garde souvent l'identifiant.
+  bool memeImage(Photo autre) =>
+      empreinte == autre.empreinte && modifiee == autre.modifiee;
+
   double get proportions =>
       largeur > 0 && hauteur > 0 ? largeur / hauteur : 3 / 4;
 
@@ -211,7 +215,7 @@ class GalerieTelephone implements Galerie {
 
   @override
   Future<Uint8List?> miniature(Photo photo, int cotePx) {
-    final cle = '${photo.empreinte}|$cotePx';
+    final cle = '${photo.empreinte}|${photo.modifiee}|$cotePx';
     final connue = _recentes[cle];
     // Réponse immédiate : un vrai Future laisserait un cadre vide à l'écran.
     if (connue != null) return SynchronousFuture(connue);

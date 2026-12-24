@@ -34,7 +34,7 @@ class _ImagePhotoState extends State<ImagePhoto> {
   @override
   void didUpdateWidget(ImagePhoto ancien) {
     super.didUpdateWidget(ancien);
-    if (ancien.photo.id != widget.photo.id || ancien.cote != widget.cote) {
+    if (!ancien.photo.memeImage(widget.photo) || ancien.cote != widget.cote) {
       _octets = _charger();
     }
   }
