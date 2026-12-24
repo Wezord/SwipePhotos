@@ -18,6 +18,7 @@ Photos seulement. Glisser à gauche met la photo dans une liste ; rien ne bouge 
 | `lib/ecrans/` | Accueil, tri, relecture et bilan, corbeille, vos photos, habitudes, groupe |
 | `test/tri_test.dart` | Sûreté de la suppression et parcours, avec une fausse galerie |
 | `test/apprentissage_test.dart` | Règles des suggestions |
+| `test/confidentialite_test.dart` | Autorisations, Internet et sauvegarde dans le manifeste |
 
 ## Règles de sûreté
 
@@ -34,6 +35,7 @@ Photos seulement. Glisser à gauche met la photo dans une liste ; rien ne bouge 
 11. Une capture semblable à une autre n'est jamais suggérée seule : elle se juge avec son groupe, où rien n'est coché.
 12. Si la photo gardée d'un groupe a disparu avant la suppression, une autre est épargnée. Seul un geste sur la photo elle-même, ou « Supprimer les N », peut vider un groupe.
 13. Chaque lot de 500 est relu juste avant sa demande.
+14. Les aperçus gardés par l'application sont effacés à l'ouverture et après une suppression définitive.
 
 ## Lancer
 

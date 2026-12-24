@@ -102,6 +102,10 @@ abstract class Galerie {
   Future<int> poids(Photo photo);
   Future<Uint8List?> miniature(Photo photo, int cotePx);
 
+  /// Efface les copies réduites gardées par l'application. Sans cela, l'aperçu
+  /// d'une photo supprimée définitivement resterait dans son cache.
+  Future<void> oublierApercus();
+
   /// Vrai si la photo montre un code QR ou un code-barres. Lève une exception
   /// si l'on ne peut pas le savoir. Tout se passe sur le téléphone.
   Future<bool> contientUnCode(Photo photo);
@@ -221,6 +225,12 @@ class GalerieTelephone implements Galerie {
       }
       return octets;
     });
+  }
+
+  @override
+  Future<void> oublierApercus() async {
+    _recentes.clear();
+    await PhotoManager.clearFileCache();
   }
 
   Future<Uint8List?> _lireMiniature(Photo photo, int cotePx) async {

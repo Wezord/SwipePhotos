@@ -1,0 +1,11 @@
+# Signature et secrets : jamais dans ce dépôt public.
+key.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+.env
+
+# Fichiers d'installation
+*.apk
+*.aab

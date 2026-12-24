@@ -101,6 +101,14 @@ class FausseGalerie implements Galerie {
   Future<int> poids(Photo photo) async => 2000000;
   @override
   Future<Uint8List?> miniature(Photo photo, int cotePx) async => apercu;
+  int oublis = 0;
+  bool oubliPlante = false;
+  @override
+  Future<void> oublierApercus() async {
+    oublis++;
+    if (oubliPlante) throw StateError('cache');
+  }
+
   @override
   Future<bool> contientUnCode(Photo photo) async {
     analysees.add(photo.id);
@@ -731,6 +739,28 @@ void main() {
       final suivant = nouveau();
       await suivant.demarrer();
       expect((suivant.restantes, suivant.liste.length), (2, 0));
+    });
+
+    test('les aperçus gardés disparaissent avec les photos', () async {
+      await preparer(3);
+      expect(galerie.oublis, 1); // à l'ouverture
+      swipe(true);
+      await toutSupprimer();
+      galerie.accepte = false;
+      await tri.effacer(tri.corbeille);
+      expect(galerie.oublis, 1); // refus : rien n'a disparu
+      galerie.accepte = true;
+      expect(await tri.effacer(tri.corbeille), 1);
+      expect(galerie.oublis, 2);
+    });
+
+    test('des aperçus impossibles à effacer ne bloquent rien', () async {
+      await preparer(3, regler: () => galerie.oubliPlante = true);
+      expect(tri.etat, Etat.pret);
+      swipe(true);
+      await toutSupprimer();
+      expect(await tri.effacer(tri.corbeille), 1);
+      expect(tri.occupe, isFalse);
     });
 
     test('seule une photo de la corbeille peut être effacée', () async {
