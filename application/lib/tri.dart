@@ -210,7 +210,7 @@ class Tri extends ChangeNotifier {
           candidates.values.map(
             (p) => _aTrier(
               p,
-              code: _codes[_cleCode(p)],
+              code: _codes[p.version],
               // Coûteux dans une rafale, et utile aux seules suggestions.
               semblable: p.type.suggerable ? _semblable(p) : null,
             ),
@@ -264,8 +264,6 @@ class Tri extends ChangeNotifier {
   /// analyser toute la galerie.
   static const analysesDAvance = 24;
 
-  static String _cleCode(Photo p) => '${p.empreinte}|${p.modifiee}';
-
   /// Ce qu'il reste à analyser de plus utile, ou nul.
   Future<void> Function()? _aAnalyser() {
     // D'abord les photos qui vont être montrées, pour les grouper à temps.
@@ -291,7 +289,7 @@ class Tri extends ChangeNotifier {
           )) {
         continue;
       }
-      final cle = _cleCode(p);
+      final cle = p.version;
       if (_analysesRatees.contains(cle)) continue;
       final code = _codes[cle];
       if (code == null) return () => _lireCode(p);
@@ -305,20 +303,20 @@ class Tri extends ChangeNotifier {
 
   Future<void> _lireCode(Photo p) async {
     try {
-      _codes[_cleCode(p)] = await galerie.contientUnCode(p);
+      _codes[p.version] = await galerie.contientUnCode(p);
       _codesAEcrire = true;
     } on Object catch (e) {
       debugPrint('Analyse impossible : $e');
-      _analysesRatees.add(_cleCode(p));
+      _analysesRatees.add(p.version);
     }
   }
 
   Future<void> _signer(Photo p) async {
     try {
-      _signatures[_cleCode(p)] = await galerie.signature(p);
+      _signatures[p.version] = await galerie.signature(p);
     } on Object catch (e) {
       debugPrint('Comparaison impossible : $e');
-      _signatures[_cleCode(p)] = null;
+      _signatures[p.version] = null;
     }
   }
 
@@ -439,7 +437,7 @@ class Tri extends ChangeNotifier {
   Photo? conseillee(List<Photo> groupe) {
     int points(Photo p) => p.largeur * p.hauteur;
     final maximum = groupe.map(points).reduce(max);
-    double nettete(Photo p) => _signatures[_cleCode(p)]?.nettete ?? 0;
+    double nettete(Photo p) => _signatures[p.version]?.nettete ?? 0;
     final pleines = [
       for (final p in groupe)
         if (points(p) >= .9 * maximum) p,
@@ -466,7 +464,7 @@ class Tri extends ChangeNotifier {
   }
 
   bool _proches(Photo a, Photo b) {
-    final sa = _signatures[_cleCode(a)], sb = _signatures[_cleCode(b)];
+    final sa = _signatures[a.version], sb = _signatures[b.version];
     return sa != null &&
         sb != null &&
         a.date.difference(b.date).abs() <= ecartMaximal &&
@@ -479,7 +477,7 @@ class Tri extends ChangeNotifier {
     return [
       photo,
       ...voisines,
-    ].where((p) => !_signatures.containsKey(_cleCode(p))).firstOrNull;
+    ].where((p) => !_signatures.containsKey(p.version)).firstOrNull;
   }
 
   /// Une photo prise au même moment a déjà été supprimée ici, même il y a
@@ -494,8 +492,8 @@ class Tri extends ChangeNotifier {
     if (_voisineSupprimee(photo)) return true;
     final voisines = _voisines(photo).toList();
     if (voisines.isEmpty) return false;
-    if (_signatures[_cleCode(photo)] == null ||
-        voisines.any((p) => _signatures[_cleCode(p)] == null)) {
+    if (_signatures[photo.version] == null ||
+        voisines.any((p) => _signatures[p.version] == null)) {
       return null;
     }
     return voisines.any((p) => _proches(photo, p));
@@ -665,7 +663,7 @@ class Tri extends ChangeNotifier {
       if (!_memoireLue) {
         _habitudes = Apprentissage.depuisJson(await memoire.lireHabitudes());
         if (await memoire.lireCodes() case final Map codes) {
-          final connues = {for (final p in photos) _cleCode(p)};
+          final connues = {for (final p in photos) p.version};
           for (final e in codes.entries) {
             if (e case MapEntry(
               key: final String cle,
