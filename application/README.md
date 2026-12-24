@@ -1,0 +1,54 @@
+# Prototype Android
+
+Photos seulement. Glisser à gauche met la photo dans une liste ; rien ne bouge dans la galerie avant la confirmation du téléphone, qui porte sur toute la liste. Les photos vont alors dans la corbeille du système.
+
+## Carte du code
+
+| Fichier | Rôle |
+|---|---|
+| `lib/tri.dart` | Tout l'état : paquet en cours, liste d'attente, annulation, suppression |
+| `lib/apprentissage.dart` | Suggestions : comptages, question, ordre du paquet. Dart pur, ne supprime rien |
+| `lib/galerie.dart` | Seul accès à la galerie du téléphone (`photo_manager`) |
+| `lib/memoire.dart` | Choix et habitudes gardés entre deux ouvertures |
+| `lib/carte.dart` | Le geste, la carte qui part, les marques au crayon |
+| `lib/image_photo.dart` | Image d'une photo et plein écran |
+| `lib/case_photo.dart` | Case d'une grille, et « a-t-on tout vu ? » |
+| `lib/ecrans/` | Accueil, tri, relecture et bilan, corbeille, vos photos, habitudes |
+| `test/tri_test.dart` | Sûreté de la suppression et parcours, avec une fausse galerie |
+| `test/apprentissage_test.dart` | Règles des suggestions |
+
+## Règles de sûreté
+
+1. Un choix est enregistré quand le doigt se lève, avant l'animation.
+2. Seules les photos montrées dans la relecture peuvent partir.
+3. Juste avant la demande, chaque photo est relue : absente, illisible ou modifiée depuis, elle est laissée de côté.
+4. Une photo est annoncée « à la corbeille » si le système l'a acceptée **et** si elle a quitté la galerie.
+5. Le bouton « Supprimer » n'apparaît qu'après avoir fait défiler toute la liste, et une photo sans aperçu affiché ne part pas.
+6. « Supprimer définitivement » ne touche que des photos déjà à la corbeille, et lui seul compte comme place libérée.
+7. Chaque demande est notée avant d'être faite. Après une fermeture brutale, le démarrage compare avec le téléphone.
+8. Une photo revenue de la corbeille est gardée. Une photo introuvable reste suivie 60 jours.
+9. Si l'enregistrement échoue, l'application prévient et ne supprime rien.
+
+## Lancer
+
+Outils : Flutter 3.50 ou plus récent, SDK Android 36, Java 17 ou 21. Android 11 au minimum, à cause de la corbeille du système.
+
+```
+flutter pub get
+flutter test
+flutter run
+```
+
+## Pas encore là
+
+Groupes de photos semblables, vidéos, tri d'un mois choisi, codes QR, détection des visages (une capture avec un visage peut donc être suggérée), iPhone. Seules les captures d'écran sont reconnues.
+
+## Essayé sur un émulateur Android 16
+
+Avec des images d'exemple : swipe, question puis suggestion, fermeture forcée sans perte, refus de la confirmation, mise à la corbeille, reprise d'une photo, suppression définitive. Un lot de 636 images part en deux demandes (500 puis 136). L'autorisation « photos » seule suffit, sans accès aux vidéos.
+
+## À vérifier sur un vrai téléphone
+
+- Android 11 à 15, accès partiel, grande galerie réelle.
+- Noms des dossiers de captures selon les marques.
+- Effet sur Google Photos quand la sauvegarde est active : l'émulateur n'a pas de compte Google.

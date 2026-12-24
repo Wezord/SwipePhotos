@@ -1,0 +1,100 @@
+import 'dart:typed_data';
+
+import 'package:material_ui/material_ui.dart';
+
+import 'galerie.dart';
+
+/// Affiche une photo entière, à la taille demandée en pixels.
+class ImagePhoto extends StatefulWidget {
+  const ImagePhoto(
+    this.galerie,
+    this.photo, {
+    super.key,
+    required this.cote,
+    this.quandAffichee,
+  });
+
+  final Galerie galerie;
+  final Photo photo;
+  final int cote;
+
+  /// Appelé quand l'image est vraiment à l'écran, jamais pour un aperçu raté.
+  final VoidCallback? quandAffichee;
+
+  @override
+  State<ImagePhoto> createState() => _ImagePhotoState();
+}
+
+class _ImagePhotoState extends State<ImagePhoto> {
+  late Future<Uint8List?> _octets = _charger();
+
+  Future<Uint8List?> _charger() =>
+      widget.galerie.miniature(widget.photo, widget.cote);
+
+  @override
+  void didUpdateWidget(ImagePhoto ancien) {
+    super.didUpdateWidget(ancien);
+    if (ancien.photo.id != widget.photo.id || ancien.cote != widget.cote) {
+      _octets = _charger();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+    future: _octets,
+    builder: (context, s) {
+      final fond = Theme.of(context).colorScheme.surfaceContainerHighest;
+      final octets = s.data;
+      if (octets != null) {
+        return Image.memory(
+          octets,
+          fit: BoxFit.contain,
+          gaplessPlayback: true,
+          excludeFromSemantics: true,
+          frameBuilder: (_, image, cadre, _) {
+            if (cadre != null && widget.quandAffichee != null) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) widget.quandAffichee!();
+              });
+            }
+            return image;
+          },
+          errorBuilder: (_, _, _) => _illisible(fond),
+        );
+      }
+      return s.connectionState == ConnectionState.done
+          ? _illisible(fond)
+          : ColoredBox(color: fond, child: const SizedBox.expand());
+    },
+  );
+
+  Widget _illisible(Color fond) => ColoredBox(
+    color: fond,
+    child: const Center(
+      child: Padding(
+        padding: EdgeInsets.all(8),
+        child: Text('Aperçu impossible', textAlign: TextAlign.center),
+      ),
+    ),
+  );
+}
+
+/// La photo en plein écran, avec zoom à deux doigts.
+void agrandir(BuildContext context, Galerie galerie, Photo photo) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (context) => Scaffold(
+        backgroundColor: const Color(0xFF0B0C0D),
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          foregroundColor: Colors.white,
+        ),
+        body: InteractiveViewer(
+          maxScale: 6,
+          child: Center(child: ImagePhoto(galerie, photo, cote: 2400)),
+        ),
+      ),
+    ),
+  );
+}
