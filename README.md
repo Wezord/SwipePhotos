@@ -18,3 +18,11 @@ Chaque agent travaille sur sa branche. Le manager coordonne les agents et fusion
 | `marketing` | Attentes du public et promotion du produit |
 | `design` | Design de l'application |
 | `critique` | Critique du travail des autres agents |
+
+## Documents
+
+- **Candide** : [retour de première ouverture](candide/retour-candide.md)
+- **Marketing** : [étude marketing](marketing/etude-marketing.md)
+- **Design** : [fiche design](design/fiche-design.md), [maquette](design/maquette/index.html) (à télécharger et ouvrir dans un navigateur) et [crédits des images](design/maquette/CREDITS.md)
+- **Critique** : [critique v1](critique/critique-v1.md), [critique v2](critique/critique-v2.md) et [scripts de vérification](critique/verifications/)
+- **Ingénieur** : en cours sur la branche [`ingenieur`](https://github.com/Wezord/SwipePhotos/tree/ingenieur)
