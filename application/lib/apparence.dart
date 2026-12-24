@@ -29,6 +29,11 @@ extension Mots on Media {
   String nombre(int n) => n > 1 ? '$n ${nom}s' : '$n $nom';
 }
 
+String titreDuree(Photo video) => switch (video.duree) {
+  final d? when d > Duration.zero => 'durée ${duree(d)}',
+  _ => 'durée inconnue',
+};
+
 /// « 1:05 », ou « 1:02:05 » au-delà d'une heure.
 String duree(Duration d) {
   String deux(int n) => n.toString().padLeft(2, '0');

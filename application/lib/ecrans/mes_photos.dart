@@ -91,6 +91,12 @@ class EcranMesPhotos extends StatelessWidget {
           onTap: action,
         );
     final reste = tri.restantes;
+    // Avec un accès partiel, aucune vidéo n'a peut-être été choisie.
+    final vide =
+        reste == 0 &&
+        liste.isEmpty &&
+        tri.media == Media.video &&
+        tri.gardees.isEmpty;
     return [
       Text('Vos ${nom}s', style: Theme.of(context).textTheme.headlineLarge),
       const SizedBox(height: 16),
@@ -120,7 +126,11 @@ class EcranMesPhotos extends StatelessWidget {
       const Divider(height: 32),
       if (tri.media == Media.video) ...[
         ligne(
-          reste == 0 ? 'Toutes vos vidéos sont triées' : 'Continuer le tri',
+          vide
+              ? 'Aucune vidéo à trier'
+              : reste == 0
+              ? 'Toutes vos vidéos sont triées'
+              : 'Continuer le tri',
           reste == 0
               ? 'Aucune vidéo n’attend votre avis'
               : '${tri.media.nombre(reste)} à voir, les plus lourdes d’abord',
@@ -194,7 +204,7 @@ class EcranMesPhotos extends StatelessWidget {
       'Vos vidéos',
       tri.restantes > 0
           ? '${tri.media.nombre(tri.restantes)} à voir'
-          : 'Toutes triées',
+          : 'Aucune à voir',
       () => ouvrir(EcranMesPhotos(tri)),
     );
   }

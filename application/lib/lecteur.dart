@@ -126,7 +126,7 @@ class _EcranLecteurState extends State<EcranLecteur>
           Text(
             [
               if (widget.octets case final o? when o > 0) poids(o),
-              'durée ${duree(widget.video.duree!)}',
+              titreDuree(widget.video),
             ].join(', '),
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
           ),

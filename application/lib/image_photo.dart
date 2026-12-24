@@ -75,8 +75,12 @@ class _ImagePhotoState extends State<ImagePhoto> {
 
   Widget _illisible(Color fond) => ColoredBox(
     color: fond,
-    child: const Center(
-      child: Padding(
+    // Au-dessus du triangle de lecture d'une vidéo.
+    child: Align(
+      alignment: widget.photo.estVideo
+          ? const Alignment(0, -.6)
+          : Alignment.center,
+      child: const Padding(
         padding: EdgeInsets.all(8),
         child: Text('Aperçu impossible', textAlign: TextAlign.center),
       ),
@@ -121,7 +125,10 @@ class SignesVideo extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 child: Text(
                   [
-                    apparence.duree(duree),
+                    // Certaines vidéos n'annoncent pas leur durée.
+                    duree > Duration.zero
+                        ? apparence.duree(duree)
+                        : 'Durée inconnue',
                     if (octets case final o? when o > 0) apparence.poids(o),
                   ].join(', '),
                   style: const TextStyle(color: Colors.white, fontSize: 14),

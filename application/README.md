@@ -1,6 +1,6 @@
 # Prototype Android
 
-Photos seulement. Glisser à gauche met la photo dans une liste ; rien ne bouge dans la galerie avant la confirmation du téléphone, qui porte sur toute la liste. Les photos vont alors dans la corbeille du système.
+Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo dans une liste ; rien ne bouge dans la galerie avant la confirmation du téléphone, qui porte sur toute la liste. Les photos vont alors dans la corbeille du système.
 
 ## Carte du code
 
@@ -11,12 +11,15 @@ Photos seulement. Glisser à gauche met la photo dans une liste ; rien ne bouge 
 | `lib/codes.dart` | Repère codes QR et codes-barres sur une image. Dans le doute, répond oui |
 | `lib/semblables.dart` | Photos semblables : comparaison, groupe, règle de la dernière copie |
 | `lib/galerie.dart` | Seul accès à la galerie du téléphone (`photo_manager`) |
+| `lib/videos.dart` | Ajout des vidéos : quand le proposer, réponse retenue, second `Tri` à part |
+| `lib/lecteur.dart` | Lecteur de vidéo plein écran, son coupé au départ |
 | `lib/memoire.dart` | Choix et habitudes gardés entre deux ouvertures |
 | `lib/carte.dart` | Le geste, la carte qui part, les marques au crayon |
 | `lib/image_photo.dart` | Image d'une photo et plein écran |
 | `lib/case_photo.dart` | Case d'une grille, et « a-t-on tout vu ? » |
-| `lib/ecrans/` | Accueil, tri, relecture et bilan, corbeille, vos photos, habitudes, groupe |
+| `lib/ecrans/` | Accueil, tri, relecture et bilan, corbeille, vos photos ou vidéos, habitudes, groupe, ajout des vidéos, confidentialité |
 | `test/tri_test.dart` | Sûreté de la suppression et parcours, avec une fausse galerie |
+| `test/videos_test.dart` | Ordre, ajout, refus et protections des vidéos |
 | `test/apprentissage_test.dart` | Règles des suggestions |
 | `test/confidentialite_test.dart` | Autorisations, Internet et sauvegarde dans le manifeste |
 
@@ -37,6 +40,9 @@ Photos seulement. Glisser à gauche met la photo dans une liste ; rien ne bouge 
 13. Chaque lot de 500 est relu juste avant sa demande.
 14. Les aperçus gardés par l'application sont effacés à l'ouverture et après une suppression définitive.
 15. 90 jours après la disparition d'une photo, ses choix perdent son identité. Les comptages restent, ainsi que l'heure des suppressions à deux minutes près, pour ne jamais suggérer une dernière copie. « Tout oublier » suit la même règle.
+16. Photos et vidéos ont chacune leur liste, leur corbeille et leur mémoire : une demande ne mélange jamais les deux. Aucune vidéo n'est lue avant « Ajouter mes vidéos », car Android accorde les vidéos sans rien demander à qui a déjà accepté les photos. Aucune suggestion sur les vidéos.
+17. Une vidéo que le lecteur n'a pas pu lire est signalée dans la relecture, jusqu'à la fermeture de l'application.
+18. Avant la première suppression réussie de photos, puis de vidéos, l'application prévient qu'un service comme Google Photos peut supprimer aussi sa copie.
 
 ## Lancer
 
@@ -50,14 +56,17 @@ flutter run
 
 ## Pas encore là
 
-Vidéos, tri d'un mois choisi, détection des visages (une capture avec un visage peut donc être suggérée), iPhone. Seules les captures d'écran sont reconnues.
+Tri d'un mois choisi, détection des visages (une capture avec un visage peut donc être suggérée), iPhone. Seules les captures d'écran sont reconnues.
 
 ## Essayé sur un émulateur Android 16
 
-Avec des images d'exemple : swipe, question puis suggestion, fermeture forcée sans perte, refus de la confirmation, mise à la corbeille, reprise d'une photo, suppression définitive. Un lot de 636 images part en deux demandes (500 puis 136). L'autorisation « photos » seule suffit, sans accès aux vidéos.
+Avec des images d'exemple : swipe, question puis suggestion, fermeture forcée sans perte, refus de la confirmation, mise à la corbeille, reprise d'une photo, suppression définitive. Un lot de 636 images part en deux demandes (500 puis 136). L'autorisation « photos » seule suffit pour les photos.
+
+Vidéos : accord accordé en silence si les photos le sont déjà, accès partiel avec le choix du téléphone, lecture (aussi depuis la corbeille), fichier abîmé, mise à la corbeille, reprise, suppression définitive, accès retiré, galerie de 1 100 vidéos.
 
 ## À vérifier sur un vrai téléphone
 
+- Lecture de vraies vidéos : 4K, HDR, longues, avec le son.
 - Android 11 à 15, accès partiel, grande galerie réelle.
 - Noms des dossiers de captures selon les marques.
 - Effet sur Google Photos quand la sauvegarde est active : l'émulateur n'a pas de compte Google.

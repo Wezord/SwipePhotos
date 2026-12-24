@@ -169,7 +169,7 @@ class _EcranTriState extends State<EcranTri> {
                               ? [
                                   if (poidsPhoto != null && poidsPhoto > 0)
                                     poids(poidsPhoto),
-                                  'durée ${duree(photo.duree!)}',
+                                  titreDuree(photo),
                                 ].join(', ')
                               : groupe == null
                               ? jour(photo.date)

@@ -106,7 +106,9 @@ La base, la corbeille, la relecture et les comptages acceptent les deux types d�
 - des comptages séparés, car les habitudes sur les photos ne valent pas pour les vidéos ;
 - une étape « Ajouter mes vidéos », proposée après une première session réussie.
 
-**Un point à régler sur Android :** la documentation de `photo_manager` indique que les autorisations photo **et** vidéo sont nécessaires même pour lire seulement les photos [14]. À trancher à l'étape 0 : soit la version 1 demande les deux, soit nous adaptons la bibliothèque. En attendant, ne pas promettre « aucun accès aux vidéos ».
+**Fait en 0.3.0 :** second tri à part, les plus lourdes d'abord, sans suggestion.
+
+**Réglé sur Android :** les photos se lisent avec leur seule autorisation. Une fois les photos accordées, Android 16 accorde aussi les vidéos sans rien afficher : c'est l'écran « Trier aussi vos vidéos ? » qui recueille l'accord.
 
 ## 5. Suggestions et apprentissage
 
