@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:swipe_photos/apparence.dart';
 
 /// La promesse « aucune photo ne quitte le téléphone » tient à ces réglages.
 /// L'APK final se contrôle avec securite/verifier_apk.sh.
@@ -8,6 +9,10 @@ void main() {
   final manifeste = File(
     'android/app/src/main/AndroidManifest.xml',
   ).readAsStringSync();
+
+  test('le même nom sous l’icône et dans l’application', () {
+    expect(manifeste, contains('android:label="$nomApplication"'));
+  });
 
   test(
     'seules les autorisations de lecture des photos et des vidéos sont demandées',

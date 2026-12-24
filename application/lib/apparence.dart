@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'apprentissage.dart';
 import 'galerie.dart';
 
+/// Provisoire. Le même que `android:label` dans le manifeste, un test le vérifie.
+const nomApplication = 'Photolège';
+
 const rouge = Color(0xFFCF2318);
 const bleu = Color(0xFF1B48C4);
 
