@@ -10,7 +10,7 @@ import 'codes.dart' as codes;
 
 /// Une photo de la galerie, sans dépendance à la bibliothèque utilisée.
 class Photo {
-  const Photo({
+  Photo({
     required this.id,
     required this.date,
     required this.largeur,
@@ -67,7 +67,10 @@ class Photo {
 
   /// Android peut réattribuer un identifiant quand sa base est reconstruite.
   /// Un choix enregistré n'est donc repris que si toute l'empreinte correspond.
-  String get empreinte =>
+  ///
+  /// Gardée après le premier calcul : chaque enregistrement relit l'empreinte
+  /// de toutes les photos triées.
+  late final String empreinte =
       '$id|${date.millisecondsSinceEpoch}|${largeur}x$hauteur';
 }
 
