@@ -1049,6 +1049,72 @@ void main() {
       },
     );
 
+    test('« Tout oublier » efface l’appris, pas la liste à vérifier', () async {
+      await apprendre();
+      tri.repondre(TypePhoto.capture, Reponse.oui);
+      tri.toutOublier();
+      await pumpEventQueue();
+      for (final t in [tri, nouveau()]) {
+        if (t != tri) await t.demarrer();
+        expect(t.etatType(TypePhoto.capture), EtatType.apprend);
+        expect(t.comptage(TypePhoto.capture).total, 0);
+        expect(t.liste, hasLength(8));
+      }
+      expect(jsonEncode(memoire.habitudes), isNot(contains('|')));
+    });
+
+    test('après 90 jours, une photo disparue n’est plus identifiable, et les '
+        'comptages ne changent pas', () async {
+      await apprendre();
+      tri.repondre(TypePhoto.capture, Reponse.oui);
+      final parties = {for (final p in tri.liste) p.empreinte};
+      await pumpEventQueue();
+      // Effacées hors de l'application.
+      galerie.contenu = [
+        for (final p in galerie.contenu)
+          if (!parties.contains(p.empreinte)) p,
+      ];
+      String ecrit() =>
+          jsonEncode([memoire.choix, memoire.habitudes, memoire.corbeille]);
+      Future<Tri> ouvrir(int jours) async {
+        final t = Tri(
+          galerie,
+          memoire,
+          hasard: Random(1),
+          horloge: () => maintenant.add(Duration(days: jours)),
+        );
+        await t.demarrer();
+        await pumpEventQueue();
+        return t;
+      }
+
+      for (final (jours, gardees) in [(0, true), (89, true), (91, false)]) {
+        final t = await ouvrir(jours);
+        expect(parties.any(ecrit().contains), gardees, reason: '$jours j');
+        expect(t.comptage(TypePhoto.capture).supprimees, 8);
+        expect(t.etatType(TypePhoto.capture), EtatType.actif);
+      }
+    });
+
+    test('un accès partiel ne fait pas oublier les autres photos', () async {
+      await apprendre();
+      final triees = {for (final p in tri.liste) p.empreinte};
+      await pumpEventQueue();
+      final toutes = galerie.contenu;
+      galerie
+        ..droit = Acces.partiel
+        ..contenu = [toutes.last];
+      for (final jours in [0, 200]) {
+        await Tri(
+          galerie,
+          memoire,
+          horloge: () => maintenant.add(Duration(days: jours)),
+        ).demarrer();
+      }
+      await pumpEventQueue();
+      expect(memoire.choix.keys.toSet(), containsAll(triees));
+    });
+
     test('garder une photo suggérée se voit dans le comptage', () async {
       await apprendre();
       tri.repondre(TypePhoto.capture, Reponse.oui);

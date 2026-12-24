@@ -178,6 +178,33 @@ class Apprentissage {
     _reponses.remove(type);
   }
 
+  void toutOublier() {
+    _choix.clear();
+    _reponses.clear();
+  }
+
+  /// Efface l'identité des photos [ids] en gardant leur place dans l'ordre des
+  /// choix : ni les comptages ni les derniers choix ne changent.
+  void anonymiser(Set<String> ids) {
+    if (!ids.any(_choix.containsKey)) return;
+    final anciens = [..._choix.values];
+    _choix.clear();
+    var numero = 0;
+    for (final c in anciens) {
+      final anonyme = c.id.startsWith(_anonyme) || ids.contains(c.id);
+      final id = anonyme ? '$_anonyme${numero++}' : c.id;
+      _choix[id] = Choix(
+        id: id,
+        type: c.type,
+        supprimer: c.supprimer,
+        source: c.source,
+        enLot: c.enLot,
+      );
+    }
+  }
+
+  static const _anonyme = 'oubliee-';
+
   /// Changement d'avis en relecture. Un choix fait en lot reste non compté.
   void changer(String id, {required bool supprimer}) {
     final ancien = _choix[id];

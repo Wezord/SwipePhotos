@@ -36,6 +36,7 @@ Photos seulement. Glisser à gauche met la photo dans une liste ; rien ne bouge 
 12. Si la photo gardée d'un groupe a disparu avant la suppression, une autre est épargnée. Seul un geste sur la photo elle-même, ou « Supprimer les N », peut vider un groupe.
 13. Chaque lot de 500 est relu juste avant sa demande.
 14. Les aperçus gardés par l'application sont effacés à l'ouverture et après une suppression définitive.
+15. 90 jours après la disparition d'une photo, ses choix perdent son identité. Les comptages restent. Exception : une capture prise au même moment est encore là.
 
 ## Lancer
 
