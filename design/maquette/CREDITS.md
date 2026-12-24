@@ -31,7 +31,21 @@ Photos Flickr sous licence [Creative Commons Attribution 2.0 (CC BY 2.0)](https:
 | s2-a.jpg, s2-b.jpg, s2-c.jpg | Mike McCune | [Flickr](https://www.flickr.com/photos/mccun934/1925758802) | Trois variantes : recadrage, assombrissement |
 
 ## Captures, tickets et papiers
+| v-voile-1.jpg | keith.bellvay | [Flickr](https://www.flickr.com/photos/fromkeith/6111574618) | Recadrée |
+| v-voile-2.jpg | Yusuke Umezawa | [Flickr](https://www.flickr.com/photos/umezy12/8573802600) | Recadrée |
+| v-tortue-1.jpg | Daniel Filgueiras | [Flickr](https://www.flickr.com/photos/drfilgueiras/5580315381) | Recadrée |
+| v-tortue-2.jpg | Michael (a.k.a. moik) McCullough | [Flickr](https://www.flickr.com/photos/ex_magician/4437183602) | Recadrée |
+| v-chatons-1.jpg | Antífama | [Flickr](https://www.flickr.com/photos/loqueveelojo/2905202023/) | Recadrée |
+| v-chatons-2.jpg | Chief Trent | [Flickr](https://www.flickr.com/photos/texese/104288122) | Recadrée |
+| v-fete-1.jpg | jondoeforty1 | [Flickr](https://www.flickr.com/photos/jondoeforty1/2745898442) | Recadrée |
+| v-fete-2.jpg | Yortw | [Flickr](https://www.flickr.com/photos/yortw/5194387324) | Recadrée |
+| v-neige-1.jpg | Anthony DeLorenzo | [Flickr](https://www.flickr.com/photos/delorenzo/4521224629) | Recadrée |
+| v-neige-2.jpg | Florin Chelaru | [Flickr](https://www.flickr.com/photos/fchelaru/11890734153) | Recadrée |
+| v-balade-1.jpg | Steven Schwartz | [Flickr](https://www.flickr.com/photos/amoosefloats/15076950629) | Recadrée |
+| v-balade-2.jpg | Hebe Aguilera | [Flickr](https://www.flickr.com/photos/piinkapplee/14050942436) | Recadrée |
+| v-poche-1.jpg, v-poche-2.jpg | Sarah Marriage | [Flickr](https://www.flickr.com/photos/semarr/499092744) | Assombrie et floutée |
 
+Les fichiers `v-*.jpg` sont des photos fixes : la maquette ne contient aucune vraie vidéo.
 Les fichiers `c-*.jpg` et `p-*.jpg` ont été dessinés pour ce projet. Noms, prix, codes et trajets sont fictifs.
 
 ## Police
