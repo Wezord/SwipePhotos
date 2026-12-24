@@ -1,6 +1,6 @@
 # Fiche design : proposition
 
-24 décembre 2026. Version 5, après les critiques v1 et v2, le test de l'agent candide et dix essais simulés (quatre du candide, six du critique).
+24 décembre 2026. Version 6, qui ajoute les vidéos sur Android. Elle suit les critiques v1 et v2, le test de l'agent candide et dix essais simulés (quatre du candide, six du critique).
 
 **But du projet :** libérer de la place sur le téléphone. Photos d'abord ; les vidéos sont proposées ensuite.
 
@@ -24,7 +24,8 @@ L'étude marketing place la peur de se tromper parmi les principales plaintes. L
 | Relecture | Photos entières, croix rouge sur celles qui partent, bouton écrit « Garder » sous chacune. Toucher la photo l'agrandit | Dernier filet avant la suppression. Le bouton « Supprimer » n'apparaît qu'après avoir tout fait défiler |
 | Avertissement iCloud, iPhone seulement | « Ces photos partiront aussi de vos autres appareils », avant la première suppression | L'application écrit « si vous utilisez Photos iCloud ». Un rappel figure dès l'accueil et dans la relecture. L'étape revient tant qu'aucune suppression n'a abouti, et « Revoir la liste » ramène à la relecture |
 | Bilan | « Étape 1 faite », puis « Étape 2 : libérer la place ». Un lien à part, « Retrouver une photo regrettée » | La place n'est pas libérée tant que la corbeille est pleine |
-| Vidéos | Une ligne « Bientôt », sans bouton | Les photos d'abord. Ne rien proposer qui n'existe pas |
+| Vidéos, Android | Proposées après une première suppression confirmée ou quand toutes les photos sont triées. Détail en section 5 bis | Les photos d'abord, puis ce qui pèse le plus |
+| Vidéos, iPhone | Une ligne « Bientôt », sans bouton | Ne rien proposer qui n'existe pas |
 | Vos photos | Compteur de place, rappel de la liste en attente, les plus lourdes d'abord, tri par mois | Une galerie de 5 000 photos se trie par morceaux |
 | Vos habitudes | Ce que l'application a retenu, avec un interrupteur par type | L'apprentissage est visible et réversible |
 
@@ -74,6 +75,22 @@ La maquette joue la version Android, ou iPhone si on l'ouvre sur un iPhone. Un b
 
 Le bleu remplace le vert habituel : le couple rouge et vert se distingue mal en cas de daltonisme. La forme (croix ou cercle) dit la même chose que la couleur.
 
+## 5 bis. Les vidéos, sur Android
+
+Mêmes gestes, mêmes écrans, mot « vidéo ». **La file, la liste à vérifier, la corbeille et le compteur des vidéos sont séparés de ceux des photos.** Aucune suggestion.
+
+| Étape | Ce que voit la personne |
+|---|---|
+| Proposition | Un encadré « Et vos vidéos ? » sur le bilan, sous l'étape en cours, ou à la fin du tri des photos. « Libérer la place » reste le bouton principal |
+| Écran « Trier aussi vos vidéos ? » | « Ajouter mes vidéos » ou « Pas maintenant ». Après « Pas maintenant », aucune relance : une ligne reste dans « Vos photos » |
+| Accès | La demande du téléphone, si elle s'affiche. Tout, une partie ou rien |
+| Refus | « Continuer avec les photos » d'abord, « Ouvrir les réglages » ensuite. Rien ne change pour les photos |
+| Accès partiel | Seules les vidéos choisies sont triées. « Choisir d'autres vidéos » reste dans « Vos vidéos » |
+| Tri | Poids et durée en titre, les plus lourdes d'abord. Image fixe avec un bouton de lecture |
+| Lecteur | Plein écran au toucher. Pause, position, son coupé au départ, « Supprimer » et « Garder » sur place |
+| Relecture et corbeille | Durée et poids sur chaque vignette, toujours deux colonnes, lecture au toucher |
+| Vos vidéos | Compteur, liste en attente, reprise du tri, vidéos gardées que l'on peut changer |
+
 ## 6. Règles pour le développement
 
 - **Seuil du geste :** 95 px, ou un mouvement rapide d'au moins 36 px. En dessous, la photo revient. À régler sur de vrais téléphones.
@@ -88,13 +105,14 @@ Le bleu remplace le vert habituel : le couple rouge et vert se distingue mal en 
 ## 7. Pas encore dans la maquette
 
 - **Durée de corbeille :** la maquette n'en donne plus. Afficher 30 jours sur iPhone, et la date donnée par le système sur Android.
-- **Tri des vidéos :** pas dessiné.
+- **Vidéos sur iPhone :** pas dessinées, la ligne « Bientôt » y reste.
+- **Vraies vidéos :** la lecture est simulée avec deux images fixes. Chargement, vidéo illisible et vidéo stockée en ligne ne sont pas dessinés.
 - **Relecture de très longues listes :** les vignettes passent à trois colonnes dès 9 photos. Pour plusieurs centaines, prévoir une relecture par type.
 - **Fin de session :** le rappel existe dans « Vos photos », pas encore de notification.
 - **Favoris jamais suggérés, visages traités avec prudence** (demande du marketing).
 - **Suggestions par ressemblance visuelle** et part de photos au hasard (architecture, section 5). L'écran « Vos habitudes » devra les expliquer sans jargon.
 - **Une très grande galerie :** chargement, analyse en cours, découpage en paquets.
-- Vidéos, albums, carte de partage, écran de paiement, icône.
+- Albums, carte de partage, écran de paiement, icône.
 - **Nom :** « Swipe Photo » est provisoire. Le marketing conseille d'éviter « Swipe ».
 
 ## 8. Réponses à la critique v1
@@ -156,11 +174,22 @@ Le bleu remplace le vert habituel : le couple rouge et vert se distingue mal en 
 5. iPhone : considérer l'avertissement iCloud comme vu seulement après une suppression réussie.
 6. Séparer les états : à vérifier, dans la corbeille, libéré. « Libéré » n'existe que sur Android, après une suppression définitive confirmée.
 7. Exiger d'avoir vu toute la liste avant « Supprimer » et « Supprimer définitivement ».
-8. Ne demander aucun accès aux vidéos tant que leur tri n'existe pas.
+
+### Vidéos, Android
+
+8. Demander l'accès aux vidéos seulement après « Ajouter mes vidéos ». Android peut l'accorder sans rien afficher : notre écran doit suffire à lui seul.
+9. Un refus ne retire rien aux photos. L'écran de refus mène aux réglages.
+10. Accès partiel : rouvrir le choix du téléphone depuis « Choisir d'autres vidéos ».
+11. Séparer la file, l'historique d'annulation, la liste à vérifier, la corbeille et le compteur. Une demande de suppression ne contient que des photos ou que des vidéos.
+12. Trier par poids réel du fichier. Afficher en Go à partir de 1 000 Mo.
+13. Exclure les vidéos de l'apprentissage, des suggestions, des lots et du tri par mois.
+14. Lecteur : ouvert au toucher, son coupé, arrêté dès qu'un choix est fait ou que l'écran se ferme, puis mémoire libérée. La barre de position reste hors de la zone du geste.
+15. Afficher la proposition seulement après une suppression confirmée, ou à la fin des photos. Enregistrer « Pas maintenant » pour ne plus relancer.
+16. Remplacer « Bientôt » dans « Vos photos » par « Ajouter mes vidéos », puis par l'état du tri des vidéos.
 
 ## 10. Ce qui a été vérifié
 
-Version 5 : parcours Android et iPhone joués automatiquement dans Chrome, écran de 360 px de large (et 393 px en version 2), au doigt simulé et par les boutons. **Pas encore testé sur un vrai téléphone ni par une personne.**
+Version 6 : parcours photos rejoués sur Android et iPhone, et parcours vidéos sur Android (accès total, partiel, refus, réglages, « Pas maintenant », lecture, pause, position, annulation, relecture, corbeille), joués automatiquement dans Chrome, écran de 360 px de large (393 px en version 2), au doigt simulé et par les boutons. **Pas encore testé sur un vrai téléphone ni par une personne.**
 
 ## Sources
 
