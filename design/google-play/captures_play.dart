@@ -1,6 +1,7 @@
 // Captures de la fiche Google Play : les vrais écrans, avec des photos d'exemple.
 // À copier dans application/test/, puis lancer depuis application/, un essai à
-// la fois si besoin. IMAGES dit où lire les photos, SORTIE où écrire :
+// la fois si besoin. Demande l'application 0.3.6 ou plus récente. LANGUE vaut
+// « fr » par défaut ; toute langue de l'application convient. IMAGES dit où lire les photos, SORTIE où écrire :
 //   IMAGES=../design/maquette/img SORTIE=../design/google-play/ecrans \
 //     FLUTTER_ROOT=<flutter> flutter test test/captures_play.dart
 import 'dart:io';
@@ -19,6 +20,8 @@ import 'package:swipe_photos/ecrans/relecture.dart';
 import 'package:swipe_photos/ecrans/tri.dart';
 import 'package:swipe_photos/ecrans/videos.dart';
 import 'package:swipe_photos/galerie.dart';
+import 'package:swipe_photos/langue.dart';
+import 'package:swipe_photos/langues/textes.dart';
 import 'package:swipe_photos/semblables.dart';
 import 'package:swipe_photos/tri.dart';
 import 'package:swipe_photos/videos.dart';
@@ -27,6 +30,10 @@ import 'tri_test.dart' show FausseGalerie, FausseMemoire;
 
 final dossier = Platform.environment['IMAGES']!;
 final sortie = Platform.environment['SORTIE']!;
+final langue = Langue();
+final textes = ChargeurTextes.pour(
+  Locale(Platform.environment['LANGUE'] ?? 'fr'),
+);
 
 /// Taille de l'écran dans l'image finale : 920 x 1560 pixels.
 const taille = Size(412, 698.6), echelle = 920 / 412;
@@ -139,8 +146,15 @@ Future<void> montrer(
       key: cle,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
+        locale: langue.locale,
+        supportedLocales: [for (final l in langues) Locale(l.code)],
+        localizationsDelegates: const [
+          ChargeurTextes(),
+          ...GlobalMaterialLocalizations.delegates,
+        ],
         theme: _themeTelephone(),
-        builder: (_, page) => AccesVideos(videos, child: page!),
+        builder: (_, page) =>
+            AccesLangue(langue, child: AccesVideos(videos, child: page!)),
         home: ListenableBuilder(
           listenable: tri,
           builder: (_, _) => retour ? const Scaffold() : ecran,
@@ -199,6 +213,7 @@ void main() {
       }))!;
 
   setUpAll(() async {
+    await langue.choisir(textes.code);
     await police('Roboto', [
       for (final g in ['Regular', 'Medium', 'Bold', 'Black']) 'Roboto-$g.ttf',
     ]);
@@ -348,7 +363,7 @@ void main() {
       final tri = await demarre(t, g);
       expect(tri.groupe, hasLength(3));
       await montrer(t, tri, EcranTri(tri));
-      await t.tap(find.text('Garder').first);
+      await t.tap(find.text(textes.garder).first);
       await attendre(t);
       await enregistrer(t, '5');
     }),
