@@ -49,8 +49,10 @@ La maquette joue la version Android. Règles tirées de l'architecture, version 
 5. **Les photos validées en lot ne comptent pas** dans l'apprentissage, pour qu'il ne se confirme pas lui-même.
 
 6. **Jamais suggérées :** les captures de moins de 30 jours (seuil à tester) et les images où un code QR est visible. L'application dit pourquoi elle s'abstient.
-7. **Pas plus de 3 suggestions d'affilée** pendant le tri. Le lot, ouvert à la demande, échappe à cette règle.
-8. **Ordre :** les plus récentes d'abord, et une photo sur quatre tirée au hasard, signalée à l'écran. « Les plus lourdes d'abord » reste un choix de la personne, avec la même part de hasard.
+7. **Composition, règle de l'ingénieur :** sur 8 photos, 2 au hasard et 5 suggestions au plus, jamais plus de 3 d'affilée. Le reste va des plus récentes aux plus anciennes. Le lot, ouvert à la demande, échappe à cette règle.
+8. **« Les plus lourdes d'abord »** reste un choix de la personne, avec la même part de hasard.
+
+**Maquette simplifiée :** une photo sur quatre est tirée au hasard et signalée à l'écran, avec 3 suggestions d'affilée au plus. Le plafond de 5 sur 8 n'y est pas appliqué.
 
 **Seuil :** la maquette pose la question après 3 choix, pour qu'on la voie vite, et le dit. Dans l'application, il en faut 8 du même type. Le comptage de la maquette n'est pas l'algorithme de l'ingénieur, et les types y sont étiquetés à la main.
 
@@ -108,7 +110,7 @@ Le bleu remplace le vert habituel : le couple rouge et vert se distingue mal en 
 
 | Point | Réponse |
 |---|---|
-| C2, règles communes | Suivies : 8 choix puis la question, lot à la demande, choix en lot non comptés, un quart au hasard, « Passer » |
+| C2, règles communes | Suivies : 8 choix puis la question, lot à la demande, choix en lot non comptés, 2 photos sur 8 au hasard, « Passer » |
 | C3, poids peu fiable | « Environ » partout, tailles arrondies |
 | C4, billet de train suggéré | Corrigé : captures récentes et codes QR exclus |
 | Relecture finale sans défilement | Corrigé : même règle que pour le lot |
