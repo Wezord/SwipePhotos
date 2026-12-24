@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le même crayon d'une seule couleur : le côté bleu et le bois sont plus
+     transparents, et un vide remplace la bande blanche. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="844"
+    android:viewportHeight="844">
+    <group
+        android:pivotX="256"
+        android:pivotY="256"
+        android:rotation="-45"
+        android:scaleX="1.02"
+        android:scaleY="1.4"
+        android:translateX="166"
+        android:translateY="166">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M8 256L52 227.8V284.2Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillAlpha=".6"
+            android:pathData="M504 256L460 227.8V284.2Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillAlpha=".3"
+            android:pathData="M52 227.8L104 192q14 21.3 0 42.7q14 21.3 0 42.6q14 21.3 0 42.7L52 284.2Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillAlpha=".3"
+            android:pathData="M460 227.8L408 192q-14 21.3 0 42.7q-14 21.3 0 42.6q-14 21.3 0 42.7L460 284.2Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M247 192H104q14 21.3 0 42.7q14 21.3 0 42.6q14 21.3 0 42.7H247Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillAlpha=".6"
+            android:pathData="M265 192H408q-14 21.3 0 42.7q-14 21.3 0 42.6q-14 21.3 0 42.7H265Z" />
+    </group>
+</vector>

@@ -95,8 +95,7 @@ class _EcranLecteurState extends State<EcranLecteur>
       await lecteur.setVolume(0);
       // Prête alors que l'application est quittée : la personne lancera la
       // lecture à son retour.
-      if (!_quittee) await lecteur.play();
-      if (mounted && !_echec) widget.quandLue?.call(true);
+      if (!_quittee) await _jouer(lecteur);
     } on Object catch (e) {
       debugPrint('Lecture impossible : $e');
       // Prévenir d'abord : si le lecteur du téléphone n'a pas pu être créé, sa
@@ -116,11 +115,17 @@ class _EcranLecteurState extends State<EcranLecteur>
     widget.quandLue?.call(false);
   }
 
+  /// Une vidéo compte comme vue quand sa lecture démarre, pas avant.
+  Future<void> _jouer(VideoPlayerController l) async {
+    await l.play();
+    if (mounted && !_echec) widget.quandLue?.call(true);
+  }
+
   Future<void> _basculer(VideoPlayerController l) async {
     if (l.value.isPlaying) return l.pause();
     // À la fin, reprendre du début.
     if (l.value.position >= l.value.duration) await l.seekTo(Duration.zero);
-    await l.play();
+    await _jouer(l);
   }
 
   @override

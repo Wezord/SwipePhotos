@@ -277,15 +277,18 @@ void main() {
       () => t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed),
     );
     await ouvrir(t);
+    tri.noterLecture(video, reussie: false); // un essai précédent, raté
     await toucher(t);
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     lecteur.prete();
     await avancer(t);
     expect(lecteur.appels, isNot(contains('play')));
+    expect(tri.illisible(video), isTrue); // pas encore vue
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await avancer(t);
     await t.tap(find.byTooltip('Lire'));
     await avancer(t);
     expect(lecteur.appels, contains('play'));
+    expect(tri.illisible(video), isFalse);
   });
 }

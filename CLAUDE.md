@@ -21,6 +21,8 @@ Rien n'est supprimé sans relecture ni confirmation du téléphone.
 | `application/` | **Prototype** Android en Flutter, version 0.3.2, photos et vidéos ; carte du code et règles de sûreté dans `application/README.md` |
 | `securite/rapport-securite.md` | Défauts (1), risques supposés (2), points contrôlés (3), contrôle avant distribution (4), vidéos (5), version 0.3.2 (6) |
 | `securite/signature.md` | Créer, déclarer et sauvegarder la clé de publication, hors du dépôt |
+| `securite/envoyer-sur-google-play.md` | Marche à suivre sous Windows : clé, compilation, envoi, ce qui devient définitif (1) |
+| `securite/google-play.ps1` | Crée la clé, puis fabrique et contrôle l'App Bundle ; n'envoie rien |
 | `securite/verifier_apk.sh` | Contrôle d'un APK avant distribution : autorisations, réglages, signature |
 | `ingenieur/architecture.md` | Contraintes des systèmes (2), technologie (3), structure (4), apprentissage (5), étapes (6) |
 | `ingenieur/simulation/` | Simulations de l'apprentissage et des doublons sur données synthétiques, mesures du flou et de la ressemblance |
