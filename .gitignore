@@ -9,3 +9,4 @@ key.properties
 # Fichiers d'installation
 *.apk
 *.aab
+__pycache__/
