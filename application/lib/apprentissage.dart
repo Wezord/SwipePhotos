@@ -59,6 +59,7 @@ class PhotoATrier {
     this.favori = false,
     this.visage,
     this.code,
+    this.semblable,
     this.passee = false,
   });
 
@@ -73,6 +74,11 @@ class PhotoATrier {
   /// Vrai si elle montre un code QR ou un code-barres. Nul tant qu'elle n'a pas
   /// été analysée, et alors jamais suggérée : ce peut être un billet.
   final bool? code;
+
+  /// Faux seulement si l'on est sûr qu'aucune autre photo ne lui ressemble. Une
+  /// photo semblable se juge avec son groupe : suggérée seule, elle pourrait
+  /// être la dernière copie.
+  final bool? semblable;
 
   /// « Passer » : elle attend que toutes les autres aient été montrées.
   final bool passee;
@@ -243,6 +249,7 @@ class Apprentissage {
       !photo.favori &&
       photo.visage != true &&
       photo.code == false &&
+      photo.semblable == false &&
       // Une date absente devient souvent 1970 : la photo semblerait ancienne.
       photo.date.year >= 2000 &&
       maintenant.difference(photo.date) >= photo.type.ageMinimal;

@@ -7,6 +7,7 @@ import 'package:photo_manager/photo_manager.dart';
 
 import 'apprentissage.dart';
 import 'codes.dart' as codes;
+import 'semblables.dart';
 
 /// Une photo de la galerie, sans dépendance à la bibliothèque utilisée.
 class Photo {
@@ -105,6 +106,10 @@ abstract class Galerie {
   /// si l'on ne peut pas le savoir. Tout se passe sur le téléphone.
   Future<bool> contientUnCode(Photo photo);
 
+  /// Résumé de l'image pour la comparer à d'autres. Lève une exception si
+  /// l'image est illisible.
+  Future<Signature> signature(Photo photo);
+
   Future<Lieu> lieu(Photo photo);
 
   /// Remet dans la galerie des photos de la corbeille, avec confirmation.
@@ -117,6 +122,9 @@ abstract class Galerie {
   /// Rend les identifiants acceptés ; vide si la personne refuse.
   Future<Set<String>> mettreALaCorbeille(List<Photo> lot);
 }
+
+/// Largeur, hauteur et couleurs RGBA.
+typedef _Pixels = (int, int, Uint8List);
 
 class GalerieTelephone implements Galerie {
   static const _option = PermissionRequestOption(
@@ -237,6 +245,21 @@ class GalerieTelephone implements Galerie {
     if (petit <= 0) throw StateError('dimensions inconnues');
     final cote = (grand * math.min(1, _petitCote / petit)).round();
     if (cote > _grandCoteMax) throw StateError('capture trop longue');
+    return compute(_chercherCode, await _pixels(photo, cote));
+  }
+
+  static bool _chercherCode(_Pixels i) =>
+      codes.contientUnCode(i.$1, i.$2, codes.luminancesDepuisRgba(i.$3));
+
+  @override
+  Future<Signature> signature(Photo photo) async =>
+      compute(_resumer, await _pixels(photo, 512));
+
+  static Signature _resumer(_Pixels i) =>
+      Signature.depuisRgba(i.$1, i.$2, i.$3);
+
+  /// À confier ensuite à un autre fil, pour que les gestes restent fluides.
+  Future<_Pixels> _pixels(Photo photo, int cote) async {
     final octets = await _lireMiniature(photo, cote);
     if (octets == null) throw StateError('aperçu impossible');
     final codec = await ui.instantiateImageCodec(octets);
@@ -254,16 +277,8 @@ class GalerieTelephone implements Galerie {
       image.dispose();
     }
     if (rgba == null) throw StateError('pixels illisibles');
-    // Dans un autre fil, pour que les gestes restent fluides.
-    return compute(_chercherCode, (
-      largeur,
-      hauteur,
-      rgba.buffer.asUint8List(),
-    ));
+    return (largeur, hauteur, rgba.buffer.asUint8List());
   }
-
-  static bool _chercherCode((int, int, Uint8List) i) =>
-      codes.contientUnCode(i.$1, i.$2, codes.luminancesDepuisRgba(i.$3));
 
   @override
   Future<Lieu> lieu(Photo photo) async {

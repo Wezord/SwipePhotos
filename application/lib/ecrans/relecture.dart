@@ -56,7 +56,7 @@ class _EcranRelectureState extends State<EcranRelecture> {
       _photos.where((p) => _affichees.contains(p.id)).toList(),
     );
     if (!mounted) return;
-    if (bilan.nombre > 0 || bilan.incertaines > 0) {
+    if (bilan.nombre > 0 || bilan.incertaines > 0 || bilan.dernieres > 0) {
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(builder: (_) => EcranBilan(tri, bilan)),
       );
@@ -208,6 +208,8 @@ class EcranBilan extends StatelessWidget {
   Widget build(BuildContext context) => PageMessage(
     titre: bilan.nombre > 0
         ? 'Environ ${poids(bilan.octets)} dans la corbeille'
+        : bilan.incertaines == 0
+        ? 'Rien n’a été supprimé'
         : 'Suppression à vérifier',
     textes: [
       if (bilan.nombre > 0)
@@ -221,6 +223,10 @@ class EcranBilan extends StatelessWidget {
       if (bilan.restees > 0)
         '${photos(bilan.restees)} : pas de suppression. Elles restent '
             'dans votre liste.',
+      if (bilan.dernieres > 0)
+        '${photos(bilan.dernieres)} : gardée${bilan.dernieres > 1 ? 's' : ''}, '
+            'car celle que vous vouliez garder à la place n’est plus dans '
+            'votre galerie.',
       if (bilan.introuvables > 0)
         '${photos(bilan.introuvables)} : introuvables ou modifiées, donc '
             'laissées de côté.',

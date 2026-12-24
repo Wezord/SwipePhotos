@@ -9,6 +9,7 @@ import '../carte.dart';
 import '../galerie.dart';
 import '../tri.dart';
 import 'accueil.dart';
+import 'groupe.dart';
 import 'habitudes.dart';
 import 'mes_photos.dart';
 import 'relecture.dart';
@@ -52,6 +53,13 @@ class _EcranTriState extends State<EcranTri> {
     }
     final type = tri.question;
     if (type != null) _demander(type);
+  }
+
+  void _choisirGroupe(List<Photo> groupe, Set<String> gardees) {
+    if (_pause?.isActive ?? false) return;
+    if (!tri.choisirGroupe(groupe, gardees)) return;
+    HapticFeedback.selectionClick();
+    _pause = Timer(const Duration(milliseconds: 250), () {});
   }
 
   Future<void> _demander(TypePhoto type) async {
@@ -118,7 +126,8 @@ class _EcranTriState extends State<EcranTri> {
     final petit = Theme.of(context).textTheme.bodySmall;
     final poidsPhoto = tri.poidsConnu(photo);
     final suivante = tri.suivante;
-    final raison = tri.suggestion;
+    final groupe = tri.groupe;
+    final raison = groupe == null ? tri.suggestion : null;
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -136,16 +145,20 @@ class _EcranTriState extends State<EcranTri> {
                     child: Column(
                       children: [
                         Text(
-                          jour(photo.date),
+                          groupe == null
+                              ? jour(photo.date)
+                              : '${groupe.length} photos semblables',
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         Text(
-                          [
-                            if (poidsPhoto != null && poidsPhoto > 0)
-                              'environ ${poids(poidsPhoto)}',
-                            'encore ${tri.restantes} à voir',
-                          ].join(', '),
+                          groupe != null
+                              ? 'Choisissez celles que vous gardez'
+                              : [
+                                  if (poidsPhoto != null && poidsPhoto > 0)
+                                    'environ ${poids(poidsPhoto)}',
+                                  'encore ${tri.restantes} à voir',
+                                ].join(', '),
                           textAlign: TextAlign.center,
                           style: petit,
                         ),
@@ -160,117 +173,132 @@ class _EcranTriState extends State<EcranTri> {
                 ],
               ),
             ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 8,
+            if (groupe != null)
+              Expanded(
+                child: VueGroupe(
+                  key: ValueKey('groupe-${[for (final p in groupe) p.id]}'),
+                  galerie: tri.galerie,
+                  groupe: groupe,
+                  conseillee: tri.conseillee(groupe),
+                  quandChoisi: (gardees) => _choisirGroupe(groupe, gardees),
+                  quandSepare: tri.separer,
                 ),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (suivante != null)
-                      IgnorePointer(
-                        key: ValueKey('dessous-${suivante.id}'),
-                        child: Opacity(
-                          opacity: .3,
-                          child: Transform.scale(
-                            scale: .96,
-                            child: PhotoEncadree(
-                              galerie: tri.galerie,
-                              photo: suivante,
+              )
+            else ...[
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 8,
+                  ),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (suivante != null)
+                        IgnorePointer(
+                          key: ValueKey('dessous-${suivante.id}'),
+                          child: Opacity(
+                            opacity: .3,
+                            child: Transform.scale(
+                              scale: .96,
+                              child: PhotoEncadree(
+                                galerie: tri.galerie,
+                                photo: suivante,
+                              ),
                             ),
                           ),
                         ),
+                      Semantics(
+                        key: ValueKey('dessus-${photo.id}'),
+                        image: true,
+                        label: 'Photo du ${jour(photo.date)}',
+                        child: Carte(
+                          galerie: tri.galerie,
+                          photo: photo,
+                          quandChoisi: _choisir,
+                        ),
                       ),
-                    Semantics(
-                      key: ValueKey('dessus-${photo.id}'),
-                      image: true,
-                      label: 'Photo du ${jour(photo.date)}',
-                      child: Carte(
-                        galerie: tri.galerie,
-                        photo: photo,
-                        quandChoisi: _choisir,
+                      for (final v in _enVol)
+                        CarteQuiPart(
+                          key: ObjectKey(v),
+                          galerie: tri.galerie,
+                          photo: v.photo,
+                          depart: v.depart,
+                          supprimer: v.supprimer,
+                          quandPartie: () => setState(() => _enVol.remove(v)),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            AlertePanne(tri),
+            if (groupe == null) ...[
+              if (raison != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        const TextSpan(
+                          text: 'Suggestion : supprimer. ',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        TextSpan(
+                          text:
+                              'Vous avez supprimé ${raison.supprimees} '
+                              '${nomType(photo.type)} sur ${raison.total}.',
+                        ),
+                      ],
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              Wrap(
+                alignment: WrapAlignment.center,
+                children: [
+                  if (raison != null)
+                    TextButton(
+                      onPressed: _habitudes,
+                      child: const Text('Corriger'),
+                    ),
+                  if (tri.restantes > 1)
+                    TextButton(
+                      onPressed: tri.passer,
+                      child: const Text('Passer'),
+                    ),
+                  if (tri.partiel)
+                    TextButton(
+                      onPressed: tri.choisirPhotos,
+                      child: const Text('Choisir d’autres photos'),
+                    ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  spacing: 6,
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        style: boutonCouleur(rouge),
+                        onPressed: () => _bouton(photo, supprimer: true),
+                        icon: const Marque(croix: true, couleur: Colors.white),
+                        label: const Text('Supprimer'),
                       ),
                     ),
-                    for (final v in _enVol)
-                      CarteQuiPart(
-                        key: ObjectKey(v),
-                        galerie: tri.galerie,
-                        photo: v.photo,
-                        depart: v.depart,
-                        supprimer: v.supprimer,
-                        quandPartie: () => setState(() => _enVol.remove(v)),
+                    Expanded(
+                      child: FilledButton.icon(
+                        style: boutonCouleur(bleu),
+                        onPressed: () => _bouton(photo, supprimer: false),
+                        icon: const Marque(croix: false, couleur: Colors.white),
+                        label: const Text('Garder'),
                       ),
+                    ),
                   ],
                 ),
               ),
-            ),
-            AlertePanne(tri),
-            if (raison != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      const TextSpan(
-                        text: 'Suggestion : supprimer. ',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      TextSpan(
-                        text:
-                            'Vous avez supprimé ${raison.supprimees} '
-                            '${nomType(photo.type)} sur ${raison.total}.',
-                      ),
-                    ],
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            Wrap(
-              alignment: WrapAlignment.center,
-              children: [
-                if (raison != null)
-                  TextButton(
-                    onPressed: _habitudes,
-                    child: const Text('Corriger'),
-                  ),
-                if (tri.restantes > 1)
-                  TextButton(
-                    onPressed: tri.passer,
-                    child: const Text('Passer'),
-                  ),
-                if (tri.partiel)
-                  TextButton(
-                    onPressed: tri.choisirPhotos,
-                    child: const Text('Choisir d’autres photos'),
-                  ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                spacing: 6,
-                children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      style: boutonCouleur(rouge),
-                      onPressed: () => _bouton(photo, supprimer: true),
-                      icon: const Marque(croix: true, couleur: Colors.white),
-                      label: const Text('Supprimer'),
-                    ),
-                  ),
-                  Expanded(
-                    child: FilledButton.icon(
-                      style: boutonCouleur(bleu),
-                      onPressed: () => _bouton(photo, supprimer: false),
-                      icon: const Marque(croix: false, couleur: Colors.white),
-                      label: const Text('Garder'),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            ],
             _bas(liste.length, petit),
           ],
         ),
