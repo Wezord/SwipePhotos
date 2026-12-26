@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swipe_photos/carte.dart';
+import 'package:swipe_photos/galerie.dart';
 import 'package:swipe_photos/rangement.dart';
 import 'package:swipe_photos/tri.dart';
 
@@ -23,7 +24,6 @@ void main() {
     tri = Tri(galerie, memoire, hasard: Random(1), horloge: () => maintenant);
     await tri.demarrer();
     rangement = Rangement(tri);
-    await rangement.demarrer();
   }
 
   setUpAll(chargerPolices);
@@ -148,20 +148,53 @@ void main() {
     expect(rangement.aVoir(vacances), hasLength(6));
   });
 
-  test('une photo partie du téléphone est oubliée à l’ouverture', () async {
+  test('90 jours après, une photo disparue ne laisse plus de trace', () async {
     final p = rangement.aVoir(vacances).first;
-    rangement.choisir(vacances, p, deplacer: false);
+    rangement.choisir(vacances, p, deplacer: true);
     await pumpEventQueue();
-    expect(jsonEncode(memoire.rangement), contains(p.empreinte));
+    final gardee = contains(p.empreinte);
+
+    /// Ouvre l'application, sans aller à l'écran « Ranger ».
+    Future<String> apres(Duration duree) async {
+      await Tri(
+        galerie,
+        memoire,
+        hasard: Random(1),
+        horloge: () => maintenant.add(duree),
+      ).demarrer();
+      await pumpEventQueue();
+      return jsonEncode(memoire.rangement);
+    }
+
     galerie.contenu = galerie.contenu.skip(1).toList();
-    await ouvrir();
-    rangement.choisir(
-      vacances,
-      rangement.aVoir(vacances).first,
-      deplacer: false,
+    expect(await apres(Duration.zero), gardee);
+    expect(
+      await apres(Tri.conservation - const Duration(days: 1)),
+      gardee,
+      reason: 'une carte SD peut revenir',
     );
+    galerie.droit = Acces.partiel;
+    expect(
+      await apres(Tri.conservation * 2),
+      gardee,
+      reason: 'peut-être seulement cachée',
+    );
+    galerie.droit = Acces.complet;
+    expect(await apres(Tri.conservation), isNot(gardee));
+    expect(jsonEncode(memoire.corbeille), isNot(gardee));
+  });
+
+  test('une photo revenue avant 90 jours retrouve son choix', () async {
+    final p = rangement.aVoir(vacances).first;
+    rangement.choisir(vacances, p, deplacer: true);
     await pumpEventQueue();
-    expect(jsonEncode(memoire.rangement), isNot(contains(p.empreinte)));
+    final tout = galerie.contenu;
+    galerie.contenu = tout.skip(1).toList();
+    await ouvrir();
+    expect(rangement.liste(vacances), isEmpty);
+    galerie.contenu = tout;
+    await ouvrir();
+    expect(ids(rangement.liste(vacances)), [p.id]);
   });
 
   test('noms de dossier', () {

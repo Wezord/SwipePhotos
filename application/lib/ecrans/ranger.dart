@@ -25,7 +25,7 @@ class EcranDossiers extends StatefulWidget {
 }
 
 class _EcranDossiersState extends State<EcranDossiers> {
-  late final _rangement = Rangement(widget.tri)..demarrer();
+  late final _rangement = Rangement(widget.tri);
 
   @override
   void dispose() {

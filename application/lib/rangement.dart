@@ -34,37 +34,11 @@ class Rangement extends ChangeNotifier {
   final Tri tri;
   Galerie get galerie => tri.galerie;
 
-  /// Chemin -> empreinte -> à déplacer. Dans l'ordre des choix, pour « Annuler ».
-  final _choix = <String, Map<String, bool>>{};
+  Map<String, Map<String, bool>> get _choix => tri.rangements;
 
   /// Déplacement en cours : tout choix est ignoré.
   bool occupe = false;
   bool _ferme = false;
-  Future<void> _ecriture = Future.value();
-
-  Future<void> demarrer() async {
-    try {
-      if (await tri.memoire.lireRangement() case final Map lus) {
-        final visibles = {for (final p in tri.toutes) p.empreinte};
-        for (final MapEntry(key: chemin, value: photos) in lus.entries) {
-          if (chemin is! String || photos is! Map) continue;
-          final choix = _choix[chemin] ??= {};
-          for (final MapEntry(key: photo, value: deplacer) in photos.entries) {
-            if (photo is! String || deplacer is! bool) continue;
-            // Une photo partie du téléphone n'y laisse pas de trace. Avec un
-            // accès partiel, elle est peut-être seulement cachée.
-            if (tri.partiel || visibles.contains(photo)) {
-              choix.putIfAbsent(photo, () => deplacer);
-            }
-          }
-          if (choix.isEmpty) _choix.remove(chemin);
-        }
-      }
-    } on Object catch (e) {
-      debugPrint('Rangement illisible : $e');
-    }
-    if (!_ferme) notifyListeners();
-  }
 
   @override
   void dispose() {
@@ -150,7 +124,7 @@ class Rangement extends ChangeNotifier {
     (_choix[chemin] ??= {})
       ..remove(photo.empreinte) // la plus récente en dernier
       ..[photo.empreinte] = deplacer;
-    _enregistrer();
+    tri.ecrireRangements();
     notifyListeners();
     return true;
   }
@@ -174,7 +148,7 @@ class Rangement extends ChangeNotifier {
     final photo = _derniere(chemin);
     if (photo == null) return null;
     _choix[chemin]!.remove(photo.empreinte);
-    _enregistrer();
+    tri.ecrireRangements();
     notifyListeners();
     return photo;
   }
@@ -205,26 +179,11 @@ class Rangement extends ChangeNotifier {
       for (final p in faites) {
         _choix[chemin]?.remove(p.empreinte);
       }
-      _enregistrer();
+      tri.ecrireRangements();
       await tri.relire();
     }
     occupe = false;
     if (!_ferme) notifyListeners();
     return faites;
-  }
-
-  /// Les choix s'écrivent l'un après l'autre, le dernier état en dernier.
-  void _enregistrer() {
-    final etat = {
-      for (final e in _choix.entries)
-        if (e.value.isNotEmpty) e.key: {...e.value},
-    };
-    _ecriture = _ecriture.then((_) async {
-      try {
-        await tri.memoire.ecrireRangement(etat);
-      } on Object catch (e) {
-        debugPrint('Rangement non enregistré : $e');
-      }
-    });
   }
 }

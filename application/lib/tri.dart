@@ -707,6 +707,49 @@ class Tri extends ChangeNotifier {
   /// Photo que l'on ne voit plus (empreinte) -> première ouverture sans elle.
   final _disparues = <String, DateTime>{};
 
+  /// Les choix de rangement : dossier -> empreinte -> à déplacer, dans l'ordre
+  /// pour « Annuler ». Gardés ici pour oublier les photos disparues avec le
+  /// reste, même si l'écran « Ranger » n'est jamais rouvert.
+  final rangements = <String, Map<String, bool>>{};
+  Future<void> _ecritureRangements = Future.value();
+
+  Future<void> _lireRangements() async {
+    if (media != Media.photo) return;
+    try {
+      if (await memoire.lireRangement() case final Map lus) {
+        for (final MapEntry(key: chemin, value: photos) in lus.entries) {
+          if (chemin is! String || photos is! Map) continue;
+          final choix = {
+            for (final e in photos.entries)
+              if (e case MapEntry(
+                key: final String photo,
+                value: final bool deplacer,
+              ))
+                photo: deplacer,
+          };
+          if (choix.isNotEmpty) rangements[chemin] = choix;
+        }
+      }
+    } on Object catch (e) {
+      debugPrint('Rangement illisible : $e');
+    }
+  }
+
+  /// Les écritures se suivent, le dernier état en dernier.
+  void ecrireRangements() {
+    final etat = {
+      for (final e in rangements.entries)
+        if (e.value.isNotEmpty) e.key: {...e.value},
+    };
+    _ecritureRangements = _ecritureRangements.then((_) async {
+      try {
+        await memoire.ecrireRangement(etat);
+      } on Object catch (e) {
+        debugPrint('Rangement non enregistré : $e');
+      }
+    });
+  }
+
   void _oublierDisparues() {
     // Avec un accès partiel, une photo invisible n'a pas disparu.
     if (partiel) return;
@@ -720,6 +763,7 @@ class Tri extends ChangeNotifier {
       ..._illisibles,
       for (final c in _habitudes.choix) c.id,
       ..._habitudes.gouts.ids,
+      for (final choix in rangements.values) ...choix.keys,
     }.where((e) => e.contains('|') && !connues.contains(e)).toSet();
     _disparues.removeWhere((e, _) => !suivies.contains(e));
     final maintenant = _horloge();
@@ -736,6 +780,13 @@ class Tri extends ChangeNotifier {
     anciennes.forEach(_copies.remove);
     anciennes.forEach(_illisibles.remove);
     _habitudes.anonymiser(anciennes);
+    if (rangements.values.any((c) => c.keys.any(anciennes.contains))) {
+      for (final choix in rangements.values) {
+        anciennes.forEach(choix.remove);
+      }
+      rangements.removeWhere((_, choix) => choix.isEmpty);
+      ecrireRangements();
+    }
   }
 
   /// Moments des suppressions que plus rien d'autre ne rappelle : l'heure à
@@ -1105,6 +1156,7 @@ class Tri extends ChangeNotifier {
           await memoire.lireHabitudes(),
           await _lireGouts(photos),
         );
+        await _lireRangements();
         if (await memoire.lireCodes() case final Map codes) {
           final connues = {for (final p in photos) p.version};
           for (final e in codes.entries) {
