@@ -1,11 +1,12 @@
 // Captures de la fiche Google Play : les vrais écrans, avec des photos d'exemple.
 // À copier dans application/test/, puis lancer depuis application/, un essai à
-// la fois si besoin. Demande l'application 0.3.6 ou plus récente. LANGUE vaut
+// la fois si besoin. Demande l'application 0.3.12 ou plus récente. LANGUE vaut
 // « fr » par défaut ; toute langue de l'application convient. IMAGES dit où lire les photos, SORTIE où écrire :
 //   IMAGES=../design/maquette/img SORTIE=../design/google-play/ecrans \
 //     FLUTTER_ROOT=<flutter> flutter test test/captures_play.dart
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -15,18 +16,22 @@ import 'package:material_ui/material_ui.dart';
 import 'package:swipe_photos/apparence.dart' hide police;
 import 'package:swipe_photos/apprentissage.dart';
 import 'package:swipe_photos/carte.dart';
+import 'package:swipe_photos/conseils.dart';
 import 'package:swipe_photos/ecrans/habitudes.dart';
+import 'package:swipe_photos/ecrans/ranger.dart';
 import 'package:swipe_photos/ecrans/relecture.dart';
 import 'package:swipe_photos/ecrans/tri.dart';
 import 'package:swipe_photos/ecrans/videos.dart';
 import 'package:swipe_photos/galerie.dart';
+import 'package:swipe_photos/gouts.dart';
 import 'package:swipe_photos/langue.dart';
 import 'package:swipe_photos/langues/textes.dart';
+import 'package:swipe_photos/rangement.dart';
 import 'package:swipe_photos/semblables.dart';
 import 'package:swipe_photos/tri.dart';
 import 'package:swipe_photos/videos.dart';
 
-import 'tri_test.dart' show FausseGalerie, FausseMemoire;
+import 'tri_test.dart' show FausseGalerie, FausseMemoire, range;
 
 final dossier = Platform.environment['IMAGES']!;
 final sortie = Platform.environment['SORTIE']!;
@@ -47,6 +52,19 @@ class GalerieExemple extends FausseGalerie {
   @override
   Future<Uint8List?> miniature(Photo photo, int cotePx) async =>
       lire(photo.id.split(':').last);
+
+  /// Les modèles d'image ne tournent pas ici : un vecteur propre à chaque
+  /// image, sans visage. Aucune capture ne montre leur résultat.
+  @override
+  Future<Regard> regard(Photo photo) async {
+    final r = Random(photo.id.split(':').last.hashCode);
+    return Regard(
+      Int8List.fromList([
+        for (var i = 0; i < Regard.taille; i++) r.nextInt(32) - 16,
+      ]),
+      visage: false,
+    );
+  }
 
   /// Le même calcul que sur le téléphone.
   @override
@@ -136,8 +154,14 @@ Future<void> montrer(
           ...GlobalMaterialLocalizations.delegates,
         ],
         theme: _themeTelephone(),
-        builder: (_, page) =>
-            AccesLangue(langue, child: AccesVideos(videos, child: page!)),
+        // Les conseils du début ne s'affichent qu'une fois : déjà vus ici.
+        builder: (_, page) => AccesLangue(
+          langue,
+          child: AccesVideos(
+            videos,
+            child: AccesConseils(Conseils.vus(), child: page!),
+          ),
+        ),
         home: ListenableBuilder(
           listenable: tri,
           builder: (_, _) => retour ? const Scaffold() : ecran,
@@ -168,8 +192,9 @@ Future<void> police(String famille, List<String> fichiers) async {
   final racine = Platform.environment['FLUTTER_ROOT']!;
   final chargeur = FontLoader(famille);
   for (final f in fichiers) {
-    final o = File('$racine/bin/cache/artifacts/material_fonts/$f')
-        .readAsBytesSync();
+    final o = File(
+      '$racine/bin/cache/artifacts/material_fonts/$f',
+    ).readAsBytesSync();
     chargeur.addFont(Future.value(ByteData.sublistView(o)));
   }
   await chargeur.load();
@@ -277,7 +302,7 @@ void main() {
           }
         }
       });
-      final c = tri!.suggestion!;
+      final c = tri!.suggestion! as Comptage;
       expect((c.supprimees, c.total), (9, 10));
       await montrer(t, tri!, EcranTri(tri!));
       await enregistrer(t, '1');
@@ -351,8 +376,6 @@ void main() {
       final tri = await demarre(t, g);
       expect(tri.groupe, hasLength(3));
       await montrer(t, tri, EcranTri(tri));
-      await t.tap(find.text(textes.garder).first);
-      await attendre(t);
       await enregistrer(t, '5');
     }),
   );
@@ -362,12 +385,17 @@ void main() {
     (t) => avecOmbres(() async {
       final g = GalerieExemple([
         exemple('chat', DateTime(2026, 7, 23)),
-        exemple('barque', DateTime(2026, 7, 22)),
-        for (final (i, n) in ['couchant', 'glace', 'montagne', 'pizza'].indexed)
+        exemple('glace', DateTime(2026, 7, 22)),
+        for (final (i, n) in [
+          'magnolia',
+          'couchant',
+          'montagne',
+          'pizza',
+        ].indexed)
           exemple(n, DateTime(2026, 6, 20 - i)),
-      ])..lourdes.addAll({'barque': 4200000, 'chat': 3100000});
+      ])..lourdes.addAll({'glace': 4200000, 'chat': 3100000});
       final tri = await demarre(t, g);
-      while (tri.courante!.id != 'barque') {
+      while (tri.courante!.id != 'glace') {
         tri.passer();
       }
       await montrer(t, tri, EcranTri(tri));
@@ -377,6 +405,39 @@ void main() {
       }
       await attendre(t);
       await enregistrer(t, '6');
+      await doigt.cancel();
+    }),
+  );
+
+  testWidgets(
+    '7 rangement',
+    (t) => avecOmbres(() async {
+      const dossier = 'Pictures/Vacances/';
+      final g = GalerieExemple([
+        for (final (i, n) in [
+          'couchant',
+          'lac',
+          'barque',
+          'glace',
+          'montagne',
+          'velos',
+          'riviere', //
+        ].indexed)
+          range(exemple(n, DateTime(2026, 7, 24 - i)), 'DCIM/Camera/'),
+      ]);
+      final tri = await demarre(t, g);
+      final rangement = Rangement(tri);
+      for (final p in rangement.aVoir(dossier).take(2)) {
+        rangement.choisir(dossier, p, deplacer: true);
+      }
+      expect(rangement.aVoir(dossier).first.id, 'barque');
+      await montrer(t, tri, EcranRangement(rangement, dossier));
+      final doigt = await t.startGesture(t.getCenter(find.byType(Carte)));
+      for (var i = 0; i < 12; i++) {
+        await doigt.moveBy(const Offset(10, 0));
+      }
+      await attendre(t);
+      await enregistrer(t, '7');
       await doigt.cancel();
     }),
   );
