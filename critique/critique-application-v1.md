@@ -287,3 +287,50 @@ Reste ouvert : le point 7, politique publiée, avant toute mise en ligne.
 
 Pas vérifié : l'écran, le pincement avec de vrais doigts, et le fichier APK. Le passer
 par `securite/verifier_apk.sh` avant de le donner.
+
+## Version 0.3.9 : nouveau style et apprentissage par l'image
+
+Commit relu : `19f1242`. **Avis : fusion approuvée. Essai sur le téléphone du porteur du
+projet possible, en le prévenant du point 1.** Aucun défaut trouvé ne supprime une photo.
+
+Garde-fous de l'IA, lus dans le code et testés :
+
+| Garde-fou | Constat |
+|---|---|
+| Accord avant les suggestions | respecté ; après un « non », les images ne sont plus analysées |
+| Favori, code, image illisible | jamais suggérés |
+| Visage vu | jamais suggéré ; un visage petit est manqué une fois sur quatre (mesure de l'ingénieur), l'écran le dit |
+| Dernière copie | 75 paires de photos jumelles au goût de la personne : aucune proposée |
+| Rien de coché d'avance | vrai dans « Celles-ci aussi ? », puis relecture et accord d'Android |
+| Raison affichée | vraie : elle compte les 8 photos triées les plus proches |
+
+À corriger :
+
+1. **Arrêt brutal, à écarter sur un vrai téléphone.** L'APK livré (arm64), sur le
+   téléphone simulé qui traduit ce code, se ferme 4 fois sur 4, en moins de 40 secondes,
+   au chargement des modèles (`libLiteRt.so`, lecture des processeurs). La cause probable
+   est la traduction : la liste des processeurs y est incohérente. Mais ce code n'a jamais
+   tourné sur un vrai processeur ARM, et un tel arrêt échappe aux `try` de Dart. Comme
+   l'analyse part toute seule, l'application se fermerait à chaque ouverture.
+   Correction : noter « essai en cours » avant de charger les modèles, l'effacer après la
+   première photo ; si la note est là à l'ouverture, ne plus analyser les images.
+2. **Consigne trompeuse dans la grille** : « Touchez celles à garder, ou glissez-les »
+   laisse croire que glisser garde, alors qu'à gauche on écarte. Dire les deux sens.
+3. **Lenteur dans une grande galerie** : 10 000 photos, 965 choix, 2 148 suggestions,
+   chaque mise à jour de « Celles-ci aussi ? » prend 0,7 s sur ce PC, à chaque appui et
+   toutes les 20 photos. Garder les avis déjà calculés tant que les goûts ne changent pas.
+4. « Ce qui compte » ne dit pas que les choix faits dans « Celles-ci aussi ? » ne
+   comptent pas non plus.
+
+Relancés ici : 207 tests réussis, analyse sans remarque, mes essais des versions 0.3.7 et
+0.3.8 sans régression, pas de conflit avec `main`. Mes essais sont dans
+`verifications/surete_application_v039.dart`. La grille et ses nouveaux signes, dessinés
+par un test en clair et en sombre, sont lisibles.
+
+APK : pas d'accès à Internet, non débogable, bibliothèques alignées sur 16 Ko. Signé
+avec la **clé de test**, la même que la 0.3.6 : bon pour une mise à jour d'essai, pas pour
+Google Play. Passer ensuite à la version signée demandera de désinstaller.
+
+Pas vérifié : les suggestions à l'écran avec les vrais modèles (à cause du point 1),
+l'icône à thème, et la justesse sur de vrais goûts. L'ingénieur l'estime à trois
+suggestions justes sur quatre au mieux, sur des goûts inventés.
