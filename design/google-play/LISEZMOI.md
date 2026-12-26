@@ -1,17 +1,17 @@
 # Images de la fiche Google Play
 
-Prêtes à envoyer, dans `pret/`. Rien n'a été publié. Textes tirés de `marketing/fiche-store.md`, écrans tirés de l'application 0.3.3.
+**Les images de `pret/` et `ecrans/` datent d'avant le changement de style du 26 décembre 2026 : à refaire avec les commandes ci-dessous.** Rien n'a été publié. Textes tirés de `marketing/fiche-store.md`, écrans tirés de l'application 0.3.3.
 
 | Fichier | Format demandé par Google | Titre | Texte alternatif |
 |---|---|---|---|
 | `icone-512.png` | 512 x 512, PNG 32 bits, 1 Mo au plus [1] | | |
-| `presentation-1024x500.png` | 1024 x 500, PNG 24 bits sans transparence [1] | Triez vos photos d'un geste | Une photo floue barrée d'une croix rouge, une photo de barque entourée de bleu. |
-| `capture-1.png` | 1080 x 1920 (9:16), PNG 24 bits, 8 Mo au plus [1] | Elle apprend quelles captures d'écran vous écartez | Une capture d'écran avec une suggestion : vous avez écarté 9 captures d'écran sur 10. |
-| `capture-2.png` | idem | Les vidéos les plus lourdes d'abord | Une vidéo de chatons à trier, avec son poids et sa durée. |
-| `capture-3.png` | idem | Rien ne part sans vous | La liste des 4 photos à supprimer, avec un bouton de confirmation. |
-| `capture-4.png` | idem | Vous voyez vos choix sur les captures d'écran | L'écran Vos habitudes : 9 captures d'écran écartées, 1 gardée. |
-| `capture-5.png` | idem | Gardez la bonne | Trois photos presque identiques d'un chien, dont une gardée. |
-| `capture-6.png` | idem | Triez d'un geste | Une photo de barque glissée vers la droite, entourée de bleu. |
+| `presentation-1024x500.png` | 1024 x 500, PNG 24 bits sans transparence [1] | On garde ou on jette ? | Une photo floue assombrie avec une corbeille, une photo de barque avec une coche. |
+| `capture-1.png` | 1080 x 1920 (9:16), PNG 24 bits, 8 Mo au plus [1] | « Celle-ci aussi ? » Elle a remarqué vos captures d'écran | Une capture d'écran avec une suggestion : vous avez écarté 9 captures d'écran sur 10. |
+| `capture-2.png` | idem | 3 min 48 de chatons, 1,3 Go | Une vidéo de chatons à trier, avec son poids et sa durée. |
+| `capture-3.png` | idem | On relit avant de supprimer | La liste des 4 photos à supprimer, avec un bouton de confirmation. |
+| `capture-4.png` | idem | 9 écartées, 1 gardée : elle tient les comptes | L'écran Vos habitudes : 9 captures d'écran écartées, 1 gardée. |
+| `capture-5.png` | idem | Trois fois le même chien | Trois photos presque identiques d'un chien, dont une gardée. |
+| `capture-6.png` | idem | À droite, elle reste | Une photo de barque glissée vers la droite, avec une coche. |
 
 Google demande 2 captures au moins et 8 au plus, sans cadre de téléphone, avec un titre sur 20 % de l'image au plus [1]. Ici, le titre en occupe 19 %. L'icône est un carré plein : Google arrondit lui-même les coins [2].
 

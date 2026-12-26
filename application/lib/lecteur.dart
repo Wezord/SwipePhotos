@@ -2,10 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
 import 'apparence.dart';
-import 'carte.dart';
 import 'galerie.dart';
 import 'langues/textes.dart';
+import 'symbole.dart';
 import 'tri.dart';
+
+// Cet écran reste sombre dans les deux thèmes.
+const _neutre = Color(0xFF2A2C30);
+const _ciel = Color(0xFF9CC3DC);
 
 /// Ouvre [video] dans le lecteur. Avec [choisir], on peut décider sur place :
 /// le lecteur se ferme d'abord, puis le choix est transmis.
@@ -161,9 +165,18 @@ class _EcranLecteurState extends State<EcranLecteur>
                   for (final supprimer in [true, false])
                     Expanded(
                       child: FilledButton.icon(
-                        style: boutonCouleur(supprimer ? rouge : bleu),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: supprimer ? _neutre : _ciel,
+                          foregroundColor: supprimer
+                              ? Colors.white
+                              : encreClaire,
+                        ),
                         onPressed: () => Navigator.of(context).pop(supprimer),
-                        icon: Marque(croix: supprimer, couleur: Colors.white),
+                        icon: Marque(
+                          supprimer: supprimer,
+                          couleur: supprimer ? Colors.white : encreClaire,
+                          fond: supprimer ? _neutre : _ciel,
+                        ),
                         label: Text(supprimer ? t.supprimer : t.garder),
                       ),
                     ),

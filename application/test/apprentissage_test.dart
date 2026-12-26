@@ -150,14 +150,14 @@ void main() {
       }
     });
 
-    test('« autre » n’est jamais proposé, même après un oui', () {
+    test('« autre » ne se compte pas : sans preuve par l’image, rien', () {
       final a = Apprentissage();
       for (var i = 0; i < 20; i++) {
         a.noter(Choix(id: '$i', type: TypePhoto.autre, supprimer: true));
       }
       a.repondre(TypePhoto.autre, Reponse.oui);
       expect(a.question, isNull);
-      expect(a.etat(TypePhoto.autre), EtatType.coupe);
+      expect(a.etat(TypePhoto.autre), EtatType.apprend);
       final places = composer(a, [for (var i = 0; i < 40; i++) photo(i)]);
       expect(nombre(places, Source.suggestion), 0);
     });
@@ -264,7 +264,8 @@ void main() {
       for (final p in places) {
         expect(p.raison != null, p.source == Source.suggestion);
       }
-      final raison = places.firstWhere((p) => p.raison != null).raison!;
+      final raison =
+          places.firstWhere((p) => p.raison != null).raison! as Comptage;
       expect((raison.supprimees, raison.total), (7, 8));
     });
 

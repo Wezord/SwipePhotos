@@ -1,18 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../carte.dart';
+import '../apparence.dart';
 import '../case_photo.dart';
 import '../galerie.dart';
 import '../image_photo.dart';
 import '../langue.dart';
 import '../langues/textes.dart';
 import '../lecteur.dart';
+import '../symbole.dart';
 import '../tri.dart';
+import 'comment_trier.dart';
 import 'confidentialite.dart';
 import 'corbeille.dart';
 import 'habitudes.dart';
 import 'langue.dart';
+import 'licences.dart';
+import 'ranger.dart';
 import 'relecture.dart';
+import 'suggestions.dart';
 import 'videos.dart';
 
 /// Où en est la place : à vérifier, dans la corbeille, libérée. Sert aux photos
@@ -67,7 +72,7 @@ class EcranMesPhotos extends StatelessWidget {
     active: !tri.occupe,
     entouree: true,
     octets: tri.poidsConnu(video),
-    icone: const Marque(croix: false),
+    icone: const Marque(supprimer: false, couleur: bleu, fond: Colors.white),
     action: Textes.de(context).supprimerDu(Media.video, video.date),
     quandTouchee: () => tri.changer(video, supprimer: true),
     quandOuverte: () => lireVideo(
@@ -89,13 +94,13 @@ class EcranMesPhotos extends StatelessWidget {
       String titre,
       String detail, [
       VoidCallback? action,
-      IconData? icone,
+      Widget? icone,
     ]) => ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: icone == null ? null : Icon(icone),
+      leading: icone,
       title: Text(titre, style: Theme.of(context).textTheme.titleMedium),
       subtitle: Text(detail),
-      trailing: action == null ? null : const Icon(Icons.chevron_right),
+      trailing: action == null ? null : const Icone(Dessin.suite),
       onTap: action,
     );
     final reste = tri.restantes;
@@ -108,6 +113,7 @@ class EcranMesPhotos extends StatelessWidget {
     return [
       Text(t.vos(tri.media), style: Theme.of(context).textTheme.headlineLarge),
       const SizedBox(height: 16),
+      if (liste.isNotEmpty) _ecartees(liste),
       ligne(
         t.aVerifier,
         liste.isEmpty
@@ -169,12 +175,29 @@ class EcranMesPhotos extends StatelessWidget {
             tri.choisirPhotos,
           ),
       ] else ...[
+        ligne(
+          t.ranger,
+          t.rangerDetail,
+          () => ouvrir(EcranDossiers(tri)),
+          const Icone(Dessin.dossier),
+        ),
         _versLesVideos(context, ligne, ouvrir),
+        if (tri.suggestionsActives)
+          ligne(
+            t.suggestions,
+            t.suggestionsDetail,
+            () => ouvrir(EcranSuggestions(tri)),
+          ),
         // Les vidéos n'ont pas de suggestions, donc pas d'habitudes.
         ligne(
           t.habitudes,
           t.habitudesDetail,
           () => ouvrir(EcranHabitudes(tri)),
+        ),
+        ligne(
+          t.commentTrier,
+          t.commentTrierDetail,
+          () => ouvrir(EcranCommentTrier(tri)),
         ),
         // Une icône : à retrouver même sans comprendre la langue affichée.
         ligne(
@@ -183,16 +206,41 @@ class EcranMesPhotos extends StatelessWidget {
               ? '${t.langueDuTelephone} (${t.nom})'
               : t.nom,
           () => ouvrir(const EcranLangue()),
-          Icons.language,
+          const Icon(Icons.language),
         ),
         ligne(
           t.confidentialite,
           t.confidentialiteDetail,
           () => ouvrir(const EcranConfidentialite()),
         ),
+        ligne(
+          t.licences,
+          t.licencesDetail,
+          () => ouvrir(const EcranLicences()),
+        ),
       ],
     ];
   }
+
+  /// Des photos écartées, pour reconnaître sa liste d'un coup d'œil.
+  Widget _ecartees(List<Photo> liste) => ExcludeSemantics(
+    child: SizedBox(
+      height: 84,
+      child: Row(
+        spacing: 8,
+        children: [
+          for (final p in liste.take(4))
+            Flexible(
+              child: AspectRatio(
+                key: ValueKey(p.id),
+                aspectRatio: p.proportions,
+                child: ImagePhoto(tri.galerie, p, cote: 256),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
 
   Widget _versLesVideos(
     BuildContext context,

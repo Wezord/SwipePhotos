@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:swipe_photos/apparence.dart' show police;
 import 'package:swipe_photos/apprentissage.dart';
 import 'package:swipe_photos/galerie.dart';
 import 'package:swipe_photos/langue.dart';
@@ -11,22 +12,30 @@ import 'package:swipe_photos/tri.dart';
 
 import 'tri_test.dart';
 
-/// La police d'Android : celle des tests a des lettres bien plus larges.
-Future<void> chargerRoboto() async {
+/// Les polices du téléphone : celle des tests a des lettres bien plus larges.
+Future<void> chargerPolices() async {
+  final schibsted = FontLoader(police);
+  for (final style in ['Regular', 'Bold', 'ExtraBold']) {
+    final octets = File(
+      'polices/SchibstedGrotesk-$style.ttf',
+    ).readAsBytesSync();
+    schibsted.addFont(Future.value(ByteData.sublistView(octets)));
+  }
+  await schibsted.load();
   final dossier =
       '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
   for (final nom in ['Roboto', 'FlutterTest']) {
-    final police = FontLoader(nom);
+    final roboto = FontLoader(nom);
     for (final style in ['Regular', 'Bold', 'Black']) {
       final octets = File('$dossier/Roboto-$style.ttf').readAsBytesSync();
-      police.addFont(Future.value(ByteData.sublistView(octets)));
+      roboto.addFont(Future.value(ByteData.sublistView(octets)));
     }
-    await police.load();
+    await roboto.load();
   }
 }
 
 void main() {
-  setUpAll(chargerRoboto);
+  setUpAll(chargerPolices);
 
   final anglais = ChargeurTextes.pour(const Locale('en'));
   final francais = ChargeurTextes.pour(const Locale('fr'));

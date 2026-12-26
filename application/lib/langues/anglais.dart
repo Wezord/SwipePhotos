@@ -1,6 +1,9 @@
 import '../apparence.dart' show majuscule;
 import '../apprentissage.dart';
+import '../conseils.dart';
 import '../galerie.dart';
+import '../gouts.dart';
+import '../rangement.dart';
 import '../semblables.dart';
 import 'textes.dart';
 
@@ -43,8 +46,6 @@ class Anglais extends Textes {
   @override
   String get garder => 'Keep';
   @override
-  String get gardee => 'Kept';
-  @override
   String get annuler => 'Cancel';
   @override
   String get continuer => 'Continue';
@@ -58,14 +59,219 @@ class Anglais extends Textes {
   String choisirAutres(Media m) => 'Choose other ${_des(m)}';
 
   @override
-  String get accueilTitre => 'Make room on your phone';
+  String get essayerLeGeste => 'Try the swipe';
+  @override
+  String get essaiTitre => 'Try the swipe';
+  @override
+  String dessinDExemple(int n, int total) => 'Sample drawing, $n of $total';
+  @override
+  String get dessinSeul => 'Sample drawing';
+  @override
+  String get essaiPasser => 'Skip';
+  @override
+  (String, String) get essaiFloue =>
+      ('This one is blurry.', 'Swipe left to mark it for deletion.');
+  @override
+  (String, String) get essaiNette =>
+      ('This one is sharp.', 'Swipe right to keep it.');
+  @override
+  (String, String) essaiVers(String dossier) =>
+      ('Swipe right', 'to put it in “$dossier”.');
+  @override
+  String get essaiErreurFloue => 'To the left, to mark it for deletion.';
+  @override
+  String get essaiErreurNette => 'To the right, to keep it.';
+  @override
+  String essaiErreurVers(String dossier) => 'To the right, for “$dossier”.';
+  @override
+  String get dessinFlou => 'Blurry drawing of hills';
+  @override
+  String get dessinNet => 'Sharp drawing of hills';
+  @override
+  String get dessinBateau => 'Drawing of a boat at sea';
+  @override
+  String get boutonsCommeGeste => 'The buttons do the same as the swipe.';
+  @override
+  String get resterait => 'To the left, it would stay where it is.';
+  @override
+  String get essaiRangerTitre => 'And to organize';
+  @override
+  (String, String) get essaiRangerAide =>
+      ('You can also sort photos into folders.', 'Choose a folder first.');
+  @override
+  List<String> get dossiersDExemple => const ['Vacation', 'Family'];
+  @override
+  String get essaiFini => 'That’s all';
+  @override
+  String get rappelListe =>
+      'Photos to delete wait in a list. You go through it before deleting.';
+  @override
+  String get rappelAnnuler => 'Made a mistake? Tap the undo arrow at the top.';
+  @override
+  String get rappelPasser => 'Not sure? Tap “Skip”.';
+  @override
+  String get rappelRanger =>
+      'To organize, open “Your photos”, then “Move to a folder”.';
+  @override
+  String get rappelRangerVerifier =>
+      'You review the list before the photos change folders.';
+  @override
+  String get rangerMesPhotos => 'Move my photos';
+  @override
+  (String, String) conseil(Conseil c) => switch (c) {
+    Conseil.liste => (
+      'Set aside, not deleted.',
+      'It waits in a list you will go through.',
+    ),
+    Conseil.semblables => (
+      'These look alike.',
+      'A note may say which is sharpest. You choose.',
+    ),
+    Conseil.suggestion => (
+      'It looks like what you mark for deletion.',
+      'Nothing is marked without you.',
+    ),
+    Conseil.ranger => ('Photos to organize?', 'Choose a folder first.'),
+  };
+  @override
+  String get commentTrier => 'How to sort';
+  @override
+  String get commentTrierDetail => 'Try the swipe, and see the options';
+  @override
+  String get commentTrierAide =>
+      'Swipe left to mark for deletion, right to keep. To try it:';
+  @override
+  String get essaiTrier => 'Sort';
+  @override
+  String get essaiRanger => 'Organize';
+  @override
+  (String, String) get aideAnnuler => (
+    'Undo',
+    'At the top while sorting. It undoes the last choice, then the one before.',
+  );
+  @override
+  (String, String) get aidePasser =>
+      ('Skip', 'Not sure? The photo will come back at the end.');
+  @override
+  (String, String) get aideSemblables => (
+    'Similar photos',
+    'A note may say which is sharpest. It does not take faces or closed eyes '
+        'into account. You keep the ones you want.',
+  );
+  @override
+  (String, String) get aideSuggestions => (
+    'This one too?',
+    'When you often mark the same kind of photo, the app points out the next '
+        'ones.',
+  );
+  @override
+  (String, String) get aideVideos =>
+      ('Videos', 'Add them whenever you like. The largest come first.');
+  @override
+  (String, String) get aideRanger => (
+    'Move to a folder',
+    'In “Your photos”. You choose a folder, then swipe right to move the photo '
+        'there, left to leave it here.',
+  );
+  @override
+  (String, String) get aideSupprimer => (
+    'Delete',
+    'You go through the list, then confirm. Space is freed when the trash is '
+        'emptied.',
+  );
+
+  @override
+  String get ranger => 'Move to a folder';
+  @override
+  String get rangerDetail => 'Move photos without deleting anything';
+  @override
+  String get rangerAide =>
+      'Your photos come up one at a time. Swipe right to put the photo in the folder you chose, left to leave it where it is.';
+  @override
+  String get rangerSansPlace =>
+      'This does not free up space: the photos only change folders.';
+  @override
+  String get dossierSauvegarde =>
+      'If Google Photos backs up your phone, check that it backs up this '
+      'folder too.';
+  @override
+  String deplacementEnCours(int faites, int total) =>
+      'Moving: $faites of $total';
+  @override
+  String get nouveauDossier => 'New folder';
+  @override
+  String get nomDuDossier => 'Folder name';
+  @override
+  String get dossierDansImages =>
+      'It will be created with its first photo, in “Pictures” on your phone.';
+  @override
+  String get creerEtCommencer => 'Create and start';
+  @override
+  String defautNom(DefautNom d) => switch (d) {
+    DefautNom.vide => 'Enter a name.',
+    DefautNom.signe =>
+      'This name contains a character your phone does not allow.',
+    DefautNom.existe => 'This folder already exists.',
+  };
+  @override
+  String get dossierVide => 'Empty';
+  @override
+  String aDeplacer(int n) => '${nombre(Media.photo, n)} to move';
+  @override
+  String versDossier(String nom) => 'To “$nom”';
+  @override
+  String get laisserIci => 'Leave here';
+  @override
+  String get deplacer => 'Move';
+  @override
+  String get rienDeplaceSansAccord => 'Nothing moves until you confirm.';
+  @override
+  String get toutVuPourDossier => 'You have seen them all';
+  @override
+  String rienAProposer(String nom) => 'No other photos to suggest for “$nom”.';
+  @override
+  String get autreDossier => 'Choose another folder';
+  @override
+  String photosVers(int n, String nom) => '${nombre(Media.photo, n)} to “$nom”';
+  @override
+  String get rienADeplacer => 'Nothing to move';
+  @override
+  String get verifierRangementAide =>
+      'Does a photo not belong there? Tap “Leave here”.';
+  @override
+  String get resteIci => 'Stays here';
+  @override
+  String laisserIciDu(DateTime d) => 'Leave the photo from ${jour(d)} here';
+  @override
+  String deplacerDu(DateTime d) => 'Move the photo from ${jour(d)} after all';
+  @override
+  String deplacerNombre(int n) => 'Move ${nombre(Media.photo, n)}';
+  @override
+  String get confirmationTelephone => 'Your phone will ask you to confirm.';
+  @override
+  String get rienDeplace => 'No photos were moved. Your list has not changed.';
+  @override
+  String photosDans(int n, String nom) => '${nombre(Media.photo, n)} in “$nom”';
+  @override
+  String pasDeplacees(int n) => n > 1
+      ? '$n photos could not be moved. They stay where they are.'
+      : 'One photo could not be moved. It stays where it is.';
+  @override
+  String continuerAvec(String nom) => 'Continue with “$nom”';
+  @override
+  String get terminer => 'Done';
+
+  @override
+  String get accueilTitre => 'Keep it or toss it?';
   @override
   List<String> get accueilTextes => const [
-    'Sort your photos with one swipe: left to delete, right to keep.',
+    'To make room on your phone, your photos come up one at a time. Swipe '
+        'left to set one aside for deletion, right to keep it.',
+    'Photos to delete wait in a list. You go through it before deleting.',
     'Your photos stay on your phone. They are not sent anywhere.',
   ];
   @override
-  String get commencer => 'Get started';
+  String get commencer => 'Show my photos';
   @override
   String refusTitre(Media m) => m == Media.photo
       ? 'No photos to sort yet'
@@ -123,29 +329,39 @@ class Anglais extends Textes {
   String get verifierEtSupprimer => 'Review and delete';
 
   @override
-  String questionTitre(TypePhoto type) =>
-      'Point out ${this.type(type)} to delete?';
+  String questionTitre(TypePhoto type) => type.parComptage
+      ? 'Point out ${this.type(type)} to delete?'
+      : 'Point out other photos to delete?';
   @override
-  String questionTexte(TypePhoto type, Comptage c) =>
-      '${suggestionRaison(type, c)} The app can point out the next ones. You '
-      'will decide every time.';
+  String questionTexte(TypePhoto type, Comptage c) => !type.parComptage
+      ? 'After ${c.total} choices, the app is starting to recognize the photos '
+            'you mark for deletion. It can point out the ones that look like '
+            'them. It will sometimes be wrong: you will decide every time.'
+      : '${suggestionRaison(type, c)} The app can point out the next ones. You '
+            'will decide every time.';
   @override
   String get questionOui => 'Yes, point them out';
   @override
   String get questionNon => 'No thanks';
   @override
-  String get suggestion => 'Suggestion: delete.';
+  String get suggestion => 'This one too?';
   @override
   String suggestionRaison(TypePhoto type, Comptage c) =>
       'You marked ${c.supprimees} of ${c.total} ${this.type(type)} for '
       'deletion.';
+  @override
+  String suggestionRessemblance(Ressemblance r) => r.ecartees == r.total
+      ? 'You marked the ${r.total} photos most like it for deletion.'
+      : 'You marked ${r.ecartees} of the ${r.total} photos most like it for '
+            'deletion.';
   @override
   String get corriger => 'Change';
 
   @override
   String photosSemblables(int n) => '$n similar photos';
   @override
-  String get glisserChacune => 'Swipe left to delete, right to keep';
+  String get glisserChacune =>
+      'Tap the ones to keep. Swiping left marks for deletion.';
   @override
   String get uneParUne => 'See them one by one';
   @override
@@ -167,8 +383,6 @@ class Anglais extends Textes {
       'Keep $gardees, delete $supprimees';
   @override
   String agrandirNumero(int numero) => 'Enlarge photo $numero';
-  @override
-  String get aSupprimer => 'To delete';
   String _remarque(Remarque r) => switch (r) {
     Remarque.plusNette => 'the sharpest',
     Remarque.moinsNette => 'less sharp',
@@ -202,7 +416,9 @@ class Anglais extends Textes {
     final meilleure = avis.meilleure;
     if (meilleure == null) {
       return avis.remarques.every((r) => r.isEmpty)
-          ? 'All $n are about equal.'
+          ? n == 2
+                ? 'Both are about equal.'
+                : 'All $n are about equal.'
           : 'No clear best one.';
     }
     if (avis.remarques[meilleure].contains(Remarque.plusNette)) {
@@ -234,8 +450,8 @@ class Anglais extends Textes {
       n > 0 ? '${nombre(m, n)} to delete' : 'Nothing to delete';
   @override
   String relectureAide(Media m) =>
-      'Tap a ${_un(m)} to ${m == Media.video ? 'play' : 'enlarge'} it, or the '
-      'cross to keep it.';
+      'Tap a ${_un(m)} to ${m == Media.video ? 'play' : 'enlarge'} it, or '
+      '“Keep” to take it off the list.';
   @override
   String get voirLaSuite => 'See more';
   @override
@@ -416,27 +632,63 @@ class Anglais extends Textes {
       n > 0 ? '${nombre(Media.video, n)} to review' : 'None to review';
 
   @override
+  String get suggestions => 'These too?';
+  @override
+  String get suggestionsDetail => 'What the app suggests you mark';
+  @override
+  String get suggestionsAide =>
+      'They look like what you mark for deletion. Nothing is chosen in '
+      'advance.';
+  @override
+  String get ecarter => 'Mark';
+  @override
+  String get ecartee => 'Marked';
+  @override
+  String rechercheEnCours(int vues, int total) =>
+      'Searching: $vues of $total photos looked at. Keep this screen open.';
+  @override
+  String suggestionsNombre(int n, {required bool encore}) => n == 0
+      ? encore
+            ? 'No suggestions yet.'
+            : 'No suggestions. They will come with your next choices.'
+      : n == 1
+      ? '1 suggestion'
+      : '$n suggestions';
+  @override
+  String mettreDansLaListeDu(DateTime d) =>
+      'Put the photo from ${jour(d)} in the list';
+  @override
+  String sortirDeLaListeDu(DateTime d) =>
+      'Take the photo from ${jour(d)} out of the list';
+
+  @override
   String get habitudes => 'Your habits';
   @override
   String get habitudesDetail => 'What the app has learned from your choices';
   @override
   String get habitudesAide =>
-      'The app counts your choices by type of photo, on this phone only. For '
-      'now, it only recognizes screenshots. Marking a photo for deletion puts '
-      'it in the list to delete. Choices made in a group of similar photos '
-      'don’t count.';
+      'The app learns from your choices, on this phone only.';
+  @override
+  String get ceQuiCompte => 'What counts and what doesn’t';
+  @override
+  String get ceQuiCompteTexte =>
+      'Marking a photo for deletion puts it in the list to delete. '
+      'Screenshots are counted. Other photos are compared with the ones you '
+      'marked for deletion or kept. Choices made in a group of similar photos '
+      'or in “These too?” don’t count.';
   @override
   String type(TypePhoto type) => switch (type) {
     TypePhoto.capture => 'screenshots',
     TypePhoto.autre => 'other photos',
   };
   @override
-  String get signaler => 'Point out the ones to delete';
+  String get signaler => 'Point them out to me';
   @override
-  String get aucunChoix => 'No choices yet.';
+  String get nePlusSignaler => 'Stop pointing them out';
   @override
-  String choixFaits(Comptage c) =>
-      'Marked for deletion: ${c.supprimees}. Kept: ${c.gardees}.';
+  String ecartees(int n) => 'marked for deletion';
+  @override
+  String gardees(int n) => 'kept';
   @override
   String encoreDesChoix(int n) =>
       '$n more ${n == 1 ? 'choice' : 'choices'} before the app can point them '
@@ -444,14 +696,24 @@ class Anglais extends Textes {
   @override
   String get choixVarient => 'Your choices vary, so no suggestions.';
   @override
+  String get pasEncoreSur =>
+      'The app checks its predictions against your choices. It is not sure '
+      'enough yet to point out photos.';
+  @override
+  String get imagesIllisibles => 'Image analysis does not work on this phone.';
+  @override
   String get suggestionsPossibles => 'Suggestions available, if you want them.';
   @override
-  String get suggestionsActives =>
-      'Suggestions on, except for favorites, screenshots less than 30 days old '
-      'and those with a QR code or barcode, such as a ticket.';
+  String suggestionsActives(TypePhoto type) => !type.parComptage
+      ? 'Suggestions on, except for favorites, photos where the app sees a face '
+            'and those with a QR code or barcode. It can miss a small face or '
+            'one seen from the side.'
+      : 'Suggestions on, except for favorites, screenshots less than 30 days old '
+            'and those with a QR code or barcode, such as a ticket.';
   @override
-  String get suggestionsEnPause =>
-      'You are keeping more and more of them: suggestions paused.';
+  String suggestionsEnPause(TypePhoto type) => !type.parComptage
+      ? 'The app is no longer sure enough: suggestions paused.'
+      : 'You are keeping more and more of them: suggestions paused.';
   @override
   String get suggestionsCoupees => 'You turned these suggestions off.';
   @override
@@ -511,6 +773,19 @@ class Anglais extends Textes {
   @override
   String get confidentialiteDetail => 'What the app reads and keeps';
   @override
+  String get licences => 'Licenses';
+  @override
+  String get licencesDetail => 'Third-party software and models';
+  @override
+  String get licencesAide =>
+      'The app contains models, a font and libraries made by others. Here are their licenses.';
+  @override
+  String get licencesModeles => 'Image models';
+  @override
+  String get licencesAutres => 'Other libraries';
+  @override
+  String get licencesAutresDetail => 'Flutter and the libraries in the app';
+  @override
   List<Partie> get politique => const [
     (
       'In short',
@@ -533,9 +808,14 @@ class Anglais extends Textes {
         'It reads the date, dimensions, size, folder and “favorite” mark, as '
             'well as the length of videos.',
         'Photos are analyzed on the phone to bring together those that look '
-            'alike, compare their sharpness and brightness, and spot a QR code or barcode on a screenshot. The app '
-            'remembers whether the screenshot shows a code, never what it '
-            'contains. Videos are not analyzed.',
+            'alike and compare their sharpness and brightness, to recognize '
+            'those that look like the photos you mark for deletion, and to spot a QR code or barcode. The app remembers '
+            'whether a photo shows a code, never what it contains. Videos are '
+            'not analyzed.',
+        'Except for screenshots, it also checks whether there is a face, so as '
+            'not to suggest deleting that photo. It can miss a small face or '
+            'one in profile. It does not recognize people and does not compare '
+            'faces.',
         'It does not ask for the location saved in your photos.',
       ],
     ),
@@ -543,10 +823,12 @@ class Anglais extends Textes {
       'What it keeps on your phone',
       [
         'Your choices, with the identifier, date and dimensions of each photo '
-            'or video; what it has learned from your habits; the similar '
+            'or video; what it has learned from your habits; for analyzed '
+            'photos, a summary of 64 numbers, too short to see the picture '
+            'again, and whether there is a face; the similar '
             'photos you sorted together; the list of what it moved to the '
-            'trash; the videos it could not play; your answer about adding '
-            'videos; the language you chose.',
+            'trash; whether image analysis works on this phone; the videos it could not play; your answer about adding '
+            'videos; the language you chose; which tips you have seen; for each folder you move photos to, its name and which photos to move there or leave in place.',
         'Temporary previews, erased when the app opens and after a permanent '
             'deletion.',
         'All this is stored in the app’s private space, without separate '
@@ -561,16 +843,19 @@ class Anglais extends Textes {
       'Retention and erasure',
       [
         'Once a photo or video has been gone from the phone for 90 days, its '
-            'choices can no longer identify it. If the app moved it to the '
+            'choices are no longer linked to it: not its identifier, date or '
+            'dimensions. The summary of its image can remain in what the app '
+            'has learned, with the last 1,000 choices at most. If the app moved it to the '
             'trash, allow about five months after that moment. The cleanup '
             'takes place when the app opens. Totals and the approximate time '
             'of deletions remain. With access limited to certain photos, this '
             'period does not run.',
         '“Forget everything”, in “Your habits”, erases what the app has '
-            'learned. What remains: your choices, the similar photos you '
+            'learned. What remains: your choices, including those for folders, the similar photos you '
             'sorted together, the trash list, the videos that can’t be '
-            'played, the approximate time of deletions, your answer about '
-            'adding videos and the language you chose.',
+            'played, whether image analysis works on this phone, the approximate time of deletions, your answer about '
+            'adding videos, the language you chose and which tips you have '
+            'seen.',
         'To erase everything, uninstall the app or clear its data in Android '
             'settings. Your photos and videos are not affected.',
       ],
@@ -581,6 +866,8 @@ class Anglais extends Textes {
         'Nothing goes without your confirmation in the Android window. A photo '
             'or video first goes to the phone’s trash. A permanent deletion '
             'requires a separate action and can’t be undone.',
+        'If you move photos to a folder, they only change folders after you '
+            'confirm in the Android window.',
         'If Google Photos or another service backs up your gallery, deleting '
             'something on the phone may also remove that service’s copy. The '
             'app does not control this behavior.',

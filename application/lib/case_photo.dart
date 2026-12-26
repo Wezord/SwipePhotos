@@ -18,7 +18,7 @@ class CasePhoto extends StatelessWidget {
     super.key,
     required this.galerie,
     required this.photo,
-    required this.icone,
+    this.icone,
     required this.action,
     required this.quandTouchee,
     this.active = true,
@@ -27,11 +27,12 @@ class CasePhoto extends StatelessWidget {
     this.octets,
     this.quandOuverte,
     this.mot,
+    this.coin,
   });
 
   final Galerie galerie;
   final Photo photo;
-  final Widget icone;
+  final Widget? icone;
   final String action;
   final VoidCallback quandTouchee;
   final bool active;
@@ -47,6 +48,10 @@ class CasePhoto extends StatelessWidget {
   /// Écrit à côté de l'icône.
   final String? mot;
 
+  /// Un petit signe en haut à droite, corbeille ou dossier : ce que devient la
+  /// photo. Elle reste claire, il faut encore bien la voir.
+  final Widget? coin;
+
   static final _style = IconButton.styleFrom(
     backgroundColor: Colors.white,
     foregroundColor: const Color(0xFF17181A),
@@ -61,7 +66,7 @@ class CasePhoto extends StatelessWidget {
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(6),
         border: Border.all(
-          color: entouree ? bleu : Colors.transparent,
+          color: entouree ? tourGardee(context) : Colors.transparent,
           width: 3,
         ),
       ),
@@ -96,6 +101,26 @@ class CasePhoto extends StatelessWidget {
               ),
             ),
           ),
+          if (coin case final coin?)
+            Positioned(
+              right: 8,
+              top: 8,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: IconTheme(
+                      data: const IconThemeData(color: encreClaire, size: 18),
+                      child: coin,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           Positioned(
             left: 2,
             right: 2,
@@ -109,7 +134,7 @@ class CasePhoto extends StatelessWidget {
                   style: _style,
                   tooltip: action,
                   onPressed: active ? quandTouchee : null,
-                  icon: icone,
+                  icon: icone ?? const SizedBox.shrink(),
                 ),
                 final mot => Tooltip(
                   message: action,

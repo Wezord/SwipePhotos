@@ -12,7 +12,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:swipe_photos/apparence.dart';
+import 'package:swipe_photos/apparence.dart' hide police;
 import 'package:swipe_photos/apprentissage.dart';
 import 'package:swipe_photos/carte.dart';
 import 'package:swipe_photos/ecrans/habitudes.dart';
@@ -106,25 +106,8 @@ Future<void> attendre(WidgetTester t) async {
   await t.pump(const Duration(milliseconds: 400));
 }
 
-/// Sur un téléphone, un texte sans police prend celle du système, Roboto. Les
-/// tests mettent des rectangles à la place.
-ThemeData _themeTelephone() {
-  final t = theme(Brightness.light);
-  ButtonStyle roboto(ButtonStyle s) => s.copyWith(
-    textStyle: WidgetStatePropertyAll(
-      s.textStyle!.resolve({})!.copyWith(fontFamily: 'Roboto'),
-    ),
-  );
-  return t.copyWith(
-    platform: TargetPlatform.android,
-    filledButtonTheme: FilledButtonThemeData(
-      style: roboto(t.filledButtonTheme.style!),
-    ),
-    textButtonTheme: TextButtonThemeData(
-      style: roboto(t.textButtonTheme.style!),
-    ),
-  );
-}
+ThemeData _themeTelephone() =>
+    theme(Brightness.light).copyWith(platform: TargetPlatform.android);
 
 /// [retour] : ouvert par-dessus un autre écran, donc avec sa flèche.
 Future<void> montrer(
@@ -185,9 +168,8 @@ Future<void> police(String famille, List<String> fichiers) async {
   final racine = Platform.environment['FLUTTER_ROOT']!;
   final chargeur = FontLoader(famille);
   for (final f in fichiers) {
-    final o = File(
-      '$racine/bin/cache/artifacts/material_fonts/$f',
-    ).readAsBytesSync();
+    final o = File('$racine/bin/cache/artifacts/material_fonts/$f')
+        .readAsBytesSync();
     chargeur.addFont(Future.value(ByteData.sublistView(o)));
   }
   await chargeur.load();
@@ -217,6 +199,12 @@ void main() {
     await police('Roboto', [
       for (final g in ['Regular', 'Medium', 'Bold', 'Black']) 'Roboto-$g.ttf',
     ]);
+    final schibsted = FontLoader('Schibsted Grotesk');
+    for (final g in ['Regular', 'Bold', 'ExtraBold']) {
+      final o = File('polices/SchibstedGrotesk-$g.ttf').readAsBytesSync();
+      schibsted.addFont(Future.value(ByteData.sublistView(o)));
+    }
+    await schibsted.load();
     await police('MaterialIcons', ['MaterialIcons-Regular.otf']);
   });
 

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import 'apprentissage.dart';
 import 'galerie.dart';
+import 'gouts.dart';
 import 'memoire.dart';
 import 'semblables.dart';
 
@@ -161,6 +162,10 @@ class Tri extends ChangeNotifier {
       if (!c.value) ?_photos[c.key],
   ]..sort(_ordrePassage);
 
+  /// Toutes les photos de la galerie, triées ou non, de la plus récente à la
+  /// plus ancienne. Vide pour les vidéos.
+  List<Photo> get toutes => [for (final p in _ordre) ?_photos[p.id]];
+
   /// Les prochaines à trier, pour un aperçu.
   List<Photo> prochaines(int n) =>
       _paquet.map((p) => p.photo).followedBy(_reste).take(n).toList();
@@ -191,13 +196,14 @@ class Tri extends ChangeNotifier {
 
   /// La raison de suggérer la photo courante, ou nul. Une photo tirée au hasard
   /// n'en a jamais, pour que la mesure de l'apprentissage reste juste.
-  Comptage? get suggestion {
+  Raison? get suggestion {
     final place = _paquet.firstOrNull;
     if (place == null || place.source != Source.suggestion) return null;
     final type = place.photo.type;
-    return _habitudes.etat(type) == EtatType.actif
+    if (_habitudes.etat(type) != EtatType.actif) return null;
+    return type.parComptage
         ? _habitudes.comptage(type)
-        : null;
+        : _ressemblance(place.photo);
   }
 
   TypePhoto? get question => _habitudes.question;
@@ -210,6 +216,7 @@ class Tri extends ChangeNotifier {
   }
 
   void oublier(TypePhoto type) {
+    if (!type.parComptage) _aNoter.clear();
     _retenirMoments(_habitudes.choix.where((c) => c.type == type));
     _habitudes.oublier(type);
     _apresHabitudes();
@@ -224,6 +231,9 @@ class Tri extends ChangeNotifier {
     _habitudes.toutOublier();
     _codes.clear();
     _codesAEcrire = true;
+    _regards.clear();
+    _aNoter.clear();
+    _regardsAEcrire = true;
     _apresHabitudes();
   }
 
@@ -235,8 +245,17 @@ class Tri extends ChangeNotifier {
       _paquet.length = 1;
     }
     _completer();
+    _ecrireAnalyses();
     _enregistrer();
     notifyListeners();
+  }
+
+  /// Quand tout est trié, plus rien ne lance l'analyse, qui écrit aussi ses
+  /// fichiers : sans ceci, ce que l'on vient d'oublier y resterait.
+  void _ecrireAnalyses() {
+    if (media == Media.photo && (_regardsAEcrire || _codesAEcrire)) {
+      unawaited(_analyser());
+    }
   }
 
   /// Prépare le paquet suivant quand il ne reste qu'une photo d'avance.
@@ -259,14 +278,7 @@ class Tri extends ChangeNotifier {
     _noterMoments();
     final places = _habitudes
         .composer(
-          candidates.values.map(
-            (p) => _aTrier(
-              p,
-              code: _codes[p.version],
-              // Coûteux dans une rafale, et utile aux seules suggestions.
-              semblable: p.type.suggerable ? _semblable(p) : null,
-            ),
-          ),
+          candidates.values.map(_aSuggerer),
           hasard: _hasard,
           maintenant: _horloge(),
           precedentes: _sources,
@@ -301,10 +313,25 @@ class Tri extends ChangeNotifier {
     }
   }
 
+  /// Tout ce que l'on sait de [p] pour décider de la suggérer.
+  PhotoATrier _aSuggerer(Photo p) {
+    final ressemblance = _ressemblance(p);
+    return _aTrier(
+      p,
+      code: _codes[p.version],
+      // Coûteux dans une rafale, et utile aux seules suggestions.
+      semblable: p.type.parComptage || ressemblance != null
+          ? _semblable(p)
+          : null,
+      ressemblance: ressemblance,
+    );
+  }
+
   static PhotoATrier _aTrier(
     Photo p, {
     required bool? code,
     required bool? semblable,
+    Ressemblance? ressemblance,
   }) => PhotoATrier(
     id: p.id,
     date: p.date,
@@ -312,6 +339,7 @@ class Tri extends ChangeNotifier {
     favori: p.favori,
     code: code,
     semblable: semblable,
+    ressemblance: ressemblance,
   );
 
   // Codes QR et codes-barres.
@@ -338,9 +366,13 @@ class Tri extends ChangeNotifier {
       );
       if (manque != null) return () => _signer(manque);
     }
+    return _aRegarder() ?? _captureAAnalyser() ?? _aChercher();
+  }
+
+  Future<void> Function()? _captureAAnalyser() {
     final suggerables = {
       for (final t in TypePhoto.values)
-        if (_habitudes.etat(t) != EtatType.coupe) t,
+        if (t.parComptage && _habitudes.etat(t) != EtatType.coupe) t,
     };
     if (suggerables.isEmpty) return null;
     var pretes = 0;
@@ -362,7 +394,9 @@ class Tri extends ChangeNotifier {
       }
       final manque = _sansSignature(p, _voisines(p));
       if (manque != null) return () => _signer(manque);
-      if (_semblable(p) == false && ++pretes >= analysesDAvance) return null;
+      if (_semblable(p) == false && ++pretes >= analysesDAvance && !_partout) {
+        return null;
+      }
     }
     return null;
   }
@@ -408,14 +442,19 @@ class Tri extends ChangeNotifier {
   Future<void> _analyser() async {
     if (_analyseEnCours) return;
     _analyseEnCours = true;
+    var faites = 0;
     for (var tache = _aAnalyser(); tache != null; tache = _aAnalyser()) {
       await tache();
+      if (_partout && ++faites % 20 == 0) notifyListeners();
+      if (_regardsNouveaux >= 200) await _ecrireRegards();
     }
+    if (_partout) notifyListeners();
     // Les plus anciens résumés s'en vont ; au besoin, ils seront recalculés.
     while (_signatures.length > signaturesMax) {
       _signatures.remove(_signatures.keys.first);
     }
     _analyseEnCours = false;
+    await _ecrireRegards();
     if (!_codesAEcrire) return;
     _codesAEcrire = false;
     try {
@@ -426,6 +465,256 @@ class Tri extends ChangeNotifier {
     }
   }
 
+  // Ressemblance avec les photos écartées.
+
+  /// Photos regardées par les modèles d'image, par version.
+  final _regards = <String, Regard>{};
+
+  /// En échec : jamais suggérées, réessayées à la prochaine ouverture.
+  final _regardsRates = <String>{};
+
+  /// Choix faits avant que la photo ait été regardée, par empreinte.
+  final _aNoter = <String, ({Photo photo, bool supprimer, bool suggere})>{};
+  int _regardsNouveaux = 0;
+  bool _regardsAEcrire = false;
+
+  bool _parImage(Photo p) => media == Media.photo && !p.type.parComptage;
+
+  /// Les modèles d'image ne marchent pas sur ce téléphone.
+  bool get imagesIllisibles => !_regardReussi && _regardsRates.length >= 5;
+
+  /// Depuis l'ouverture.
+  bool _regardReussi = false;
+
+  Future<void> reessayerImages() async {
+    try {
+      await galerie.reessayerModeles();
+    } on Object catch (e) {
+      debugPrint('Nouvel essai impossible : $e');
+      return;
+    }
+    _regardsRates.clear();
+    notifyListeners();
+    await _analyser();
+  }
+
+  /// La raison de suggérer [p] d'après son image, ou nul.
+  Ressemblance? _ressemblance(Photo p) {
+    if (!_parImage(p) || p.favori) return null;
+    final regard = _regards[p.version];
+    return regard == null ? null : _habitudes.gouts.avis(regard);
+  }
+
+  void _noterGout(Photo p, {required bool supprimer, required bool suggere}) {
+    if (!_parImage(p) || _habitudes.etat(p.type) == EtatType.coupe) return;
+    final regard = _regards[p.version];
+    if (regard == null) {
+      _aNoter[p.empreinte] = (photo: p, supprimer: supprimer, suggere: suggere);
+      return;
+    }
+    _habitudes.gouts.noter(
+      p.empreinte,
+      regard,
+      supprimer: supprimer,
+      suggere: suggere,
+    );
+  }
+
+  /// Les photos déjà jugées, puis celles du paquet : elles servent à apprendre.
+  Future<void> Function()? _aRegarder() {
+    if (media != Media.photo ||
+        _habitudes.etat(TypePhoto.autre) == EtatType.coupe) {
+      return null;
+    }
+    for (final p in [
+      for (final n in _aNoter.values) n.photo,
+      for (final place in _paquet) place.photo,
+    ]) {
+      if (_aLire(p)) return () => _regarder(p);
+    }
+    return null;
+  }
+
+  bool _aLire(Photo p) =>
+      _parImage(p) &&
+      !_regards.containsKey(p.version) &&
+      !_regardsRates.contains(p.version);
+
+  Future<void> _regarder(Photo p) async {
+    try {
+      _regards[p.version] = await galerie.regard(p).timeout(_delaiAnalyse);
+      _regardReussi = true;
+      _regardsNouveaux++;
+      _regardsAEcrire = true;
+    } on Object catch (e) {
+      debugPrint('Image illisible : $e');
+      _regardsRates.add(p.version);
+      if (_regardsRates.length == 5) notifyListeners();
+    }
+    final attente = _aNoter.remove(p.empreinte);
+    if (attente == null || !_regards.containsKey(p.version)) return;
+    _noterGout(p, supprimer: attente.supprimer, suggere: attente.suggere);
+    _enregistrer();
+  }
+
+  Future<void> _ecrireRegards() async {
+    if (_ecritureRegards) return; // celle en cours écrira aussi la suite
+    _ecritureRegards = true;
+    while (_regardsAEcrire) {
+      _regardsAEcrire = false;
+      _regardsNouveaux = 0;
+      try {
+        await memoire.ecrireRegards({
+          for (final e in _regards.entries) e.key: e.value.texte,
+        });
+      } on Object catch (e) {
+        // Sans danger : ces photos seront regardées de nouveau.
+        debugPrint('Images non enregistrées : $e');
+      }
+    }
+    _ecritureRegards = false;
+  }
+
+  bool _ecritureRegards = false;
+
+  /// Où en est la recherche dans [_reste], pour ne pas tout relire à chaque
+  /// photo. Elle reprend au début quand la liste ou les goûts changent.
+  List<Photo>? _listeCherchee;
+  int _goutsCherches = -1;
+  int _place = 0;
+  int _pretes = 0;
+
+  /// Toute la galerie est regardée, au lieu de prendre un peu d'avance.
+  bool _partout = false;
+
+  /// Cherche des photos à suggérer, des plus récentes aux plus anciennes.
+  /// Rien tant que l'apprentissage n'a pas fait ses preuves.
+  Future<void> Function()? _aChercher() {
+    if (media != Media.photo ||
+        _habitudes.etat(TypePhoto.autre) != EtatType.actif) {
+      return null;
+    }
+    final version = _habitudes.gouts.version;
+    if (!identical(_listeCherchee, _reste) || _goutsCherches != version) {
+      _listeCherchee = _reste;
+      _goutsCherches = version;
+      _place = _pretes = 0;
+    }
+    for (; _place < _reste.length; _place++) {
+      if (_pretes >= analysesDAvance && !_partout) return null;
+      final p = _reste[_place];
+      if (p.favori || _passees.contains(p.id)) continue;
+      if (_aLire(p)) return () => _regarder(p);
+      final ressemblance = _ressemblance(p);
+      if (ressemblance == null ||
+          !Apprentissage.suggestionPermise(
+            _aTrier(
+              p,
+              code: false,
+              semblable: false,
+              ressemblance: ressemblance,
+            ),
+            _horloge(),
+          ) ||
+          _analysesRatees.contains(p.version)) {
+        continue;
+      }
+      final code = _codes[p.version];
+      if (code == null) return () => _lireCode(p);
+      if (code || _voisineSupprimee(p) || _tropDeVoisines.contains(p.id)) {
+        continue;
+      }
+      final manque = _sansSignature(p, _voisines(p));
+      if (manque != null) return () => _signer(manque);
+      if (_semblable(p) == false) _pretes++;
+    }
+    return null;
+  }
+
+  // Les suggestions de toute la galerie, à la demande.
+
+  /// Au moins une sorte de suggestions est acceptée et a fait ses preuves.
+  bool get suggestionsActives =>
+      TypePhoto.values.any((t) => _habitudes.etat(t) == EtatType.actif);
+
+  /// Commence ou arrête de regarder toute la galerie.
+  void chercherPartout(bool oui) {
+    if (_partout == oui) return;
+    _partout = oui;
+    if (oui) unawaited(_analyser());
+  }
+
+  /// Photos regardées parmi celles que l'on pourrait suggérer.
+  ({int vues, int total}) get recherche {
+    if (_habitudes.etat(TypePhoto.autre) != EtatType.actif) {
+      return (vues: 0, total: 0);
+    }
+    final restent = _paquet
+        .map((p) => p.photo)
+        .followedBy(_reste)
+        .where((p) => _parImage(p) && !p.favori && !_passees.contains(p.id))
+        .toList();
+    return (
+      vues: restent.where((p) => !_aLire(p)).length,
+      total: restent.length,
+    );
+  }
+
+  /// Ce que l'application suggérerait maintenant, sans rien décider, avec les
+  /// mêmes exclusions que dans le tri.
+  Map<Photo, Raison> get suggestionsTrouvees {
+    final actifs = {
+      for (final t in TypePhoto.values)
+        if (_habitudes.etat(t) == EtatType.actif) t: _habitudes.comptage(t),
+    };
+    final maintenant = _horloge();
+    final trouvees = <Photo, Raison>{};
+    for (final p in _paquet.map((p) => p.photo).followedBy(_reste)) {
+      final comptage = actifs[p.type];
+      if (comptage == null || _passees.contains(p.id)) continue;
+      final a = _aSuggerer(p);
+      if (Apprentissage.suggestionPermise(a, maintenant)) {
+        trouvees[p] = a.ressemblance ?? comptage;
+      }
+    }
+    return trouvees;
+  }
+
+  /// Met [photo] dans la liste à vérifier, hors du tri. N'apprend rien : seules
+  /// les photos écartées seraient comptées, jamais celles laissées.
+  bool mettreDansLaListe(Photo photo) {
+    if (occupe || !_aVoir(photo)) return false;
+    final place =
+        _paquet.where((p) => p.photo.id == photo.id).firstOrNull ??
+        (photo: photo, source: Source.suggestion);
+    _paquet.removeWhere((p) => p.photo.id == photo.id);
+    _reste = [
+      for (final p in _reste)
+        if (p.id != photo.id) p,
+    ];
+    _choix[photo.id] = true;
+    _historique.add([place]);
+    _completer();
+    _groupeDe = null;
+    _enregistrer();
+    notifyListeners();
+    _peser([photo, ..._paquet.map((p) => p.photo)]);
+    return true;
+  }
+
+  /// Annule [mettreDansLaListe] : la photo est de nouveau à trier.
+  void sortirDeLaListe(Photo photo) {
+    if (occupe || !aSupprimer(photo)) return;
+    _choix.remove(photo.id);
+    _habitudes.annuler(photo.empreinte);
+    _historique.removeWhere((l) => l.any((p) => p.photo.id == photo.id));
+    _reste = [..._reste, photo]..sort(_ordrePassage);
+    _completer();
+    _groupeDe = null;
+    _enregistrer();
+    notifyListeners();
+  }
+
   // Photos disparues.
 
   /// Durée pendant laquelle un choix sur une photo disparue reste identifiable :
@@ -434,6 +723,49 @@ class Tri extends ChangeNotifier {
 
   /// Photo que l'on ne voit plus (empreinte) -> première ouverture sans elle.
   final _disparues = <String, DateTime>{};
+
+  /// Les choix de rangement : dossier -> empreinte -> à déplacer, dans l'ordre
+  /// pour « Annuler ». Gardés ici pour oublier les photos disparues avec le
+  /// reste, même si l'écran « Ranger » n'est jamais rouvert.
+  final rangements = <String, Map<String, bool>>{};
+  Future<void> _ecritureRangements = Future.value();
+
+  Future<void> _lireRangements() async {
+    if (media != Media.photo) return;
+    try {
+      if (await memoire.lireRangement() case final Map lus) {
+        for (final MapEntry(key: chemin, value: photos) in lus.entries) {
+          if (chemin is! String || photos is! Map) continue;
+          final choix = {
+            for (final e in photos.entries)
+              if (e case MapEntry(
+                key: final String photo,
+                value: final bool deplacer,
+              ))
+                photo: deplacer,
+          };
+          if (choix.isNotEmpty) rangements[chemin] = choix;
+        }
+      }
+    } on Object catch (e) {
+      debugPrint('Rangement illisible : $e');
+    }
+  }
+
+  /// Les écritures se suivent, le dernier état en dernier.
+  void ecrireRangements() {
+    final etat = {
+      for (final e in rangements.entries)
+        if (e.value.isNotEmpty) e.key: {...e.value},
+    };
+    _ecritureRangements = _ecritureRangements.then((_) async {
+      try {
+        await memoire.ecrireRangement(etat);
+      } on Object catch (e) {
+        debugPrint('Rangement non enregistré : $e');
+      }
+    });
+  }
 
   void _oublierDisparues() {
     // Avec un accès partiel, une photo invisible n'a pas disparu.
@@ -447,6 +779,8 @@ class Tri extends ChangeNotifier {
       ..._copies.keys,
       ..._illisibles,
       for (final c in _habitudes.choix) c.id,
+      ..._habitudes.gouts.ids,
+      for (final choix in rangements.values) ...choix.keys,
     }.where((e) => e.contains('|') && !connues.contains(e)).toSet();
     _disparues.removeWhere((e, _) => !suivies.contains(e));
     final maintenant = _horloge();
@@ -463,6 +797,13 @@ class Tri extends ChangeNotifier {
     anciennes.forEach(_copies.remove);
     anciennes.forEach(_illisibles.remove);
     _habitudes.anonymiser(anciennes);
+    if (rangements.values.any((c) => c.keys.any(anciennes.contains))) {
+      for (final choix in rangements.values) {
+        anciennes.forEach(choix.remove);
+      }
+      rangements.removeWhere((_, choix) => choix.isEmpty);
+      ecrireRangements();
+    }
   }
 
   /// Moments des suppressions que plus rien d'autre ne rappelle : l'heure à
@@ -680,7 +1021,7 @@ class Tri extends ChangeNotifier {
       if (supprimer && gardees.isNotEmpty) {
         _copies[photo.empreinte] = [for (final p in groupe) p.empreinte];
       }
-      if (photo.type.suggerable) {
+      if (photo.type.parComptage) {
         // Le choix entre des copies ne dit rien du type : jamais compté.
         _habitudes.noter(
           Choix(
@@ -795,6 +1136,9 @@ class Tri extends ChangeNotifier {
     if (etat == Etat.refus) await _charger(galerie.acces);
   }
 
+  /// Quand la galerie a changé : les choix restent, « Annuler » repart de zéro.
+  Future<void> relire() => _charger(galerie.acces);
+
   Future<void> choisirPhotos() => _charger(() async {
     await galerie.choisirPhotos();
     return galerie.acces();
@@ -825,7 +1169,11 @@ class Tri extends ChangeNotifier {
           ? _corbeilleAEcrire()
           : await memoire.lireCorbeille();
       if (!_memoireLue) {
-        _habitudes = Apprentissage.depuisJson(await memoire.lireHabitudes());
+        _habitudes = Apprentissage.depuisJson(
+          await memoire.lireHabitudes(),
+          await _lireGouts(photos),
+        );
+        await _lireRangements();
         if (await memoire.lireCodes() case final Map codes) {
           final connues = {for (final p in photos) p.version};
           for (final e in codes.entries) {
@@ -872,6 +1220,7 @@ class Tri extends ChangeNotifier {
       _paquet.clear();
       _historique.clear();
       _completer();
+      _ecrireAnalyses();
       _enregistrer();
       await _preparerLaPremiere();
       _groupeDe = null;
@@ -883,6 +1232,27 @@ class Tri extends ChangeNotifier {
     } finally {
       occupe = false;
       notifyListeners();
+    }
+  }
+
+  /// Ce que les images ont appris, et les photos déjà regardées. Une lecture
+  /// ratée fait repartir de zéro, sans bloquer le tri.
+  Future<Gouts> _lireGouts(List<Photo> photos) async {
+    if (media != Media.photo) return Gouts();
+    try {
+      if (await memoire.lireRegards() case final Map regards) {
+        for (final p in photos) {
+          if (Regard.depuisTexte(regards[p.version]) case final regard?) {
+            _regards[p.version] = regard;
+          }
+        }
+        // Le résumé d'une photo partie ne reste pas dans le fichier.
+        if (_regards.length != regards.length) _regardsAEcrire = true;
+      }
+      return Gouts.depuisJson(await memoire.lireGouts());
+    } on Object catch (e) {
+      debugPrint('Goûts illisibles : $e');
+      return Gouts();
     }
   }
 
@@ -977,7 +1347,12 @@ class Tri extends ChangeNotifier {
           }
         case Lieu.absente:
           final depuis = _horloge().difference(_parties[photo.empreinte]!);
-          if (depuis < _oubli) _horsDeVue.add(photo);
+          if (depuis < _oubli) {
+            _horsDeVue.add(photo);
+          } else if (media == Media.photo) {
+            // Sinon, une photo semblable restée seule pourrait être suggérée.
+            _momentsRetenus.add(_moment(photo.date.millisecondsSinceEpoch));
+          }
       }
     }
   }
@@ -990,8 +1365,7 @@ class Tri extends ChangeNotifier {
     final place = _paquet.removeAt(0);
     _choix[photo.id] = supprimer;
     _historique.add([place]);
-    // Les autres types n'ont pas de suggestions : rien à retenir.
-    if (photo.type.suggerable) {
+    if (photo.type.parComptage) {
       _habitudes.noter(
         Choix(
           id: photo.empreinte,
@@ -1001,6 +1375,11 @@ class Tri extends ChangeNotifier {
         ),
       );
     }
+    _noterGout(
+      photo,
+      supprimer: supprimer,
+      suggere: place.source == Source.suggestion,
+    );
     _completer();
     _enregistrer();
     notifyListeners();
@@ -1035,6 +1414,7 @@ class Tri extends ChangeNotifier {
       _choix.remove(photo.id);
       _copies.remove(photo.empreinte);
       _passees.remove(photo.id);
+      _aNoter.remove(photo.empreinte);
       _habitudes.annuler(photo.empreinte);
       _reste.removeWhere((p) => p.id == photo.id);
       _paquet
@@ -1051,6 +1431,13 @@ class Tri extends ChangeNotifier {
     if (occupe || !_choix.containsKey(photo.id)) return;
     _choix[photo.id] = supprimer;
     _habitudes.changer(photo.empreinte, supprimer: supprimer);
+    if (_aNoter[photo.empreinte] case final n?) {
+      _aNoter[photo.empreinte] = (
+        photo: n.photo,
+        supprimer: supprimer,
+        suggere: n.suggere,
+      );
+    }
     _enregistrer();
     notifyListeners();
   }
@@ -1202,7 +1589,7 @@ class Tri extends ChangeNotifier {
       {Lieu.absente},
       (photo) {
         octetsLiberes += _poids[photo.id] ?? 0;
-        if (photo.type.suggerable) {
+        if (media == Media.photo) {
           _momentsRetenus.add(_moment(photo.date.millisecondsSinceEpoch));
         }
       },
@@ -1362,6 +1749,21 @@ class Tri extends ChangeNotifier {
     return !memoireEnPanne;
   }
 
+  int _goutsEcrits = 0;
+
+  /// À part : perdre un peu d'apprentissage n'empêche pas de trier.
+  Future<void> _ecrireGouts() async {
+    final gouts = _habitudes.gouts;
+    if (media != Media.photo || gouts.version == _goutsEcrits) return;
+    final version = gouts.version;
+    try {
+      await memoire.ecrireGouts(gouts.versJson());
+      _goutsEcrits = version;
+    } on Object catch (e) {
+      debugPrint('Goûts non enregistrés : $e');
+    }
+  }
+
   /// Une seule écriture à la fois ; les demandes rapprochées sont regroupées.
   ///
   /// L'état est relu au moment d'écrire, pas au moment de la demande : une
@@ -1383,6 +1785,7 @@ class Tri extends ChangeNotifier {
         memoireEnPanne = true;
       }
       if (avant != memoireEnPanne) notifyListeners();
+      await _ecrireGouts();
     });
   }
 }

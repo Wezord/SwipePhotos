@@ -7,7 +7,10 @@ import 'package:photo_manager/photo_manager.dart';
 
 import 'apprentissage.dart';
 import 'codes.dart' as codes;
+import 'essai_ia.dart';
+import 'gouts.dart';
 import 'semblables.dart';
+import 'vision.dart';
 
 /// Photos et vidéos sont triées à part : chacune a son accès, sa liste, sa
 /// corbeille et sa mémoire.
@@ -25,6 +28,7 @@ class Photo {
     this.favori = false,
     this.modifiee = 0,
     this.duree,
+    this.dossier = '',
   });
 
   final String id;
@@ -42,6 +46,10 @@ class Photo {
   /// Pour une vidéo seulement.
   final Duration? duree;
   bool get estVideo => duree != null;
+
+  /// Le chemin de son dossier, « Pictures/Vacances/ ». Vide s'il est inconnu.
+  /// Hors de l'empreinte : une photo rangée ailleurs reste la même.
+  final String dossier;
 
   /// Change aussi après une retouche, qui garde souvent l'empreinte. Gardée,
   /// comme l'empreinte : comparer des centaines de photos la relit sans cesse.
@@ -138,6 +146,9 @@ abstract class Galerie {
   /// d'une photo supprimée définitivement resterait dans son cache.
   Future<void> oublierApercus();
 
+  /// Redonne leur chance aux modèles d'image arrêtés par [EssaiIa].
+  Future<void> reessayerModeles();
+
   /// Vrai si la photo montre un code QR ou un code-barres. Lève une exception
   /// si l'on ne peut pas le savoir. Tout se passe sur le téléphone.
   Future<bool> contientUnCode(Photo photo);
@@ -145,6 +156,10 @@ abstract class Galerie {
   /// Résumé de l'image pour la comparer à d'autres. Lève une exception si
   /// l'image est illisible.
   Future<Signature> signature(Photo photo);
+
+  /// Ce que les modèles d'image voient dans la photo. Lève une exception si
+  /// l'on ne peut pas le savoir. Tout se passe sur le téléphone.
+  Future<Regard> regard(Photo photo);
 
   /// L'adresse à donner au lecteur, sans copier le fichier. Nulle si la vidéo
   /// est introuvable.
@@ -161,6 +176,15 @@ abstract class Galerie {
   /// Demande au système de mettre [lot] à la corbeille, avec sa confirmation.
   /// Rend les identifiants acceptés ; vide si la personne refuse.
   Future<Set<String>> mettreALaCorbeille(List<Photo> lot);
+
+  /// Demande au système de déplacer [lot] dans [dossier], avec sa confirmation.
+  /// Rend les identifiants des photos qui y sont vraiment ensuite ; vide si la
+  /// personne refuse. [avance] suit le nombre de photos traitées.
+  Future<Set<String>> deplacer(
+    List<Photo> lot,
+    String dossier, {
+    void Function(int faites)? avance,
+  });
 }
 
 /// Largeur, hauteur et couleurs RGBA.
@@ -270,11 +294,15 @@ class GalerieTelephone implements Galerie {
     favori: e.isFavorite,
     modifiee: e.modifiedDateSecond ?? 0,
     duree: e.type == AssetType.video ? e.videoDuration : null,
+    dossier: e.relativePath ?? '',
   );
 
   @override
   Future<int> poids(Photo photo) async =>
       await _entites[photo.id]?.fileSize ?? 0;
+
+  /// Assez peu pour que le compteur avance à l'écran.
+  static const _parEnvoi = 20;
 
   static const _canal = MethodChannel('photolege/galerie');
 
@@ -358,6 +386,26 @@ class GalerieTelephone implements Galerie {
   @override
   Future<Signature> signature(Photo photo) async =>
       compute(_resumer, await _pixels(photo, 512));
+
+  /// Ouverts à la première photo regardée, puis gardés.
+  Future<Vision>? _vision;
+  late final _essai = EssaiIa.telephone();
+
+  @override
+  Future<Regard> regard(Photo photo) => _essai.tenter(() async {
+    final (largeur, hauteur, rgba) = await _pixels(photo, 512);
+    return (await (_vision ??= Vision.ouvrir())).regarder(
+      largeur,
+      hauteur,
+      rgba,
+    );
+  });
+
+  @override
+  Future<void> reessayerModeles() {
+    _vision = null;
+    return _essai.reessayer();
+  }
 
   static Signature _resumer(_Pixels i) =>
       Signature.depuisRgba(i.$1, i.$2, i.$3);
@@ -455,5 +503,31 @@ class GalerieTelephone implements Galerie {
     final entites = [for (final photo in lot) ?_entites[photo.id]];
     if (entites.isEmpty) return {};
     return (await PhotoManager.editor.android.moveToTrash(entites)).toSet();
+  }
+
+  @override
+  Future<Set<String>> deplacer(
+    List<Photo> lot,
+    String dossier, {
+    void Function(int faites)? avance,
+  }) async {
+    final ids = [for (final photo in lot) photo.id];
+    final accord = await _canal.invokeMethod<bool>('demanderDeplacement', {
+      'ids': ids,
+    });
+    if (!(accord ?? false)) return {};
+    avance?.call(0);
+    for (var i = 0; i < ids.length; i += _parEnvoi) {
+      await _canal.invokeMethod<void>('deplacer', {
+        'ids': ids.skip(i).take(_parEnvoi).toList(),
+        'dossier': dossier,
+      });
+      avance?.call(math.min(i + _parEnvoi, ids.length));
+    }
+    // Android peut en refuser une : seule la galerie dit lesquelles y sont.
+    return {
+      for (final photo in lot)
+        if ((await _relire(photo))?.relativePath == dossier) photo.id,
+    };
   }
 }

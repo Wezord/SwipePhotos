@@ -6,15 +6,18 @@ import 'package:material_ui/material_ui.dart';
 import '../apparence.dart';
 import '../apprentissage.dart';
 import '../carte.dart';
+import '../conseils.dart';
 import '../galerie.dart';
 import '../image_photo.dart';
 import '../langues/textes.dart';
 import '../lecteur.dart';
+import '../symbole.dart';
 import '../tri.dart';
 import 'accueil.dart';
 import 'groupe.dart';
 import 'habitudes.dart';
 import 'mes_photos.dart';
+import 'ranger.dart';
 import 'relecture.dart';
 import 'videos.dart';
 
@@ -81,6 +84,39 @@ class _EcranTriState extends State<EcranTri> {
     _choisir(photo, Offset.zero, supprimer: supprimer);
   }
 
+  /// Le conseil affiché, et le nombre de choix faits quand il est apparu : il
+  /// part au suivant.
+  Conseil? _conseil;
+  int _momentDuConseil = -1;
+  int _moment = 0;
+  bool _vientDEcarter = false;
+
+  void _avancer({bool ecartee = false}) {
+    _moment++;
+    _vientDEcarter = ecartee;
+  }
+
+  /// Un conseil jamais montré qui convient à ce qui est à l'écran.
+  Conseil? _conseilDuMoment() {
+    if (tri.media == Media.video) return null;
+    if (_momentDuConseil == _moment) return _conseil;
+    final conseils = AccesConseils.de(context);
+    bool nouveau(Conseil c) => !conseils.vu(c);
+    final c = tri.groupe != null
+        ? Conseil.semblables
+        : tri.suggestion != null
+        ? Conseil.suggestion
+        : _vientDEcarter && nouveau(Conseil.liste)
+        ? Conseil.liste
+        : nouveau(Conseil.ranger) && tri.gardees.length >= 5
+        ? Conseil.ranger
+        : null;
+    if (c == null || !nouveau(c)) return null;
+    conseils.noter(c);
+    _momentDuConseil = _moment;
+    return _conseil = c;
+  }
+
   Tri get tri => widget.tri;
   Textes get t => Textes.de(context);
 
@@ -91,6 +127,7 @@ class _EcranTriState extends State<EcranTri> {
     } else if (!_marquer(groupe, photo, supprimer: supprimer)) {
       return;
     }
+    _avancer(ecartee: supprimer && groupe == null);
     HapticFeedback.selectionClick();
     _pause = Timer(const Duration(milliseconds: 250), () {});
     if (!MediaQuery.disableAnimationsOf(context)) {
@@ -134,7 +171,13 @@ class _EcranTriState extends State<EcranTri> {
     return true;
   }
 
+  void _passer() {
+    _avancer();
+    tri.passer();
+  }
+
   void _annuler() {
+    _avancer();
     if (tri.groupe != null && _choixGroupe.isNotEmpty) {
       return setState(() {
         final derniere = _choixGroupe.keys.last;
@@ -160,6 +203,7 @@ class _EcranTriState extends State<EcranTri> {
   void _choisirGroupe(List<Photo> groupe, Set<String> gardees) {
     if (_pause?.isActive ?? false) return;
     if (!_enregistrerGroupe(groupe, gardees, const {})) return;
+    _avancer();
     HapticFeedback.selectionClick();
     _pause = Timer(const Duration(milliseconds: 250), () {});
   }
@@ -255,6 +299,7 @@ class _EcranTriState extends State<EcranTri> {
 
   Widget _photo(BuildContext context, Photo photo, List<Photo> liste) {
     final petit = Theme.of(context).textTheme.bodySmall;
+    final couleurs = Theme.of(context).colorScheme;
     final poidsPhoto = tri.poidsConnu(photo);
     final groupe = tri.groupe;
     final ensemble = groupe != null && _ensemble;
@@ -276,7 +321,7 @@ class _EcranTriState extends State<EcranTri> {
                 children: [
                   IconButton(
                     onPressed: _mesPhotos,
-                    icon: const Icon(Icons.grid_view),
+                    icon: const Icone(Dessin.vosPhotos),
                     tooltip: t.vos(tri.media),
                   ),
                   Expanded(
@@ -319,7 +364,7 @@ class _EcranTriState extends State<EcranTri> {
                     onPressed: tri.peutAnnuler || _choixGroupe.isNotEmpty
                         ? _annuler
                         : null,
-                    icon: const Icon(Icons.undo),
+                    icon: const Icone(Dessin.annuler),
                     tooltip: t.annulerDernier,
                   ),
                 ],
@@ -429,7 +474,7 @@ class _EcranTriState extends State<EcranTri> {
                           text: '${t.suggestion} ',
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
-                        TextSpan(text: t.suggestionRaison(photo.type, raison)),
+                        TextSpan(text: t.raison(photo.type, raison)),
                       ],
                     ),
                     textAlign: TextAlign.center,
@@ -446,7 +491,7 @@ class _EcranTriState extends State<EcranTri> {
                       child: Text(t.voirEnsemble(groupe.length)),
                     ),
                   if (tri.peutPasser)
-                    TextButton(onPressed: tri.passer, child: Text(t.passer)),
+                    TextButton(onPressed: _passer, child: Text(t.passer)),
                   if (tri.partiel)
                     TextButton(
                       onPressed: tri.choisirPhotos,
@@ -461,17 +506,27 @@ class _EcranTriState extends State<EcranTri> {
                   children: [
                     Expanded(
                       child: FilledButton.icon(
-                        style: boutonCouleur(rouge),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: couleurs.surfaceContainerHighest,
+                          foregroundColor: couleurs.onSurface,
+                        ),
                         onPressed: () => _bouton(photo, supprimer: true),
-                        icon: const Marque(croix: true, couleur: Colors.white),
+                        icon: Marque(
+                          supprimer: true,
+                          couleur: couleurs.onSurface,
+                          fond: couleurs.surfaceContainerHighest,
+                        ),
                         label: Text(t.supprimer),
                       ),
                     ),
                     Expanded(
                       child: FilledButton.icon(
-                        style: boutonCouleur(bleu),
                         onPressed: () => _bouton(photo, supprimer: false),
-                        icon: const Marque(croix: false, couleur: Colors.white),
+                        icon: Marque(
+                          supprimer: false,
+                          couleur: couleurs.onPrimary,
+                          fond: couleurs.primary,
+                        ),
                         label: Text(t.garder),
                       ),
                     ),
@@ -479,7 +534,53 @@ class _EcranTriState extends State<EcranTri> {
                 ),
               ),
             ],
-            _bas(liste.length, petit),
+            if (_conseilDuMoment() case final c?)
+              _bandeau(c)
+            else
+              _bas(liste.length, petit),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// À la place de la barre du bas, sans rien arrêter.
+  Widget _bandeau(Conseil c) {
+    final (titre, texte) = t.conseil(c);
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 72),
+        margin: const EdgeInsets.only(top: 6),
+        padding: const EdgeInsets.fromLTRB(20, 8, 12, 8),
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: '$titre ',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    TextSpan(text: texte),
+                  ],
+                ),
+              ),
+            ),
+            if (c == Conseil.ranger)
+              TextButton(
+                onPressed: () => ouvrirRangement(context, tri),
+                child: Text(t.essaiRanger),
+              ),
           ],
         ),
       ),
@@ -516,16 +617,17 @@ class _EcranTriState extends State<EcranTri> {
     textes: [t.triFiniTexte(tri.media, nombre)],
     actions: [
       if (nombre > 0)
-        FilledButton(
-          style: boutonCouleur(rouge),
-          onPressed: _relire,
-          child: Text(t.verifierEtSupprimer),
-        ),
+        FilledButton(onPressed: _relire, child: Text(t.verifierEtSupprimer)),
       if (nombre == 0) PropositionVideos(tri),
       if (tri.partiel)
         TextButton(
           onPressed: tri.choisirPhotos,
           child: Text(t.choisirAutres(tri.media)),
+        ),
+      if (tri.media == Media.photo)
+        TextButton(
+          onPressed: () => ouvrirRangement(context, tri),
+          child: Text(t.ranger),
         ),
       TextButton(onPressed: _mesPhotos, child: Text(t.vos(tri.media))),
       if (tri.peutAnnuler)

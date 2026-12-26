@@ -2,7 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../apprentissage.dart';
+import '../conseils.dart';
 import '../galerie.dart';
+import '../gouts.dart';
+import '../rangement.dart';
 import '../semblables.dart';
 import 'anglais.dart';
 import 'francais.dart';
@@ -42,13 +45,92 @@ abstract class Textes {
   // Boutons communs.
   String get supprimer;
   String get garder;
-  String get gardee;
   String get annuler;
   String get continuer;
   String get reessayer;
   String get annulerDernier;
   String vos(Media m);
   String choisirAutres(Media m);
+
+  // Comment trier : l'essai du geste, les conseils et la page.
+  String get essayerLeGeste;
+  String get essaiTitre;
+  String dessinDExemple(int n, int total);
+  String get dessinSeul;
+  String get essaiPasser;
+
+  /// Une consigne : son début en gras, puis la suite.
+  (String, String) get essaiFloue;
+  (String, String) get essaiNette;
+  (String, String) essaiVers(String dossier);
+  String get essaiErreurFloue;
+  String get essaiErreurNette;
+  String essaiErreurVers(String dossier);
+  String get dessinFlou;
+  String get dessinNet;
+  String get dessinBateau;
+  String get boutonsCommeGeste;
+  String get resterait;
+  String get essaiRangerTitre;
+  (String, String) get essaiRangerAide;
+  List<String> get dossiersDExemple;
+  String get essaiFini;
+  String get rappelListe;
+  String get rappelAnnuler;
+  String get rappelPasser;
+  String get rappelRanger;
+  String get rappelRangerVerifier;
+  String get rangerMesPhotos;
+  (String, String) conseil(Conseil c);
+  String get commentTrier;
+  String get commentTrierDetail;
+  String get commentTrierAide;
+  String get essaiTrier;
+  String get essaiRanger;
+
+  /// Le nom de l'option, puis une phrase ou deux.
+  (String, String) get aideAnnuler;
+  (String, String) get aidePasser;
+  (String, String) get aideSemblables;
+  (String, String) get aideSuggestions;
+  (String, String) get aideVideos;
+  (String, String) get aideRanger;
+  (String, String) get aideSupprimer;
+
+  // Ranger dans un dossier.
+  String get ranger;
+  String get rangerDetail;
+  String get rangerAide;
+  String get rangerSansPlace;
+  String get dossierSauvegarde;
+  String deplacementEnCours(int faites, int total);
+  String get nouveauDossier;
+  String get nomDuDossier;
+  String get dossierDansImages;
+  String get creerEtCommencer;
+  String defautNom(DefautNom d);
+  String get dossierVide;
+  String aDeplacer(int n);
+  String versDossier(String nom);
+  String get laisserIci;
+  String get deplacer;
+  String get rienDeplaceSansAccord;
+  String get toutVuPourDossier;
+  String rienAProposer(String nom);
+  String get autreDossier;
+  String photosVers(int n, String nom);
+  String get rienADeplacer;
+  String get verifierRangementAide;
+  String get resteIci;
+  String laisserIciDu(DateTime d);
+  String deplacerDu(DateTime d);
+  String deplacerNombre(int n);
+  String get confirmationTelephone;
+  String get rienDeplace;
+  String photosDans(int n, String nom);
+  String pasDeplacees(int n);
+  String continuerAvec(String nom);
+  String get terminer;
 
   // Accueil, refus, erreurs.
   String get accueilTitre;
@@ -82,6 +164,14 @@ abstract class Textes {
   String get questionNon;
   String get suggestion;
   String suggestionRaison(TypePhoto type, Comptage c);
+  String suggestionRessemblance(Ressemblance r);
+
+  /// La raison affichée avec une suggestion, quelle qu'elle soit.
+  String raison(TypePhoto type, Raison raison) => switch (raison) {
+    final Ressemblance r => suggestionRessemblance(r),
+    final Comptage c => suggestionRaison(type, c),
+    _ => '',
+  };
   String get corriger;
 
   // Photos semblables.
@@ -104,7 +194,6 @@ abstract class Textes {
 
   /// Sous le groupe : la meilleure et pourquoi, ou aucune.
   String avisGroupe(Avis avis);
-  String get aSupprimer;
 
   // Grilles et aperçus.
   String lireDu(DateTime d);
@@ -191,20 +280,36 @@ abstract class Textes {
   String get habitudes;
   String get habitudesDetail;
   String get habitudesAide;
+  String get ceQuiCompte;
+  String get ceQuiCompteTexte;
   String type(TypePhoto type);
   String get signaler;
-  String get aucunChoix;
-  String choixFaits(Comptage c);
+  String get nePlusSignaler;
+  String ecartees(int n);
+  String gardees(int n);
   String encoreDesChoix(int n);
   String get choixVarient;
+  String get pasEncoreSur;
+  String get imagesIllisibles;
   String get suggestionsPossibles;
-  String get suggestionsActives;
-  String get suggestionsEnPause;
+  String suggestionsActives(TypePhoto type);
+  String suggestionsEnPause(TypePhoto type);
   String get suggestionsCoupees;
   String get oublierChoix;
   String get toutOublier;
   String get toutOublierTitre;
   String get toutOublierTexte;
+
+  // Suggestions de toute la galerie.
+  String get suggestions;
+  String get suggestionsDetail;
+  String get suggestionsAide;
+  String rechercheEnCours(int vues, int total);
+  String suggestionsNombre(int n, {required bool encore});
+  String get ecarter;
+  String get ecartee;
+  String mettreDansLaListeDu(DateTime d);
+  String sortirDeLaListeDu(DateTime d);
 
   // Ajout des vidéos et lecteur.
   String get videosQuestion;
@@ -225,6 +330,12 @@ abstract class Textes {
   String get langueDuTelephone;
   String get confidentialite;
   String get confidentialiteDetail;
+  String get licences;
+  String get licencesDetail;
+  String get licencesAide;
+  String get licencesModeles;
+  String get licencesAutres;
+  String get licencesAutresDetail;
 
   /// À modifier en même temps que marketing/politique-confidentialite.md.
   List<Partie> get politique;

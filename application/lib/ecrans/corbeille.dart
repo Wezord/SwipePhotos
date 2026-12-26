@@ -4,6 +4,7 @@ import '../case_photo.dart';
 import '../galerie.dart';
 import '../langues/textes.dart';
 import '../lecteur.dart';
+import '../symbole.dart';
 import '../tri.dart';
 import 'videos.dart';
 
@@ -169,7 +170,7 @@ class _EcranCorbeilleState extends State<EcranCorbeille> {
                     quandOuverte: contenu[i].estVideo
                         ? () => lireVideo(context, tri, contenu[i])
                         : null,
-                    icone: const Icon(Icons.undo),
+                    icone: const Icone(Dessin.annuler),
                     mot: t.reprendre,
                     action: t.reprendreDu(tri.media, contenu[i].date),
                     quandTouchee: () => _reprendre(context, [contenu[i]]),

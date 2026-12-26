@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'apparence.dart';
+import 'conseils.dart';
 import 'ecrans/accueil.dart';
 import 'ecrans/videos.dart';
 import 'galerie.dart';
@@ -24,15 +25,24 @@ Future<void> main() async {
   final langue = Langue.telephone();
   // Avant le premier écran, pour ne pas l'afficher dans une autre langue.
   await langue.demarrer();
-  runApp(Application(photos, Videos(photos, videos), langue));
+  final conseils = Conseils.telephone();
+  await conseils.demarrer();
+  runApp(Application(photos, Videos(photos, videos), langue, conseils));
 }
 
 class Application extends StatefulWidget {
-  const Application(this.tri, this.videos, this.langue, {super.key});
+  const Application(
+    this.tri,
+    this.videos,
+    this.langue,
+    this.conseils, {
+    super.key,
+  });
 
   final Tri tri;
   final Videos videos;
   final Langue langue;
+  final Conseils conseils;
 
   @override
   State<Application> createState() => _ApplicationState();
@@ -85,7 +95,10 @@ class _ApplicationState extends State<Application> with WidgetsBindingObserver {
       // Au-dessus de toutes les pages, pour qu'elles le trouvent.
       builder: (_, page) => AccesLangue(
         widget.langue,
-        child: AccesVideos(widget.videos, child: page!),
+        child: AccesConseils(
+          widget.conseils,
+          child: AccesVideos(widget.videos, child: page!),
+        ),
       ),
       home: EcranSelonEtat(widget.tri, accueil: EcranAccueil(widget.tri)),
     ),

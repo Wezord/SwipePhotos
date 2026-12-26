@@ -3,11 +3,11 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../apparence.dart';
-import '../carte.dart';
 import '../case_photo.dart';
 import '../galerie.dart';
 import '../langues/textes.dart';
 import '../lecteur.dart';
+import '../symbole.dart';
 import '../tri.dart';
 import 'accueil.dart';
 import 'corbeille.dart';
@@ -213,7 +213,18 @@ class _EcranRelectureState extends State<EcranRelecture> {
       photo: photo,
       active: !tri.occupe,
       entouree: !supprimer,
-      icone: Marque(croix: supprimer),
+      coin: supprimer
+          ? const Marque(
+              supprimer: true,
+              couleur: encreClaire,
+              fond: Colors.white,
+              taille: 18,
+            )
+          : null,
+      icone: supprimer
+          ? null
+          : const Marque(supprimer: false, couleur: bleu, fond: Colors.white),
+      mot: supprimer ? t.garder : majuscule(t.gardees(1)),
       action: supprimer
           ? t.garderDu(tri.media, photo.date)
           : t.supprimerDu(tri.media, photo.date),

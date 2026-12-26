@@ -1,6 +1,9 @@
 import '../apparence.dart' show majuscule;
 import '../apprentissage.dart';
+import '../conseils.dart';
 import '../galerie.dart';
+import '../gouts.dart';
+import '../rangement.dart';
 import '../semblables.dart';
 import 'textes.dart';
 
@@ -44,8 +47,6 @@ class Francais extends Textes {
   @override
   String get garder => 'Garder';
   @override
-  String get gardee => 'Gardée';
-  @override
   String get annuler => 'Annuler';
   @override
   String get continuer => 'Continuer';
@@ -59,16 +60,235 @@ class Francais extends Textes {
   String choisirAutres(Media m) => 'Choisir d’autres ${_des(m)}';
 
   @override
-  String get accueilTitre => 'Faites de la place sur votre téléphone';
+  String get essayerLeGeste => 'Essayer le geste';
+  @override
+  String get essaiTitre => 'Essayez le geste';
+  @override
+  String dessinDExemple(int n, int total) => 'Dessin d’exemple, $n sur $total';
+  @override
+  String get dessinSeul => 'Dessin d’exemple';
+  @override
+  String get essaiPasser => 'Passer';
+  @override
+  (String, String) get essaiFloue =>
+      ('Elle est floue.', 'Glissez-la à gauche pour l’écarter.');
+  @override
+  (String, String) get essaiNette =>
+      ('Celle-ci est nette.', 'Glissez-la à droite pour la garder.');
+  @override
+  (String, String) essaiVers(String dossier) =>
+      ('Glissez-la à droite', 'pour la ranger dans « $dossier ».');
+  @override
+  String get essaiErreurFloue => 'À gauche, pour l’écarter.';
+  @override
+  String get essaiErreurNette => 'À droite, pour la garder.';
+  @override
+  String essaiErreurVers(String dossier) => 'À droite, vers « $dossier ».';
+  @override
+  String get dessinFlou => 'Dessin flou de collines';
+  @override
+  String get dessinNet => 'Dessin net de collines';
+  @override
+  String get dessinBateau => 'Dessin d’un bateau en mer';
+  @override
+  String get boutonsCommeGeste =>
+      'Les boutons font la même chose que le geste.';
+  @override
+  String get resterait => 'À gauche, elle resterait où elle est.';
+  @override
+  String get essaiRangerTitre => 'Et pour ranger';
+  @override
+  (String, String) get essaiRangerAide => (
+    'Vous pouvez aussi ranger vos photos.',
+    'Choisissez d’abord un dossier.',
+  );
+  @override
+  List<String> get dossiersDExemple => const ['Vacances', 'Famille'];
+  @override
+  String get essaiFini => 'C’est tout';
+  @override
+  String get rappelListe =>
+      'Les photos écartées attendent dans une liste. Vous la relisez avant de '
+      'supprimer.';
+  @override
+  String get rappelAnnuler => 'Une erreur ? Touchez « Annuler », en haut.';
+  @override
+  String get rappelPasser => 'Vous hésitez ? Touchez « Passer ».';
+  @override
+  String get rappelRanger =>
+      'Pour ranger, ouvrez « Vos photos », puis « Ranger dans un dossier ».';
+  @override
+  String get rappelRangerVerifier =>
+      'Vous vérifiez la liste avant que les photos changent de dossier.';
+  @override
+  String get rangerMesPhotos => 'Ranger mes photos';
+  @override
+  (String, String) conseil(Conseil c) => switch (c) {
+    Conseil.liste => (
+      'Écartée, pas supprimée.',
+      'Elle attend dans une liste que vous relirez.',
+    ),
+    Conseil.semblables => (
+      'Elles se ressemblent.',
+      'Un mot peut dire laquelle est la plus nette. À vous de choisir.',
+    ),
+    Conseil.suggestion => (
+      'Elle ressemble à ce que vous écartez.',
+      'Rien n’est écarté sans vous.',
+    ),
+    Conseil.ranger => (
+      'Des photos à ranger ?',
+      'Choisissez d’abord un dossier.',
+    ),
+  };
+  @override
+  String get commentTrier => 'Comment trier';
+  @override
+  String get commentTrierDetail => 'Le geste à essayer, et les options';
+  @override
+  String get commentTrierAide =>
+      'À gauche, vous écartez. À droite, vous gardez. Pour essayer :';
+  @override
+  String get essaiTrier => 'Trier';
+  @override
+  String get essaiRanger => 'Ranger';
+  @override
+  (String, String) get aideAnnuler => (
+    'Annuler',
+    'En haut du tri. Le dernier choix est défait, puis celui d’avant.',
+  );
+  @override
+  (String, String) get aidePasser =>
+      ('Passer', 'Vous hésitez ? La photo reviendra à la fin.');
+  @override
+  (String, String) get aideSemblables => (
+    'Photos semblables',
+    'Un mot peut dire laquelle est la plus nette. Il ne tient pas compte des '
+        'visages ni des yeux fermés. Vous gardez celles que vous voulez.',
+  );
+  @override
+  (String, String) get aideSuggestions => (
+    'Celle-ci aussi ?',
+    'Quand vous écartez souvent le même genre de photo, les suivantes vous '
+        'sont signalées.',
+  );
+  @override
+  (String, String) get aideVideos => (
+    'Vidéos',
+    'À ajouter quand vous voulez. Les plus lourdes passent d’abord.',
+  );
+  @override
+  (String, String) get aideRanger => (
+    'Ranger dans un dossier',
+    'Dans « Vos photos ». Vous choisissez un dossier, puis la photo y va à '
+        'droite et reste ici à gauche.',
+  );
+  @override
+  (String, String) get aideSupprimer => (
+    'Supprimer',
+    'Vous relisez la liste, puis vous confirmez. La place se libère quand la '
+        'corbeille est vidée.',
+  );
+
+  @override
+  String get ranger => 'Ranger dans un dossier';
+  @override
+  String get rangerDetail => 'Déplacer des photos, sans rien supprimer';
+  @override
+  String get rangerAide =>
+      'Vos photos passent une par une. À droite, la photo ira dans le dossier choisi. À gauche, elle reste où elle est.';
+  @override
+  String get rangerSansPlace =>
+      'Ranger ne libère pas de place : les photos changent seulement de dossier.';
+  @override
+  String get dossierSauvegarde =>
+      'Si Google Photos sauvegarde votre téléphone, vérifiez qu’il sauvegarde '
+      'aussi ce dossier.';
+  @override
+  String deplacementEnCours(int faites, int total) =>
+      'Déplacement : $faites sur $total';
+  @override
+  String get nouveauDossier => 'Nouveau dossier';
+  @override
+  String get nomDuDossier => 'Nom du dossier';
+  @override
+  String get dossierDansImages =>
+      'Il sera créé avec sa première photo, dans « Pictures » sur votre téléphone.';
+  @override
+  String get creerEtCommencer => 'Créer et commencer';
+  @override
+  String defautNom(DefautNom d) => switch (d) {
+    DefautNom.vide => 'Écrivez un nom.',
+    DefautNom.signe => 'Ce nom contient un signe refusé par le téléphone.',
+    DefautNom.existe => 'Ce dossier existe déjà.',
+  };
+  @override
+  String get dossierVide => 'Vide';
+  @override
+  String aDeplacer(int n) => '${nombre(Media.photo, n)} à déplacer';
+  @override
+  String versDossier(String nom) => 'Vers « $nom »';
+  @override
+  String get laisserIci => 'Laisser ici';
+  @override
+  String get deplacer => 'Déplacer';
+  @override
+  String get rienDeplaceSansAccord =>
+      'Rien n’est déplacé tant que vous n’avez pas confirmé.';
+  @override
+  String get toutVuPourDossier => 'Vous avez tout vu';
+  @override
+  String rienAProposer(String nom) =>
+      'Aucune autre photo à proposer pour « $nom ».';
+  @override
+  String get autreDossier => 'Choisir un autre dossier';
+  @override
+  String photosVers(int n, String nom) =>
+      '${nombre(Media.photo, n)} vers « $nom »';
+  @override
+  String get rienADeplacer => 'Rien à déplacer';
+  @override
+  String get verifierRangementAide =>
+      'Une photo n’a rien à y faire ? Touchez « Laisser ici ».';
+  @override
+  String get resteIci => 'Reste ici';
+  @override
+  String laisserIciDu(DateTime d) => 'Laisser ici la photo du ${jour(d)}';
+  @override
+  String deplacerDu(DateTime d) => 'Déplacer finalement la photo du ${jour(d)}';
+  @override
+  String deplacerNombre(int n) => 'Déplacer ${nombre(Media.photo, n)}';
+  @override
+  String get confirmationTelephone =>
+      'Votre téléphone vous demandera de confirmer.';
+  @override
+  String get rienDeplace =>
+      'Aucune photo n’a été déplacée. Votre liste n’a pas changé.';
+  @override
+  String photosDans(int n, String nom) =>
+      '${nombre(Media.photo, n)} dans « $nom »';
+  @override
+  String pasDeplacees(int n) => n > 1
+      ? '$n photos n’ont pas pu être déplacées. Elles restent à leur place.'
+      : 'Une photo n’a pas pu être déplacée. Elle reste à sa place.';
+  @override
+  String continuerAvec(String nom) => 'Continuer avec « $nom »';
+  @override
+  String get terminer => 'Terminer';
+
+  @override
+  String get accueilTitre => 'On garde ou on jette ?';
   @override
   List<String> get accueilTextes => const [
-    'Triez vos photos d’un geste : à gauche, vous supprimez ; à droite, vous '
-        'gardez.',
+    'Pour faire de la place sur votre téléphone, vos photos passent une par '
+        'une. Glissez à gauche pour écarter, à droite pour garder.',
+    'Les photos écartées attendent dans une liste. Vous la relisez avant de '
+        'supprimer.',
     'Vos photos restent sur votre téléphone. Elles ne sont envoyées nulle '
         'part.',
   ];
   @override
-  String get commencer => 'Commencer';
+  String get commencer => 'Montrer mes photos';
   @override
   String refusTitre(Media m) => m == Media.photo
       ? 'Aucune photo à trier pour l’instant'
@@ -129,29 +349,40 @@ class Francais extends Textes {
   String get verifierEtSupprimer => 'Vérifier et supprimer';
 
   @override
-  String questionTitre(TypePhoto type) =>
-      'Vous signaler les ${this.type(type)} à supprimer ?';
+  String questionTitre(TypePhoto type) => type.parComptage
+      ? 'Vous signaler les ${this.type(type)} à supprimer ?'
+      : 'Vous signaler d’autres photos à supprimer ?';
   @override
-  String questionTexte(TypePhoto type, Comptage c) =>
-      'Vous avez écarté ${c.supprimees} ${this.type(type)} sur ${c.total}. '
-      'L’application peut vous signaler les suivantes. Vous déciderez à chaque '
-      'fois.';
+  String questionTexte(TypePhoto type, Comptage c) => !type.parComptage
+      ? 'Après ${c.total} choix, l’application commence à reconnaître les '
+            'photos que vous écartez. Elle peut vous signaler celles qui leur '
+            'ressemblent. Elle se trompera parfois : vous déciderez à chaque '
+            'fois.'
+      : 'Vous avez écarté ${c.supprimees} ${this.type(type)} sur ${c.total}. '
+            'L’application peut vous signaler les suivantes. Vous déciderez à chaque '
+            'fois.';
   @override
   String get questionOui => 'Oui, me les signaler';
   @override
   String get questionNon => 'Non merci';
   @override
-  String get suggestion => 'Suggestion : supprimer.';
+  String get suggestion => 'Celle-ci aussi ?';
   @override
   String suggestionRaison(TypePhoto type, Comptage c) =>
       'Vous avez écarté ${c.supprimees} ${this.type(type)} sur ${c.total}.';
+  @override
+  String suggestionRessemblance(Ressemblance r) => r.ecartees == r.total
+      ? 'Vous avez écarté les ${r.total} photos qui lui ressemblent le plus.'
+      : 'Vous avez écarté ${r.ecartees} des ${r.total} photos qui lui '
+            'ressemblent le plus.';
   @override
   String get corriger => 'Corriger';
 
   @override
   String photosSemblables(int n) => '$n photos semblables';
   @override
-  String get glisserChacune => 'À gauche : supprimer. À droite : garder.';
+  String get glisserChacune =>
+      'Touchez celles à garder. Glisser à gauche écarte.';
   @override
   String get uneParUne => 'Les voir une par une';
   @override
@@ -173,8 +404,6 @@ class Francais extends Textes {
       'Garder $gardees, supprimer $supprimees';
   @override
   String agrandirNumero(int numero) => 'Agrandir la photo $numero';
-  @override
-  String get aSupprimer => 'À supprimer';
   String _remarque(Remarque r) => switch (r) {
     Remarque.plusNette => 'la plus nette',
     Remarque.moinsNette => 'moins nette',
@@ -241,8 +470,8 @@ class Francais extends Textes {
   @override
   String relectureAide(Media m) =>
       'Touchez une ${_un(m)} pour '
-      '${m == Media.video ? 'la lire' : 'l’agrandir'}, la croix pour la '
-      'garder.';
+      '${m == Media.video ? 'la lire' : 'l’agrandir'}, « Garder » pour la '
+      'retirer de la liste.';
   @override
   String get voirLaSuite => 'Voir la suite';
   @override
@@ -433,41 +662,89 @@ class Francais extends Textes {
       n > 0 ? '${nombre(Media.video, n)} à voir' : 'Aucune à voir';
 
   @override
+  String get suggestions => 'Celles-ci aussi ?';
+  @override
+  String get suggestionsDetail => 'Ce que l’application vous propose d’écarter';
+  @override
+  String get suggestionsAide =>
+      'Elles ressemblent à ce que vous écartez. Rien n’est choisi d’avance.';
+  @override
+  String get ecarter => 'Écarter';
+  @override
+  String get ecartee => 'Écartée';
+  @override
+  String rechercheEnCours(int vues, int total) =>
+      'Recherche en cours : $vues photos regardées sur $total. Gardez cet écran '
+      'ouvert.';
+  @override
+  String suggestionsNombre(int n, {required bool encore}) => n == 0
+      ? encore
+            ? 'Aucune suggestion pour l’instant.'
+            : 'Aucune suggestion. Elles viendront avec vos prochains choix.'
+      : n == 1
+      ? '1 suggestion'
+      : '$n suggestions';
+  @override
+  String mettreDansLaListeDu(DateTime d) =>
+      'Mettre dans la liste la photo du ${jour(d)}';
+  @override
+  String sortirDeLaListeDu(DateTime d) =>
+      'Retirer de la liste la photo du ${jour(d)}';
+
+  @override
   String get habitudes => 'Vos habitudes';
   @override
   String get habitudesDetail => 'Ce que l’application a retenu de vos choix';
   @override
   String get habitudesAide =>
-      'L’application compte vos choix par type de photo, sur ce téléphone '
-      'seulement. Elle ne reconnaît que les captures d’écran pour l’instant. '
-      'Écarter une photo, c’est la mettre dans la liste à supprimer. Les choix '
-      'faits dans un groupe de photos semblables ne comptent pas.';
+      'L’application apprend de vos choix, sur ce téléphone seulement.';
+  @override
+  String get ceQuiCompte => 'Ce qui compte, ce qui ne compte pas';
+  @override
+  String get ceQuiCompteTexte =>
+      'Écarter une photo, c’est la mettre dans la liste à supprimer. Les '
+      'captures d’écran sont comptées. Les autres photos sont comparées à '
+      'celles que vous avez écartées ou gardées. Les choix faits dans un '
+      'groupe de photos semblables ou dans « Celles-ci aussi ? » ne comptent '
+      'pas.';
   @override
   String type(TypePhoto type) => switch (type) {
     TypePhoto.capture => 'captures d’écran',
     TypePhoto.autre => 'autres photos',
   };
   @override
-  String get signaler => 'Me signaler celles à supprimer';
+  String get signaler => 'Me les signaler';
   @override
-  String get aucunChoix => 'Aucun choix pour l’instant.';
+  String get nePlusSignaler => 'Ne plus me les signaler';
   @override
-  String choixFaits(Comptage c) =>
-      'Écartées : ${c.supprimees}. Gardées : ${c.gardees}.';
+  String ecartees(int n) => n > 1 ? 'écartées' : 'écartée';
+  @override
+  String gardees(int n) => n > 1 ? 'gardées' : 'gardée';
   @override
   String encoreDesChoix(int n) =>
       'Encore $n choix avant de pouvoir vous les signaler.';
   @override
   String get choixVarient => 'Vos choix varient, donc pas de suggestion.';
   @override
+  String get pasEncoreSur =>
+      'L’application compare ses prévisions à vos choix. Elle n’est pas encore '
+      'assez sûre pour vous signaler des photos.';
+  @override
+  String get imagesIllisibles =>
+      'L’analyse des images ne fonctionne pas sur ce téléphone.';
+  @override
   String get suggestionsPossibles => 'Suggestions possibles, si vous voulez.';
   @override
-  String get suggestionsActives =>
-      'Suggestions actives, sauf pour les favoris, les captures de moins de 30 '
-      'jours et celles avec un code QR ou un code-barres, comme un billet.';
+  String suggestionsActives(TypePhoto type) => !type.parComptage
+      ? 'Suggestions actives, sauf pour les favoris, les photos où '
+            'l’application voit un visage et celles avec un code QR ou un '
+            'code-barres. Un visage petit ou de profil peut lui échapper.'
+      : 'Suggestions actives, sauf pour les favoris, les captures de moins de 30 '
+            'jours et celles avec un code QR ou un code-barres, comme un billet.';
   @override
-  String get suggestionsEnPause =>
-      'Vous en gardez de plus en plus : suggestions en pause.';
+  String suggestionsEnPause(TypePhoto type) => !type.parComptage
+      ? 'L’application n’est plus assez sûre d’elle : suggestions en pause.'
+      : 'Vous en gardez de plus en plus : suggestions en pause.';
   @override
   String get suggestionsCoupees => 'Vous avez coupé ces suggestions.';
   @override
@@ -531,6 +808,20 @@ class Francais extends Textes {
   @override
   String get confidentialiteDetail => 'Ce que l’application lit et garde';
   @override
+  String get licences => 'Licences';
+  @override
+  String get licencesDetail => 'Ce que l’application doit à d’autres';
+  @override
+  String get licencesAide =>
+      'L’application contient des modèles, une police et des bibliothèques faits par d’autres. Voici leurs licences, en anglais.';
+  @override
+  String get licencesModeles => 'Modèles d’image';
+  @override
+  String get licencesAutres => 'Autres bibliothèques';
+  @override
+  String get licencesAutresDetail =>
+      'Flutter et les bibliothèques de l’application';
+  @override
   List<Partie> get politique => const [
     (
       'En bref',
@@ -554,10 +845,15 @@ class Francais extends Textes {
         'Elle lit la date, les dimensions, le poids, le dossier et la marque '
             '« favori », ainsi que la durée des vidéos.',
         'Les photos sont analysées sur le téléphone pour rapprocher celles qui '
-            'se ressemblent, comparer leur netteté et leur luminosité, et '
-            'repérer un code QR ou un code-barres sur une '
-            'capture d’écran. L’application retient si la capture montre un '
-            'code, jamais ce qu’il contient. Les vidéos ne sont pas analysées.',
+            'se ressemblent et comparer leur netteté et leur luminosité, '
+            'reconnaître celles qui ressemblent aux photos que '
+            'vous écartez, et repérer un code QR ou un code-barres. '
+            'L’application retient si une photo montre un code, jamais ce qu’il '
+            'contient. Les vidéos ne sont pas analysées.',
+        'Sauf pour les captures d’écran, elle regarde aussi s’il y a un visage, '
+            'pour ne pas vous proposer de supprimer cette photo. Un visage '
+            'petit ou de profil peut lui échapper. Elle ne reconnaît pas les personnes et ne '
+            'compare pas les visages.',
         'Elle ne demande pas la position enregistrée dans vos photos.',
       ],
     ),
@@ -565,9 +861,11 @@ class Francais extends Textes {
       'Ce qu’elle garde sur votre téléphone',
       [
         'Vos choix, avec l’identifiant, la date et les dimensions de chaque '
-            'photo ou vidéo ; ce qu’elle a retenu de vos habitudes ; les photos '
+            'photo ou vidéo ; ce qu’elle a retenu de vos habitudes ; pour les '
+            'photos analysées, un résumé de 64 nombres, trop court pour revoir '
+            'l’image, et la présence ou non d’un visage ; les photos '
             'semblables que vous avez triées ensemble ; la liste de ce qu’elle '
-            'a mis à la corbeille ; les vidéos qu’elle n’a pas pu lire ; votre réponse sur l’ajout des vidéos ; la langue choisie.',
+            'a mis à la corbeille ; si l’analyse des images marche sur ce téléphone ; les vidéos qu’elle n’a pas pu lire ; votre réponse sur l’ajout des vidéos ; la langue choisie ; les conseils déjà montrés ; pour chaque dossier où vous rangez, son nom et les photos à y déplacer ou à laisser à leur place.',
         'Des aperçus temporaires, effacés à l’ouverture de l’application et '
             'après une suppression définitive.',
         'Tout cela se trouve dans l’espace privé de l’application, sans être '
@@ -583,18 +881,22 @@ class Francais extends Textes {
       'Durée et effacement',
       [
         'Quand une photo ou une vidéo a disparu du téléphone depuis 90 jours, '
-            'ses choix ne permettent plus de l’identifier. Si l’application '
+            'ses choix ne sont plus liés à elle : ni son identifiant, ni sa '
+            'date, ni ses dimensions. Le résumé de son image peut rester dans '
+            'ce que l’application a appris, avec les 1 000 derniers choix au '
+            'plus. Si l’application '
             'l’a mise à la corbeille, comptez environ cinq mois après ce '
             'moment. Le nettoyage se fait à l’ouverture de l’application. '
             'Restent des totaux '
             'et l’heure approximative des suppressions. Avec un accès limité à '
             'certaines photos, ce délai ne court pas.',
         '« Tout oublier », dans « Vos habitudes », efface ce que l’application '
-            'a appris. Restent vos choix, les photos semblables que vous '
+            'a appris. Restent vos choix, y compris de rangement, les photos semblables que vous '
             'avez triées ensemble, la liste de la corbeille, les vidéos '
-            'impossibles à lire, l’heure '
+            'impossibles à lire, si l’analyse des images marche sur ce '
+            'téléphone, l’heure '
             'approximative des suppressions, votre réponse sur l’ajout des '
-            'vidéos et la langue choisie.',
+            'vidéos, la langue choisie et les conseils déjà montrés.',
         'Pour tout effacer, désinstallez l’application ou effacez ses données '
             'dans les réglages d’Android. Vos photos et vos vidéos ne sont pas '
             'touchées.',
@@ -607,6 +909,8 @@ class Francais extends Textes {
             'photo ou une vidéo va d’abord dans la corbeille du téléphone. Une '
             'suppression définitive demande une action séparée et ne peut pas '
             'être annulée.',
+        'Si vous rangez des photos, elles changent de dossier seulement après '
+            'votre confirmation dans la fenêtre d’Android.',
         'Si Google Photos ou un autre service sauvegarde votre galerie, une '
             'suppression sur le téléphone peut aussi retirer la copie de ce '
             'service. L’application ne contrôle pas ce comportement.',

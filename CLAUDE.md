@@ -18,13 +18,13 @@ Rien n'est supprimé sans relecture ni confirmation du téléphone.
 | Chemin | Contenu |
 |---|---|
 | `README.md` | Présentation et liens vers les documents |
-| `application/` | **Prototype** Android en Flutter, version 0.3.8, photos et vidéos ; carte du code et règles de sûreté dans `application/README.md` |
-| `securite/rapport-securite.md` | Défauts (1), risques supposés (2), points contrôlés (3), contrôle avant distribution (4), vidéos (5), version 0.3.2 (6), Google Play (7), mesures du lecteur vidéo (8) |
+| `application/` | **Prototype** Android en Flutter, version 0.3.12, photos et vidéos ; carte du code et règles de sûreté dans `application/README.md` |
+| `securite/rapport-securite.md` | Défauts (1), risques supposés (2), points contrôlés (3), contrôle avant distribution (4), vidéos (5), version 0.3.2 (6), Google Play (7), mesures du lecteur vidéo (8), version 0.3.9 et IA (9), version 0.3.11 (10) |
 | `securite/signature.md` | Sauvegarder, redéclarer ou changer la clé de publication, hors du dépôt |
 | `securite/envoyer-sur-google-play.md` | Marche à suivre pour le porteur du projet : clé, compilation, envoi, avec `google-play.ps1` |
 | `securite/verifier_apk.sh` | Contrôle d'un APK avant distribution : autorisations, réglages, signature |
 | `ingenieur/architecture.md` | Contraintes des systèmes (2), technologie (3), structure (4), apprentissage (5), étapes (6) |
-| `ingenieur/simulation/` | Simulations de l'apprentissage et des doublons sur données synthétiques, mesures du flou et de la ressemblance |
+| `ingenieur/simulation/` | Simulations de l'apprentissage et des doublons sur données synthétiques, mesures du flou et de la ressemblance ; `mesure_gouts.dart` mesure le code de l'application |
 | `design/fiche-design.md` | Parcours (2), calcul de la place (3), suggestions (4), identité visuelle (5), vidéos (5 bis), photos semblables (5 ter), rangement dans un dossier (5 quater), tutoriel (5 quinquies), règles de développement (6), à reprendre par l'ingénieur (9) |
 | `design/maquette/` | Maquette `index.html`, images et leurs crédits ; icônes dans `design/icones/` |
 | `design/google-play/` | Images de la fiche Google Play ; prêtes dans `pret/` |
@@ -40,9 +40,10 @@ Rien n'est supprimé sans relecture ni confirmation du téléphone.
 | `critique/critique-v3-marche.md` | Marketing face au marché (2, 3) ; `test-public-simule.md` : maquette v4, six profils simulés |
 | `critique/critique-v2.md` | Points techniques à régler avant les suggestions (2) ; `critique-v1.md` : historique |
 | `critique/verifications/` | Scripts qui contrôlent les simulations, les données des stores et la sûreté du prototype |
+| `anti-ia/regles.md` | **À lire avant de changer un écran, un texte ou une image** : apparence (2), textes (3), contrôle (4), reste à faire (5) ; `fiche-store.md` : fiche réécrite, à valider |
 | `candide/` | Regard neuf sur la maquette (`retour-candide.md`), la fiche de store (`retour-fiche-store.md`), les vidéos (`retour-videos.md`) et essais simulés (`retour-essais-maquette.md`) |
 
-Les numéros renvoient aux sections `## N.` des documents. État : version 0.3.8, français et anglais, dans `main`, nom provisoire Photolège, pas encore validée sur un vrai téléphone. Le développement continue sur la branche `ingenieur`.
+Les numéros renvoient aux sections `## N.` des documents. État : version 0.3.12, français et anglais, dans `main`, nom provisoire Photolège, pas encore validée sur un vrai téléphone. Le développement continue sur la branche `ingenieur`.
 
 ## Économiser les tokens
 
@@ -56,7 +57,7 @@ Les numéros renvoient aux sections `## N.` des documents. État : version 0.3.8
 
 ## Règles de travail
 
-- Une branche et un worktree par agent : `candide`, `ingenieur`, `marketing`, `design`, `critique`.
+- Une branche et un worktree par agent : `candide`, `ingenieur`, `marketing`, `design`, `critique`, `anti-ia`.
 - Ne pas toucher aux worktrees des autres agents. Seul le manager fusionne dans `main`, sans `--force`.
 - Le dépôt est public : aucun e-mail, nom réel, chemin personnel, secret ou photo privée, y compris dans les commits.
 - **Clé de signature : aucun agent ne la crée, ni ne lit ou n'affiche `key.properties` ou un fichier `.jks`.** Seul le porteur du projet s'en occupe.
