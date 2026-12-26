@@ -508,6 +508,8 @@ void main() {
     await images(t);
     await t.tap(find.byTooltip('Vos photos'));
     await images(t);
+    await t.scrollUntilVisible(find.text('Confidentialité'), 100);
+    await t.pumpAndSettle();
     await t.tap(find.text('Confidentialité'));
     await images(t);
     expect(

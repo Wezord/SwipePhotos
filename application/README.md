@@ -9,6 +9,7 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 | `lib/tri.dart` | Tout l'état : paquet en cours, liste d'attente, annulation, suppression |
 | `lib/apprentissage.dart` | Suggestions : comptages, question, ordre du paquet. Dart pur, ne supprime rien |
 | `lib/gouts.dart` | Ressemblance avec les photos écartées : apprend à chaque choix, ne se prononce qu'après avoir fait ses preuves. Dart pur |
+| `lib/essai_ia.dart` | Si l'application s'est fermée pendant le chargement des modèles, elle s'ouvre sans eux |
 | `lib/vision.dart` | Modèles d'image, sur un autre fil : résumé de 64 nombres et présence d'un visage |
 | `assets/ia/` | Les modèles, livrés avec l'application ; origine et licences dans `assets/CREDITS.md` |
 | `lib/codes.dart` | Repère codes QR et codes-barres sur une image. Dans le doute, répond oui |
@@ -19,13 +20,14 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 | `android/…/SansMesures.kt` | Cache au lecteur de vidéos le service de mesures d'Android |
 | `lib/videos.dart` | Ajout des vidéos : quand le proposer, réponse retenue, second `Tri` à part |
 | `lib/rangement.dart` | Ranger dans un dossier, à côté du tri : choix par dossier, déplacement après la confirmation d'Android |
+| `lib/conseils.dart` | Quatre phrases montrées une seule fois pendant le tri, à la place de la barre du bas |
 | `lib/lecteur.dart` | Lecteur de vidéo plein écran, son coupé au départ |
 | `lib/memoire.dart` | Choix et habitudes gardés entre deux ouvertures |
 | `lib/carte.dart` | Le geste, la carte qui part, les marques du geste |
 | `lib/symbole.dart` | La photo dans la corbeille, la coche et la croix |
 | `lib/image_photo.dart` | Image d'une photo et plein écran |
 | `lib/case_photo.dart` | Case d'une grille, et « a-t-on tout vu ? » |
-| `lib/ecrans/` | Accueil, tri, suggestions de toute la galerie, rangement (`ranger.dart`), relecture et bilan, corbeille, vos photos ou vidéos, habitudes, groupe, ajout des vidéos, confidentialité, licences, langue |
+| `lib/ecrans/` | Accueil, tri, suggestions de toute la galerie, rangement (`ranger.dart`), essai du geste et « Comment trier » (`comment_trier.dart`), relecture et bilan, corbeille, vos photos ou vidéos, habitudes, groupe, ajout des vidéos, confidentialité, licences, langue |
 | `lib/langue.dart` | Langue choisie, gardée sur le téléphone ; sans choix, celle du téléphone |
 | `lib/langues/` | Tous les textes, une classe par langue. **Ajouter une langue** : copier `anglais.dart`, la traduire, la nommer dans `langues` (`textes.dart`). Aucune phrase dans les écrans ; les textes sur la suppression gardent exactement le même sens |
 | `test/tri_test.dart` | Sûreté de la suppression et parcours, avec une fausse galerie |
@@ -59,6 +61,7 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 20. Hors captures, une photo n'est suggérée que si l'apprentissage a fait ses preuves sur les choix passés, si la personne a dit oui, et si au moins 5 des 8 photos triées les plus ressemblantes ont été écartées. Jamais un favori, ni une photo où l'un des deux modèles voit un visage. Photo pas encore regardée, ou modèle en panne : pas de suggestion.
 21. L'écran « Celles-ci aussi ? » (`suggestions.dart`) ne coche rien. Ses choix vont dans la liste à vérifier et n'apprennent rien.
 22. « Ranger » ne supprime rien et ne compte pas dans les habitudes. Rien ne change de dossier avant la confirmation d'Android ; ensuite, seules les photos relues dans le bon dossier sont dites déplacées. Android n'accepte des images que sous `DCIM` et `Pictures`.
+23. L'essai du geste n'utilise que des dessins : ni galerie, ni habitudes, ni compteurs. « Comment trier » ne cite que des options qui existent.
 
 ## Lancer
 
