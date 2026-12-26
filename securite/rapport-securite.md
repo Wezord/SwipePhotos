@@ -107,3 +107,26 @@ Contrôle du 24 décembre 2026 : commit `cf5c195`, d'après le code compilé de 
 - **Ce qui reste (hors de l'application)** : Android tient ses propres statistiques sur ses décodeurs vidéo et audio, pour toutes les applications. Son code public les transmet à son service interne de statistiques. Google peut probablement en recueillir si le partage de diagnostic est activé (supposé). Aucune application ne peut le couper.
 - **Texte** : « L'application n'envoie rien, ni à nous ni à d'autres » est exact. Ne pas écrire que « Google ne reçoit aucune mesure ».
 - **Limite du test automatique** : il vérifie le texte du code, pas la coupure réelle. Après chaque mise à jour de `video_player`, faire le contrôle décrit dans `application/README.md`.
+
+## 9. Version 0.3.9 : analyse des photos par IA
+
+Contrôle du 26 décembre 2026 : commit `19f1242` comparé à `5800d6d`, avec l'APK compilé par l'ingénieur. **Fusion approuvée avec la correction ci-dessous.** L'APK contrôlé ne la contient pas : il faut le recompiler. Aucun essai sur téléphone pendant ce contrôle.
+
+**Défaut confirmé et corrigé (moyen)**
+- Quand toutes les photos étaient triées, « Tout oublier » laissait les résumés d'images dans le téléphone. Ceux des photos disparues y restaient aussi, avec date, dimensions et présence d'un visage. La politique de confidentialité disait donc faux. Les fichiers sont maintenant réécrits dans ces deux cas. Deux tests échouaient avant la correction ; les 209 tests passent après.
+
+**À faire avant de distribuer (confirmé, licences)**
+- L'application n'affiche aucune licence. Celle de `flutter_litert` est dans l'APK, mais il y manque les avis des composants de LiteRT (`THIRD_PARTY_NOTICE.txt`, 2 Mo), la mention des modèles (`CREDITS.md`) et le texte lisible des licences. Ajouter un écran « Licences » qui les contient.
+
+**Points contrôlés et bons**
+- **Internet** : aucune autorisation d'accès, liste des autorisations inchangée. Aucun nouveau composant ouvert aux autres applications.
+- **Modèles** : les trois fichiers sont identiques à ceux de Google (SHA-256), dans le dépôt et dans l'APK. Apache 2.0 est écrit dans les fiches des deux modèles de visage et dans le fichier du modèle d'image.
+- **Usage permis** : les fiches des modèles de visage excluent la surveillance et la reconnaissance d'identité. L'application cherche seulement si un visage est présent, sans savoir de qui.
+- **Bibliothèques** : `libLiteRt.so` (arm64) est identique à celle publiée par Google. Aucune faille connue dans la base OSV pour les 72 bibliothèques Dart, LiteRT 2.4.1 et Media3 1.9.2.
+- **Stockage** : 64 nombres et la présence d'un visage par photo, dans le dossier privé de l'application, hors sauvegarde. Aucune image gardée.
+- **Politique de confidentialité** : les textes français et anglais correspondent au code corrigé.
+
+**Risques supposés (faibles)**
+- La compilation télécharge LiteRT depuis Google sans vérifier son empreinte. Avant une distribution, comparer `libLiteRt.so` à celle du fichier officiel.
+- Un résumé ne permet pas de revoir la photo, mais peut trahir son genre de sujet à qui accède aux données privées de l'application.
+- Un choix de plus de 90 jours garde le résumé de l'image sans lien avec la photo. La politique le dit.

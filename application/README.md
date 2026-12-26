@@ -88,7 +88,7 @@ Vidéos : accord accordé en silence si les photos le sont déjà, accès partie
 
 - Temps d'ouverture avec beaucoup de vidéos lourdes : au plus deux secondes d'attente pour les poids manquants, après leur lecture d'un coup.
 - Lecture de vraies vidéos : 4K, HDR, longues, avec le son.
-- **Modèles d'image : jamais essayés sur Android, ni compilés pour lui.** Vérifier qu'ils s'ouvrent (sinon « Vos habitudes » dit que l'analyse ne fonctionne pas), le temps par photo, la batterie et le poids de l'APK.
+- **Modèles d'image : compilés pour Android, mais jamais essayés sur un téléphone.** Vérifier qu'ils s'ouvrent (sinon « Vos habitudes » dit que l'analyse ne fonctionne pas), le temps par photo, la batterie et le poids de l'APK.
 - Android 11 à 15, accès partiel, grande galerie réelle.
 - Noms des dossiers de captures selon les marques.
 - Effet sur Google Photos quand la sauvegarde est active : l'émulateur n'a pas de compte Google.
