@@ -119,6 +119,7 @@ class FausseGalerie implements Galerie {
   @override
   Future<List<Photo>> photos() async {
     await attente?.future;
+    if (galerieIllisible) throw StateError('galerie');
     return [...contenu];
   }
 
@@ -213,6 +214,7 @@ class FausseGalerie implements Galerie {
 
   final deplacements = <(String, List<String>)>[];
   Set<String> partiesAvantLaPanne = {};
+  bool galerieIllisible = false;
   int nouveauxEssais = 0;
   @override
   Future<void> reessayerModeles() async => nouveauxEssais++;

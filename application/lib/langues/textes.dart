@@ -127,6 +127,7 @@ abstract class Textes {
   String deplacerNombre(int n);
   String get confirmationTelephone;
   String get rienDeplace;
+  String get deplacementIncertain;
   String photosDans(int n, String nom);
   String pasDeplacees(int n);
   String continuerAvec(String nom);

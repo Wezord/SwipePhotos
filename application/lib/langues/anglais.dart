@@ -249,6 +249,9 @@ class Anglais extends Textes {
   @override
   String get confirmationTelephone => 'Your phone will ask you to confirm.';
   @override
+  String get deplacementIncertain =>
+      'Some photos may have changed folders. Reopen the app to check.';
+  @override
   String get rienDeplace => 'No photos were moved. Your list has not changed.';
   @override
   String photosDans(int n, String nom) => '${nombre(Media.photo, n)} in “$nom”';

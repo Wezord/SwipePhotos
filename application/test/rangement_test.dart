@@ -113,6 +113,39 @@ void main() {
     expect(ids(rangement.liste(vacances)), ['1']);
   });
 
+  test('fermée pendant un déplacement : le choix fait est oublié', () async {
+    for (final p in rangement.aVoir(vacances).take(2)) {
+      rangement.choisir(vacances, p, deplacer: true);
+    }
+    await pumpEventQueue();
+    galerie.contenu = [
+      for (final p in galerie.contenu) p.id == '0' ? range(p, vacances) : p,
+    ];
+    await ouvrir();
+    await pumpEventQueue();
+    final [reste] = rangement.liste(vacances);
+    expect(reste.id, '1');
+    expect(memoire.rangement, {
+      vacances: {reste.empreinte: true},
+    });
+  });
+
+  test('panne, puis galerie illisible : rien n’est affirmé', () async {
+    rangement.choisir(
+      vacances,
+      rangement.aVoir(vacances).first,
+      deplacer: true,
+    );
+    galerie
+      ..plante = true
+      ..galerieIllisible = true;
+    expect(
+      await rangement.deplacer(vacances, rangement.liste(vacances)),
+      isEmpty,
+    );
+    expect(rangement.incertain, isTrue);
+  });
+
   test('une photo que le téléphone refuse reste dans la liste', () async {
     for (final p in rangement.aVoir(vacances).take(2)) {
       rangement.choisir(vacances, p, deplacer: true);

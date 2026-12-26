@@ -262,6 +262,10 @@ class Francais extends Textes {
   String get confirmationTelephone =>
       'Votre téléphone vous demandera de confirmer.';
   @override
+  String get deplacementIncertain =>
+      'Des photos ont peut-être changé de dossier. Rouvrez l’application pour '
+      'le vérifier.';
+  @override
   String get rienDeplace =>
       'Aucune photo n’a été déplacée. Votre liste n’a pas changé.';
   @override

@@ -41,6 +41,10 @@ class Rangement extends ChangeNotifier {
 
   /// Combien sont traitées sur combien, une fois l'accord donné.
   ({int faites, int total})? avance;
+
+  /// Le dernier déplacement s'est arrêté sur une erreur et la galerie n'a pas pu
+  /// être relue : ne rien affirmer.
+  bool incertain = false;
   bool _ferme = false;
 
   @override
@@ -166,6 +170,7 @@ class Rangement extends ChangeNotifier {
   Future<List<Photo>> deplacer(String chemin, List<Photo> photos) async {
     if (occupe || tri.occupe) return const [];
     occupe = true;
+    incertain = false;
     notifyListeners();
     var faites = <Photo>[];
     var erreur = false;
@@ -195,11 +200,14 @@ class Rangement extends ChangeNotifier {
     if (erreur) {
       // Certaines ont pu partir avant l'erreur : seule la galerie le dit.
       await tri.relire();
-      final dedans = {
-        for (final p in tri.toutes)
-          if (p.dossier == chemin) p.id,
-      };
-      faites = photos.where((p) => dedans.contains(p.id)).toList();
+      incertain = tri.etat != Etat.pret;
+      if (!incertain) {
+        final dedans = {
+          for (final p in tri.toutes)
+            if (p.dossier == chemin) p.id,
+        };
+        faites = photos.where((p) => dedans.contains(p.id)).toList();
+      }
     }
     if (faites.isNotEmpty) {
       for (final p in faites) {

@@ -752,6 +752,18 @@ class Tri extends ChangeNotifier {
     }
   }
 
+  /// Une photo arrivée dans son dossier n'a plus de choix à y garder, même si
+  /// l'application a été fermée avant de le noter.
+  void _oublierDejaRangees() {
+    var change = false;
+    for (final p in toutes) {
+      if (rangements[p.dossier]?.remove(p.empreinte) != null) change = true;
+    }
+    if (!change) return;
+    rangements.removeWhere((_, choix) => choix.isEmpty);
+    ecrireRangements();
+  }
+
   /// Les écritures se suivent, le dernier état en dernier.
   void ecrireRangements() {
     final etat = {
@@ -1209,6 +1221,7 @@ class Tri extends ChangeNotifier {
       });
       await _lireCorbeille(corbeille);
       _memoireLue = true;
+      _oublierDejaRangees();
       _oublierDisparues();
       _reste = [
         for (final p in photos)

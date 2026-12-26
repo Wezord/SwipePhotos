@@ -475,9 +475,15 @@ class _EcranVerifierRangementState extends State<EcranVerifierRangement> {
     if (!mounted) return;
     if (faites.isEmpty) {
       setState(() => _enCours = null);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(Textes.de(context).rienDeplace)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _rangement.incertain
+                ? Textes.de(context).deplacementIncertain
+                : Textes.de(context).rienDeplace,
+          ),
+        ),
+      );
       return;
     }
     await Navigator.of(context).pushReplacement(
