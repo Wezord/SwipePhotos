@@ -102,6 +102,9 @@ ThemeData theme(Brightness luminosite) {
       style: FilledButton.styleFrom(
         backgroundColor: accent,
         foregroundColor: surAccent,
+        // Un bouton en attente porte un compteur : il doit rester lisible.
+        disabledBackgroundColor: neutre,
+        disabledForegroundColor: doux,
         minimumSize: const Size.fromHeight(54),
         shape: forme,
         textStyle: texteBouton,

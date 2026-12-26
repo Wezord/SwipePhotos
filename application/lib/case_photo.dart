@@ -55,6 +55,8 @@ class CasePhoto extends StatelessWidget {
   static final _style = IconButton.styleFrom(
     backgroundColor: Colors.white,
     foregroundColor: const Color(0xFF17181A),
+    disabledBackgroundColor: Colors.white,
+    disabledForegroundColor: const Color(0xFF595D63),
     minimumSize: const Size(48, 48),
   );
 
