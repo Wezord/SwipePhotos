@@ -162,7 +162,8 @@ class Francais extends Textes {
   @override
   String photosSemblables(int n) => '$n photos semblables';
   @override
-  String get glisserChacune => 'Touchez celles à garder, ou glissez-les';
+  String get glisserChacune =>
+      'Touchez celles à garder. Glisser à gauche écarte.';
   @override
   String get uneParUne => 'Les voir une par une';
   @override
@@ -485,7 +486,8 @@ class Francais extends Textes {
       'Écarter une photo, c’est la mettre dans la liste à supprimer. Les '
       'captures d’écran sont comptées. Les autres photos sont comparées à '
       'celles que vous avez écartées ou gardées. Les choix faits dans un '
-      'groupe de photos semblables ne comptent pas.';
+      'groupe de photos semblables ou dans « Celles-ci aussi ? » ne comptent '
+      'pas.';
   @override
   String type(TypePhoto type) => switch (type) {
     TypePhoto.capture => 'captures d’écran',
@@ -644,7 +646,7 @@ class Francais extends Textes {
             'photos analysées, un résumé de 64 nombres, trop court pour revoir '
             'l’image, et la présence ou non d’un visage ; les photos '
             'semblables que vous avez triées ensemble ; la liste de ce qu’elle '
-            'a mis à la corbeille ; les vidéos qu’elle n’a pas pu lire ; votre réponse sur l’ajout des vidéos ; la langue choisie.',
+            'a mis à la corbeille ; si l’analyse des images marche sur ce téléphone ; les vidéos qu’elle n’a pas pu lire ; votre réponse sur l’ajout des vidéos ; la langue choisie.',
         'Des aperçus temporaires, effacés à l’ouverture de l’application et '
             'après une suppression définitive.',
         'Tout cela se trouve dans l’espace privé de l’application, sans être '
@@ -672,7 +674,8 @@ class Francais extends Textes {
         '« Tout oublier », dans « Vos habitudes », efface ce que l’application '
             'a appris. Restent vos choix, les photos semblables que vous '
             'avez triées ensemble, la liste de la corbeille, les vidéos '
-            'impossibles à lire, l’heure '
+            'impossibles à lire, si l’analyse des images marche sur ce '
+            'téléphone, l’heure '
             'approximative des suppressions, votre réponse sur l’ajout des '
             'vidéos et la langue choisie.',
         'Pour tout effacer, désinstallez l’application ou effacez ses données '

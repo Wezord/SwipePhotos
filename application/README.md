@@ -9,6 +9,7 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 | `lib/tri.dart` | Tout l'état : paquet en cours, liste d'attente, annulation, suppression |
 | `lib/apprentissage.dart` | Suggestions : comptages, question, ordre du paquet. Dart pur, ne supprime rien |
 | `lib/gouts.dart` | Ressemblance avec les photos écartées : apprend à chaque choix, ne se prononce qu'après avoir fait ses preuves. Dart pur |
+| `lib/essai_ia.dart` | Si l'application s'est fermée pendant le chargement des modèles, elle s'ouvre sans eux |
 | `lib/vision.dart` | Modèles d'image, sur un autre fil : résumé de 64 nombres et présence d'un visage |
 | `assets/ia/` | Les modèles, livrés avec l'application ; origine et licences dans `assets/CREDITS.md` |
 | `lib/codes.dart` | Repère codes QR et codes-barres sur une image. Dans le doute, répond oui |

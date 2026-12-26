@@ -155,7 +155,8 @@ class Anglais extends Textes {
   @override
   String photosSemblables(int n) => '$n similar photos';
   @override
-  String get glisserChacune => 'Tap the ones to keep, or swipe them';
+  String get glisserChacune =>
+      'Tap the ones to keep. Swiping left marks for deletion.';
   @override
   String get uneParUne => 'See them one by one';
   @override
@@ -469,7 +470,7 @@ class Anglais extends Textes {
       'Marking a photo for deletion puts it in the list to delete. '
       'Screenshots are counted. Other photos are compared with the ones you '
       'marked for deletion or kept. Choices made in a group of similar photos '
-      'don’t count.';
+      'or in “These too?” don’t count.';
   @override
   String type(TypePhoto type) => switch (type) {
     TypePhoto.capture => 'screenshots',
@@ -621,7 +622,7 @@ class Anglais extends Textes {
             'photos, a summary of 64 numbers, too short to see the picture '
             'again, and whether there is a face; the similar '
             'photos you sorted together; the list of what it moved to the '
-            'trash; the videos it could not play; your answer about adding '
+            'trash; whether image analysis works on this phone; the videos it could not play; your answer about adding '
             'videos; the language you chose.',
         'Temporary previews, erased when the app opens and after a permanent '
             'deletion.',
@@ -647,7 +648,8 @@ class Anglais extends Textes {
         '“Forget everything”, in “Your habits”, erases what the app has '
             'learned. What remains: your choices, the similar photos you '
             'sorted together, the trash list, the videos that can’t be '
-            'played, the approximate time of deletions, your answer about '
+            'played, whether image analysis works on this phone, the '
+            'approximate time of deletions, your answer about '
             'adding videos and the language you chose.',
         'To erase everything, uninstall the app or clear its data in Android '
             'settings. Your photos and videos are not affected.',

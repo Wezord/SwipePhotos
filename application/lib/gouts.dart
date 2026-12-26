@@ -177,8 +177,15 @@ class Gouts {
     return _sigmoide(z);
   }
 
+  /// Les avis déjà calculés, jusqu'au prochain choix qui apprend quelque chose :
+  /// une grande galerie en demande des milliers à chaque appui.
+  final _avis = Map<Regard, (Ressemblance?,)>.identity();
+
   /// La raison de suggérer cette photo, ou nul s'il ne faut pas la suggérer.
-  Ressemblance? avis(Regard regard) {
+  Ressemblance? avis(Regard regard) =>
+      (_avis[regard] ??= (_calculerAvis(regard),)).$1;
+
+  Ressemblance? _calculerAvis(Regard regard) {
     final seuil = _seuil;
     if (seuil == null || regard.visage) return null;
     final note = prevoir(regard);
@@ -233,6 +240,7 @@ class Gouts {
 
   void _prouver() {
     _version++;
+    _avis.clear();
     _seuil = null;
     final notees = [
       for (final e in _exemples.values)

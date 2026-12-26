@@ -7,6 +7,7 @@ import 'package:photo_manager/photo_manager.dart';
 
 import 'apprentissage.dart';
 import 'codes.dart' as codes;
+import 'essai_ia.dart';
 import 'gouts.dart';
 import 'semblables.dart';
 import 'vision.dart';
@@ -367,12 +368,13 @@ class GalerieTelephone implements Galerie {
 
   /// Ouverts à la première photo regardée, puis gardés.
   late final Future<Vision> _vision = Vision.ouvrir();
+  late final _essai = EssaiIa.telephone();
 
   @override
-  Future<Regard> regard(Photo photo) async {
+  Future<Regard> regard(Photo photo) => _essai.tenter(() async {
     final (largeur, hauteur, rgba) = await _pixels(photo, 512);
     return (await _vision).regarder(largeur, hauteur, rgba);
-  }
+  });
 
   static Signature _resumer(_Pixels i) =>
       Signature.depuisRgba(i.$1, i.$2, i.$3);
