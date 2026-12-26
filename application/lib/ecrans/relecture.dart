@@ -213,11 +213,11 @@ class _EcranRelectureState extends State<EcranRelecture> {
       photo: photo,
       active: !tri.occupe,
       entouree: !supprimer,
-      icone: Marque(
-        supprimer: supprimer,
-        couleur: supprimer ? encreClaire : bleu,
-        fond: Colors.white,
-      ),
+      partira: supprimer,
+      icone: supprimer
+          ? null
+          : const Marque(supprimer: false, couleur: bleu, fond: Colors.white),
+      mot: supprimer ? t.garder : majuscule(t.gardees(1)),
       action: supprimer
           ? t.garderDu(tri.media, photo.date)
           : t.supprimerDu(tri.media, photo.date),

@@ -4,6 +4,7 @@ import 'apparence.dart';
 import 'galerie.dart';
 import 'image_photo.dart';
 import 'langues/textes.dart';
+import 'symbole.dart';
 
 const grillePhotos = SliverGridDelegateWithFixedCrossAxisCount(
   crossAxisCount: 2,
@@ -18,7 +19,7 @@ class CasePhoto extends StatelessWidget {
     super.key,
     required this.galerie,
     required this.photo,
-    required this.icone,
+    this.icone,
     required this.action,
     required this.quandTouchee,
     this.active = true,
@@ -27,11 +28,12 @@ class CasePhoto extends StatelessWidget {
     this.octets,
     this.quandOuverte,
     this.mot,
+    this.partira = false,
   });
 
   final Galerie galerie;
   final Photo photo;
-  final Widget icone;
+  final Widget? icone;
   final String action;
   final VoidCallback quandTouchee;
   final bool active;
@@ -46,6 +48,10 @@ class CasePhoto extends StatelessWidget {
 
   /// Écrit à côté de l'icône.
   final String? mot;
+
+  /// Une petite corbeille dans le coin : la photo reste claire, il faut encore
+  /// bien la voir.
+  final bool partira;
 
   static final _style = IconButton.styleFrom(
     backgroundColor: Colors.white,
@@ -96,6 +102,28 @@ class CasePhoto extends StatelessWidget {
               ),
             ),
           ),
+          if (partira)
+            const Positioned(
+              right: 8,
+              top: 8,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(6),
+                    child: Marque(
+                      supprimer: true,
+                      couleur: encreClaire,
+                      fond: Colors.white,
+                      taille: 18,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           Positioned(
             left: 2,
             right: 2,
@@ -109,7 +137,7 @@ class CasePhoto extends StatelessWidget {
                   style: _style,
                   tooltip: action,
                   onPressed: active ? quandTouchee : null,
-                  icon: icone,
+                  icon: icone ?? const SizedBox.shrink(),
                 ),
                 final mot => Tooltip(
                   message: action,

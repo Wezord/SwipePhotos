@@ -13,6 +13,7 @@ import 'confidentialite.dart';
 import 'corbeille.dart';
 import 'habitudes.dart';
 import 'langue.dart';
+import 'licences.dart';
 import 'relecture.dart';
 import 'suggestions.dart';
 import 'videos.dart';
@@ -198,6 +199,11 @@ class EcranMesPhotos extends StatelessWidget {
           t.confidentialite,
           t.confidentialiteDetail,
           () => ouvrir(const EcranConfidentialite()),
+        ),
+        ligne(
+          t.licences,
+          t.licencesDetail,
+          () => ouvrir(const EcranLicences()),
         ),
       ],
     ];

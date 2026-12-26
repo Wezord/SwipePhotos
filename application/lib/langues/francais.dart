@@ -250,8 +250,8 @@ class Francais extends Textes {
   @override
   String relectureAide(Media m) =>
       'Touchez une ${_un(m)} pour '
-      '${m == Media.video ? 'la lire' : 'l’agrandir'}, la croix pour la '
-      'garder.';
+      '${m == Media.video ? 'la lire' : 'l’agrandir'}, « Garder » pour la '
+      'retirer de la liste.';
   @override
   String get voirLaSuite => 'Voir la suite';
   @override
@@ -587,6 +587,20 @@ class Francais extends Textes {
   @override
   String get confidentialiteDetail => 'Ce que l’application lit et garde';
   @override
+  String get licences => 'Licences';
+  @override
+  String get licencesDetail => 'Ce que l’application doit à d’autres';
+  @override
+  String get licencesAide =>
+      'L’application contient des modèles, une police et des bibliothèques faits par d’autres. Voici leurs licences, en anglais.';
+  @override
+  String get licencesModeles => 'Modèles d’image';
+  @override
+  String get licencesAutres => 'Autres bibliothèques';
+  @override
+  String get licencesAutresDetail =>
+      'Flutter et les bibliothèques de l’application';
+  @override
   List<Partie> get politique => const [
     (
       'En bref',
@@ -615,8 +629,9 @@ class Francais extends Textes {
             'vous écartez, et repérer un code QR ou un code-barres. '
             'L’application retient si une photo montre un code, jamais ce qu’il '
             'contient. Les vidéos ne sont pas analysées.',
-        'Elle regarde aussi s’il y a un visage, pour ne pas vous proposer de '
-            'supprimer cette photo. Elle ne reconnaît pas les personnes et ne '
+        'Sauf pour les captures d’écran, elle regarde aussi s’il y a un visage, '
+            'pour ne pas vous proposer de supprimer cette photo. Un visage '
+            'petit ou de profil peut lui échapper. Elle ne reconnaît pas les personnes et ne '
             'compare pas les visages.',
         'Elle ne demande pas la position enregistrée dans vos photos.',
       ],

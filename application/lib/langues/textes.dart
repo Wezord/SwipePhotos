@@ -248,6 +248,12 @@ abstract class Textes {
   String get langueDuTelephone;
   String get confidentialite;
   String get confidentialiteDetail;
+  String get licences;
+  String get licencesDetail;
+  String get licencesAide;
+  String get licencesModeles;
+  String get licencesAutres;
+  String get licencesAutresDetail;
 
   /// À modifier en même temps que marketing/politique-confidentialite.md.
   List<Partie> get politique;

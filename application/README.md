@@ -24,7 +24,7 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 | `lib/symbole.dart` | La photo dans la corbeille, la coche et la croix |
 | `lib/image_photo.dart` | Image d'une photo et plein écran |
 | `lib/case_photo.dart` | Case d'une grille, et « a-t-on tout vu ? » |
-| `lib/ecrans/` | Accueil, tri, suggestions de toute la galerie, relecture et bilan, corbeille, vos photos ou vidéos, habitudes, groupe, ajout des vidéos, confidentialité, langue |
+| `lib/ecrans/` | Accueil, tri, suggestions de toute la galerie, relecture et bilan, corbeille, vos photos ou vidéos, habitudes, groupe, ajout des vidéos, confidentialité, licences, langue |
 | `lib/langue.dart` | Langue choisie, gardée sur le téléphone ; sans choix, celle du téléphone |
 | `lib/langues/` | Tous les textes, une classe par langue. **Ajouter une langue** : copier `anglais.dart`, la traduire, la nommer dans `langues` (`textes.dart`). Aucune phrase dans les écrans ; les textes sur la suppression gardent exactement le même sens |
 | `test/tri_test.dart` | Sûreté de la suppression et parcours, avec une fausse galerie |

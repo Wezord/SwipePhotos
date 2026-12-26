@@ -244,8 +244,8 @@ class Anglais extends Textes {
       n > 0 ? '${nombre(m, n)} to delete' : 'Nothing to delete';
   @override
   String relectureAide(Media m) =>
-      'Tap a ${_un(m)} to ${m == Media.video ? 'play' : 'enlarge'} it, or the '
-      'cross to keep it.';
+      'Tap a ${_un(m)} to ${m == Media.video ? 'play' : 'enlarge'} it, or '
+      '“Keep” to take it off the list.';
   @override
   String get voirLaSuite => 'See more';
   @override
@@ -567,6 +567,19 @@ class Anglais extends Textes {
   @override
   String get confidentialiteDetail => 'What the app reads and keeps';
   @override
+  String get licences => 'Licenses';
+  @override
+  String get licencesDetail => 'What the app owes to others';
+  @override
+  String get licencesAide =>
+      'The app contains models, a font and libraries made by others. Here are their licenses.';
+  @override
+  String get licencesModeles => 'Image models';
+  @override
+  String get licencesAutres => 'Other libraries';
+  @override
+  String get licencesAutresDetail => 'Flutter and the libraries in the app';
+  @override
   List<Partie> get politique => const [
     (
       'In short',
@@ -593,8 +606,9 @@ class Anglais extends Textes {
             'those that look like the photos you mark for deletion, and to spot a QR code or barcode. The app remembers '
             'whether a photo shows a code, never what it contains. Videos are '
             'not analyzed.',
-        'It also checks whether there is a face, so as not to suggest deleting '
-            'that photo. It does not recognize people and does not compare '
+        'Except for screenshots, it also checks whether there is a face, so as '
+            'not to suggest deleting that photo. It can miss a small face or '
+            'one in profile. It does not recognize people and does not compare '
             'faces.',
         'It does not ask for the location saved in your photos.',
       ],

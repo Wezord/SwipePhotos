@@ -1,5 +1,7 @@
 # Modèles d'image livrés dans l'application
 
+L'écran « Licences » affiche `licences/` : `apache-2.0.txt` et `litert.txt.gz`, extraits de `litert-2.4.1.aar` sans changement. **À reprendre à chaque nouvelle version de LiteRT.**
+
 | Fichier | Origine | Licence |
 |---|---|---|
 | `ia/images.tflite` | Google MediaPipe, `image_embedder/mobilenet_v3_small/float32` | Apache 2.0 |
