@@ -1,10 +1,10 @@
 # Photolège : trier ses photos
 
-*Ébauche de fiche pour Google Play, d'après la version 0.3.3. Nom recommandé, marque à vérifier : voir `inspirations.md`, section 8.*
+*Ébauche de fiche pour Google Play, d'après la version 0.3.7. Nom recommandé, marque à vérifier : voir `inspirations.md`, section 8.*
 
 **Description courte :** Triez vos photos d'un geste. L'appli apprend de vos captures d'écran.
 
-*Longueurs vérifiées le 24 décembre 2026 : titre 28 caractères sur 30, description courte 69 sur 80, description environ 2700 sur 4 000 ([limites de Google](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en)).*
+*Longueurs vérifiées le 26 décembre 2026 : titre 28 caractères sur 30, description courte 69 sur 80, description environ 2800 sur 4 000 ([limites de Google](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en)).*
 
 ---
 
@@ -27,7 +27,7 @@ Si vous les écartez presque toujours, et si vous êtes d'accord, elle vous sign
 Vous revoyez toutes les photos choisies, avec la place qu'elles occupent environ, avant de confirmer. Elles passent ensuite par la corbeille de votre téléphone, où vous pouvez encore les récupérer pendant un temps. L'application ne suggère jamais de supprimer un favori.
 
 **Gardez la bonne parmi les photos semblables**
-Les photos presque identiques prises à la suite s'affichent ensemble. Vous choisissez celles que vous gardez.
+Les photos presque identiques prises à la suite arrivent l'une après l'autre. L'application vous donne son avis quand elle en a un, comme « la plus nette » ou « trop sombre ». Vous pouvez aussi les voir toutes ensemble. Rien n'est coché d'avance : vous choisissez.
 
 **Tout reste sur votre téléphone**
 L'analyse des photos se fait sur l'appareil. Pas de compte, pas de publicité, aucune photo ni vidéo envoyée.

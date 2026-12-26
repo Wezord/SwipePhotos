@@ -1,6 +1,6 @@
 # Privacy policy
 
-> **BROUILLON, non publié et non relu par un juriste.** Version anglaise de `politique-confidentialite.md`, sans publicité, d'après la version 0.3.6 (20a38b7). Mêmes champs à compléter hors du dépôt public. À relire sur l'APK distribué, puis retirer cet encadré.
+> **BROUILLON, non publié et non relu par un juriste.** Version anglaise de `politique-confidentialite.md`, sans publicité, d'après la version 0.3.7 (95622ab). Mêmes champs à compléter hors du dépôt public. À relire sur l'APK distribué, puis retirer cet encadré.
 > **Référence : l'écran « Privacy » de l'application** (`application/lib/langues/anglais.dart`). Les six premières parties en reprennent le texte mot pour mot. Les trois dernières n'existent que sur la page web.
 
 **Photolège**, published by [DEVELOPER]. Effective [DATE].
@@ -17,7 +17,7 @@ If you have already allowed access to all your photos, Android grants access to 
 
 It reads the date, dimensions, size, folder and “favorite” mark, as well as the length of videos.
 
-Photos are analyzed on the phone to bring together those that look alike and to spot a QR code or barcode on a screenshot. The app remembers whether the screenshot shows a code, never what it contains. Videos are not analyzed.
+Photos are analyzed on the phone to bring together those that look alike, compare their sharpness and brightness, and spot a QR code or barcode on a screenshot. The app remembers whether the screenshot shows a code, never what it contains. Videos are not analyzed.
 
 It does not ask for the location saved in your photos.
 
