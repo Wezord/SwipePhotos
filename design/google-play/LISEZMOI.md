@@ -25,7 +25,7 @@ Tout est dans `textes.json`. Le nom « Photolège », provisoire, n'apparaît su
 
 ## Refaire les captures
 
-`captures_play.dart` dessine les vrais écrans de l'application avec des photos d'exemple. Le mode d'emploi est en tête du fichier. L'icône de lancement de l'application reprend `icone.svg`.
+`captures_play.dart` dessine les vrais écrans de l'application avec des photos d'exemple. Le mode d'emploi est en tête du fichier. Il demande l'application 0.3.6 ou plus récente, qui a ses textes en plusieurs langues. Les écrans français de la 0.3.6 sont identiques, au pixel près, à ceux de `ecrans/`. Les captures anglaises attendent la validation des textes anglais. L'icône de lancement de l'application reprend `icone.svg`.
 
 ## Crédits, à recopier dans la description de la fiche
 

@@ -181,3 +181,36 @@ Avant une publication ouverte à tous, il reste, hors de la fiche :
 3. Compléter et publier la politique de confidentialité : nom, développeur, contact et date y sont encore vides.
 4. Envoyer les déclarations à Google, dont l'accès à toutes les photos et vidéos, qui peut être refusé, et trancher la question des mesures du lecteur vidéo.
 5. Faire le test fermé demandé aux comptes personnels récents : 12 testeurs pendant 14 jours.
+
+## Version 0.3.6 : français et anglais
+
+Commit relu : `20a38b7`. **Avis : fusion approuvée, rien ne bloque.**
+
+Lu : les deux fichiers de textes, comparés l'un à l'autre. Suppression, corbeille,
+restauration, derniers exemplaires, Google Photos et confidentialité ont le même sens
+dans les deux langues. L'état du tri, la mémoire et l'apprentissage n'ont pas changé.
+Pas de conflit avec `main`.
+
+Essayé en anglais sur le téléphone simulé (Android 16, photos d'exemple) :
+
+| Geste | Résultat |
+|---|---|
+| Supprimer 5 photos, accepter | galerie de 617 à 612, texte exact : encore récupérables |
+| « Restore » sur une photo | elle revient, galerie à 613 |
+| Suppression définitive, refuser | rien ne change, l'écran le dit |
+| Suppression définitive, accepter | 5 fichiers effacés, galerie toujours à 613 |
+| Passer de l'anglais au français et retour | immédiat |
+
+À améliorer, sans bloquer :
+
+1. « Correct », à côté de « Suggestion: delete », peut se lire « c'est exact ».
+   Le bouton ouvre seulement les habitudes. Écrire « Change ».
+2. « Android erases them by itself » : plutôt « on its own ».
+   « Deletion to check » : plutôt « Check this deletion ».
+3. En français, pour une seule photo : « 1 photo pas encore affichées : elles ne seront
+   pas supprimées ». L'anglais est juste.
+4. Dans les deux langues, « Elles iront » et « They will go » même pour une seule photo.
+
+Pas vérifié : les vidéos en anglais, les avertissements Google Photos et derniers
+exemplaires en anglais à l'écran (textes lus seulement), un vrai téléphone.
+Les tests automatiques n'ont pas été relancés ici.

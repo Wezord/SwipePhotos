@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:swipe_photos/apprentissage.dart';
 import 'package:swipe_photos/carte.dart';
 import 'package:swipe_photos/galerie.dart';
+import 'package:swipe_photos/langue.dart';
 import 'package:swipe_photos/main.dart';
 import 'package:swipe_photos/memoire.dart';
 import 'package:swipe_photos/semblables.dart';
@@ -245,13 +246,16 @@ class FausseMemoire implements Memoire {
 }
 
 /// L'application avec le tri de vidéos [videos], sans vidéo par défaut.
-Application application(Tri photos, [Tri? videos]) => Application(
-  photos,
-  Videos(
-    photos,
-    videos ?? Tri(FausseGalerie([], Media.video), FausseMemoire()),
-  ),
-);
+/// En français, sauf si [langue] dit autre chose.
+Application application(Tri photos, [Tri? videos, Langue? langue]) =>
+    Application(
+      photos,
+      Videos(
+        photos,
+        videos ?? Tri(FausseGalerie([], Media.video), FausseMemoire()),
+      ),
+      langue ?? (Langue()..choisir('fr')),
+    );
 
 List<String> ids(Iterable<Photo> l) => [for (final p in l) p.id];
 

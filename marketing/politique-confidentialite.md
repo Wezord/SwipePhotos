@@ -22,7 +22,7 @@ Si vous avez déjà autorisé l’accès à toutes vos photos, Android donne acc
 
 Elle lit la date, les dimensions, le poids, le dossier et la marque « favori », ainsi que la durée des vidéos.
 
-Les photos sont analysées sur le téléphone pour rapprocher celles qui se ressemblent et repérer un code QR ou un code-barres sur une capture d’écran. L’application retient si la capture montre un code, jamais ce qu’il contient. Les vidéos ne sont pas analysées.
+Les photos sont analysées sur le téléphone pour rapprocher celles qui se ressemblent, comparer leur netteté et leur luminosité, et repérer un code QR ou un code-barres sur une capture d’écran. L’application retient si la capture montre un code, jamais ce qu’il contient. Les vidéos ne sont pas analysées.
 
 Elle ne demande pas la position enregistrée dans vos photos.
 

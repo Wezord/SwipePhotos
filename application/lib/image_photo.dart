@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'apparence.dart' as apparence;
 import 'galerie.dart';
+import 'langues/textes.dart';
 
 /// Affiche une photo entière, à la taille demandée en pixels.
 class ImagePhoto extends StatefulWidget {
@@ -80,9 +81,12 @@ class _ImagePhotoState extends State<ImagePhoto> {
       alignment: widget.photo.estVideo
           ? const Alignment(0, -.6)
           : Alignment.center,
-      child: const Padding(
-        padding: EdgeInsets.all(8),
-        child: Text('Aperçu impossible', textAlign: TextAlign.center),
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Text(
+          Textes.de(context).apercuImpossible,
+          textAlign: TextAlign.center,
+        ),
       ),
     ),
   );
@@ -100,50 +104,56 @@ class SignesVideo extends StatelessWidget {
   final bool enHaut;
 
   @override
-  Widget build(BuildContext context) => IgnorePointer(
-    child: ExcludeSemantics(
-      child: Stack(
-        children: [
-          const Center(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: Color(0xB30B0C0D),
-                shape: BoxShape.circle,
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(10),
-                child: Icon(Icons.play_arrow, color: Colors.white, size: 36),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 8,
-            top: enHaut ? 8 : null,
-            bottom: enHaut ? null : 8,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: const Color(0xB30B0C0D),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                child: Text(
-                  [
-                    // Certaines vidéos n'annoncent pas leur durée.
-                    duree > Duration.zero
-                        ? apparence.duree(duree)
-                        : 'Durée inconnue',
-                    if (octets case final o? when o > 0) apparence.poids(o),
-                  ].join(', '),
-                  style: const TextStyle(color: Colors.white, fontSize: 14),
+  Widget build(BuildContext context) {
+    final t = Textes.de(context);
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: Stack(
+          children: [
+            const Center(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Color(0xB30B0C0D),
+                  shape: BoxShape.circle,
+                ),
+                child: Padding(
+                  padding: EdgeInsets.all(10),
+                  child: Icon(Icons.play_arrow, color: Colors.white, size: 36),
                 ),
               ),
             ),
-          ),
-        ],
+            Positioned(
+              left: 8,
+              top: enHaut ? 8 : null,
+              bottom: enHaut ? null : 8,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: const Color(0xB30B0C0D),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
+                  child: Text(
+                    [
+                      // Certaines vidéos n'annoncent pas leur durée.
+                      duree > Duration.zero
+                          ? apparence.duree(duree)
+                          : apparence.majuscule(t.dureeInconnue),
+                      if (octets case final o? when o > 0) t.poids(o),
+                    ].join(', '),
+                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// La photo en plein écran, avec zoom à deux doigts.

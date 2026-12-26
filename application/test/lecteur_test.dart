@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swipe_photos/galerie.dart';
+import 'package:swipe_photos/langues/textes.dart';
 import 'package:swipe_photos/lecteur.dart';
 import 'package:swipe_photos/tri.dart';
 // Fournie avec video_player, pour simuler le lecteur du téléphone.
@@ -112,6 +113,12 @@ void main() {
     tri.addListener(() => lectures.add(!tri.illisible(video)));
     await t.pumpWidget(
       MaterialApp(
+        locale: const Locale('fr'),
+        supportedLocales: const [Locale('fr')],
+        localizationsDelegates: const [
+          ChargeurTextes(),
+          ...GlobalMaterialLocalizations.delegates,
+        ],
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () =>

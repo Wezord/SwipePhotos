@@ -4,7 +4,7 @@
 
 **Description courte :** Triez vos photos d'un geste. L'appli apprend de vos captures d'écran.
 
-*Longueurs vérifiées le 24 décembre 2026 : titre 28 caractères sur 30, description courte 69 sur 80, description environ 3000 sur 4 000 ([limites de Google](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en)).*
+*Longueurs vérifiées le 26 décembre 2026 : titre 28 caractères sur 30, description courte 69 sur 80, description environ 3200 sur 4 000 ([limites de Google](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en)).*
 
 ---
 
@@ -27,7 +27,7 @@ Si vous les écartez presque toujours, et si vous êtes d'accord, elle vous sign
 Vous revoyez toutes les photos choisies, avec la place qu'elles occupent environ, avant de confirmer. Elles passent ensuite par la corbeille de votre téléphone, où vous pouvez encore les récupérer pendant un temps. L'application ne suggère jamais de supprimer un favori.
 
 **Gardez la bonne parmi les photos semblables**
-Les photos presque identiques prises à la suite s'affichent ensemble. Vous choisissez celles que vous gardez.
+Les photos presque identiques prises à la suite arrivent l'une après l'autre. L'application vous donne son avis quand elle en a un, comme « la plus nette » ou « trop sombre ». Vous pouvez aussi les voir toutes ensemble. Rien n'est coché d'avance : vous choisissez.
 
 **Vos photos ne sont pas envoyées**
 L'analyse des photos se fait sur votre téléphone. Vos photos et vos vidéos ne sont transmises ni à nous, ni à la régie publicitaire. Pas de compte.

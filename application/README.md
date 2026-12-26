@@ -20,7 +20,9 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 | `lib/carte.dart` | Le geste, la carte qui part, les marques au crayon |
 | `lib/image_photo.dart` | Image d'une photo et plein écran |
 | `lib/case_photo.dart` | Case d'une grille, et « a-t-on tout vu ? » |
-| `lib/ecrans/` | Accueil, tri, relecture et bilan, corbeille, vos photos ou vidéos, habitudes, groupe, ajout des vidéos, confidentialité |
+| `lib/ecrans/` | Accueil, tri, relecture et bilan, corbeille, vos photos ou vidéos, habitudes, groupe, ajout des vidéos, confidentialité, langue |
+| `lib/langue.dart` | Langue choisie, gardée sur le téléphone ; sans choix, celle du téléphone |
+| `lib/langues/` | Tous les textes, une classe par langue. **Ajouter une langue** : copier `anglais.dart`, la traduire, la nommer dans `langues` (`textes.dart`). Aucune phrase dans les écrans ; les textes sur la suppression gardent exactement le même sens |
 | `test/tri_test.dart` | Sûreté de la suppression et parcours, avec une fausse galerie |
 | `test/videos_test.dart` | Ordre, ajout, refus et protections des vidéos |
 | `test/lecteur_test.dart` | Lecteur : vidéo abîmée, attente de 20 secondes, choix, application quittée |

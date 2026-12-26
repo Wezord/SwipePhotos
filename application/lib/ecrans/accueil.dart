@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../apparence.dart';
 import '../carte.dart';
 import '../galerie.dart';
+import '../langues/textes.dart';
 import '../tri.dart';
 
 /// Un message centré et ses boutons, lisible aussi en grand texte.
@@ -47,35 +47,30 @@ class EcranAccueil extends StatelessWidget {
   final Tri tri;
 
   @override
-  Widget build(BuildContext context) => PageMessage(
-    entete: const Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      spacing: 40,
-      children: [
-        SizedBox.square(
-          dimension: 110,
-          child: CustomPaint(painter: Crayon(croix: true, trace: 1)),
-        ),
-        SizedBox.square(
-          dimension: 110,
-          child: CustomPaint(painter: Crayon(croix: false, trace: 1)),
-        ),
-      ],
-    ),
-    titre: 'Faites de la place sur votre téléphone',
-    textes: const [
-      'Triez vos photos d’un geste : à gauche, vous supprimez ; à droite, '
-          'vous gardez.',
-      'Vos photos restent sur votre téléphone. Elles ne sont envoyées '
-          'nulle part.',
-    ],
-    actions: [
-      FilledButton(
-        onPressed: tri.demanderAcces,
-        child: const Text('Commencer'),
+  Widget build(BuildContext context) {
+    final t = Textes.de(context);
+    return PageMessage(
+      entete: const Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: 40,
+        children: [
+          SizedBox.square(
+            dimension: 110,
+            child: CustomPaint(painter: Crayon(croix: true, trace: 1)),
+          ),
+          SizedBox.square(
+            dimension: 110,
+            child: CustomPaint(painter: Crayon(croix: false, trace: 1)),
+          ),
+        ],
       ),
-    ],
-  );
+      titre: t.accueilTitre,
+      textes: t.accueilTextes,
+      actions: [
+        FilledButton(onPressed: tri.demanderAcces, child: Text(t.commencer)),
+      ],
+    );
+  }
 }
 
 class EcranRefus extends StatelessWidget {
@@ -83,40 +78,34 @@ class EcranRefus extends StatelessWidget {
   final Tri tri;
 
   @override
-  Widget build(BuildContext context) => tri.media == Media.photo
-      ? PageMessage(
-          titre: 'Aucune photo à trier pour l’instant',
-          textes: const [
-            'L’application a besoin de voir vos photos pour vous les présenter '
-                'une par une. Rien n’est supprimé sans votre accord.',
-            'Dans les réglages, touchez « Autorisations », puis « Photos ».',
-          ],
-          actions: [
-            FilledButton(
-              onPressed: tri.galerie.ouvrirReglages,
-              child: const Text('Ouvrir les réglages'),
-            ),
-          ],
-        )
-      : PageMessage(
-          titre: 'Vos vidéos ne sont pas accessibles',
-          textes: const [
-            'Vous pouvez continuer à trier vos photos, rien ne change pour '
-                'elles.',
-            'Pour ajouter vos vidéos, ouvrez les réglages, touchez '
-                '« Autorisations », puis « Photos et vidéos ».',
-          ],
-          actions: [
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Continuer avec les photos'),
-            ),
-            TextButton(
-              onPressed: tri.galerie.ouvrirReglages,
-              child: const Text('Ouvrir les réglages'),
-            ),
-          ],
-        );
+  Widget build(BuildContext context) {
+    final t = Textes.de(context);
+    return tri.media == Media.photo
+        ? PageMessage(
+            titre: t.refusTitre(tri.media),
+            textes: t.refusTextes(tri.media),
+            actions: [
+              FilledButton(
+                onPressed: tri.galerie.ouvrirReglages,
+                child: Text(t.ouvrirReglages),
+              ),
+            ],
+          )
+        : PageMessage(
+            titre: t.refusTitre(tri.media),
+            textes: t.refusTextes(tri.media),
+            actions: [
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(t.continuerAvecPhotos),
+              ),
+              TextButton(
+                onPressed: tri.galerie.ouvrirReglages,
+                child: Text(t.ouvrirReglages),
+              ),
+            ],
+          );
+  }
 }
 
 class EcranErreur extends StatelessWidget {
@@ -124,14 +113,17 @@ class EcranErreur extends StatelessWidget {
   final Tri tri;
 
   @override
-  Widget build(BuildContext context) => PageMessage(
-    titre: 'Impossible de lire vos ${tri.media.noms}',
-    textes: ['Aucune ${tri.media.nom} n’a été modifiée.'],
-    actions: [
-      FilledButton(onPressed: tri.demarrer, child: const Text('Réessayer')),
-      if (tri.media == Media.video) const RetourAuxPhotos(),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final t = Textes.de(context);
+    return PageMessage(
+      titre: t.erreurTitre(tri.media),
+      textes: [t.erreurTexte(tri.media)],
+      actions: [
+        FilledButton(onPressed: tri.demarrer, child: Text(t.reessayer)),
+        if (tri.media == Media.video) const RetourAuxPhotos(),
+      ],
+    );
+  }
 }
 
 /// Prévient que les choix ne sont plus enregistrés, sinon n'affiche rien.
@@ -140,27 +132,26 @@ class AlertePanne extends StatelessWidget {
   final Tri tri;
 
   @override
-  Widget build(BuildContext context) => !tri.memoireEnPanne
-      ? const SizedBox.shrink()
-      : Semantics(
-          liveRegion: true,
-          child: Wrap(
-            alignment: WrapAlignment.center,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              const Text(
-                'Vos derniers choix ne sont pas enregistrés. Le téléphone est '
-                'peut-être plein.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
-              TextButton(
-                onPressed: tri.reessayer,
-                child: const Text('Réessayer'),
-              ),
-            ],
-          ),
-        );
+  Widget build(BuildContext context) {
+    final t = Textes.de(context);
+    return !tri.memoireEnPanne
+        ? const SizedBox.shrink()
+        : Semantics(
+            liveRegion: true,
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  t.panneMemoire,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                TextButton(onPressed: tri.reessayer, child: Text(t.reessayer)),
+              ],
+            ),
+          );
+  }
 }
 
 /// Refuser les vidéos, ou les quitter, ramène toujours au tri des photos.
@@ -170,6 +161,6 @@ class RetourAuxPhotos extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextButton(
     onPressed: () => Navigator.of(context).pop(),
-    child: const Text('Revenir aux photos'),
+    child: Text(Textes.de(context).revenirAuxPhotos),
   );
 }

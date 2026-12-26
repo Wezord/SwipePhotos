@@ -1,10 +1,10 @@
 # Photolège: sort your photos
 
-*Version anglaise de `fiche-store.md`, sans publicité, d'après la version 0.3.6. Ébauche : à faire relire par une personne dont l'anglais est la langue maternelle. Nom provisoire, marque à vérifier. Les mots des boutons sont ceux de l'application en anglais.*
+*Version anglaise de `fiche-store.md`, sans publicité, d'après la version 0.3.7. Ébauche : à faire relire par une personne dont l'anglais est la langue maternelle. Nom provisoire, marque à vérifier. Les mots des boutons sont ceux de l'application en anglais.*
 
 **Description courte :** Sort your photos with one swipe. The app learns from your screenshots.
 
-*Longueurs vérifiées le 24 décembre 2026 : titre 27 caractères sur 30, description courte 70 sur 80, description environ 2300 sur 4 000.*
+*Longueurs vérifiées le 26 décembre 2026 : titre 27 caractères sur 30, description courte 70 sur 80, description environ 2400 sur 4 000.*
 
 ---
 
@@ -27,7 +27,7 @@ If you almost always delete them, and if you agree, it points out those more tha
 You review all the photos you chose, with roughly how much space they take up, before confirming. They then go to your phone's trash, where you can still get them back for a while. The app never suggests deleting a favorite.
 
 **Keep the best of similar photos**
-Nearly identical photos taken in a row are shown together. You choose the ones you keep.
+Nearly identical photos taken in a row come up one after the other. The app gives its opinion when it has one, such as “the sharpest” or “too dark”. You can also see them all together. Nothing is selected in advance: you choose.
 
 **Everything stays on your phone**
 Photos are analyzed on the device. No account, no ads, no photo or video sent anywhere.
