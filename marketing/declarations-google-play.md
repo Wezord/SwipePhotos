@@ -76,6 +76,9 @@ Je n'ai pas pu lire les questions exactes de la Play Console ni leurs limites de
 |---|---|
 | Politique de confidentialité | Adresse publique de `politique-confidentialite.md`, une fois complétée. **Obligatoire même sans collecte** [1] |
 | Publicité | Non |
+| Identifiant publicitaire | Non |
+| Actualités, application gouvernementale | Non |
+| Fonctionnalités financières, santé | Aucune |
 | Connexion requise | Non, tout est accessible sans compte |
 | Public visé | 18 ans et plus, pour ne pas viser les enfants (choix proposé) |
 | Classification du contenu | Répondre selon l'application : ni violence, ni sexe, ni jeu d'argent, ni échange entre utilisateurs. Elle affiche les photos personnelles de l'utilisateur |
