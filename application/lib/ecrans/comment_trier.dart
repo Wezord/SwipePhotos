@@ -74,16 +74,31 @@ class EcranCommentTrier extends StatelessWidget {
             (const Icone(Dessin.annuler), t.aideAnnuler),
             (const Icone(Dessin.passer), t.aidePasser),
             (const Icone(Dessin.vosPhotos), t.aideSemblables),
-            (_marque(context, supprimer: false), t.aideSuggestions),
             (const Icon(Icons.play_arrow), t.aideVideos),
             (const Icone(Dessin.dossier), t.aideRanger),
             (_marque(context, supprimer: true), t.aideSupprimer),
           ])
             _LigneAide(icone, texte, titre: titre),
+          const SizedBox(height: 10),
+          Text(t.iaTitre, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 14),
+          ..._explicationIa(context),
         ],
       ),
     );
   }
+}
+
+/// La même explication dans l'essai et dans « Comment trier ».
+List<Widget> _explicationIa(BuildContext context) {
+  final t = Textes.de(context);
+  return [
+    _LigneAide(_marque(context, supprimer: false), t.iaApprend),
+    _LigneAide(const Icone(Dessin.vosPhotos), t.iaSignale),
+    _LigneAide(_marque(context, supprimer: true), t.iaSeTrompe),
+    _LigneAide(const Icon(Icons.smartphone), t.iaSurLeTelephone),
+    _LigneAide(const Icone(Dessin.annuler), t.iaArreter),
+  ];
 }
 
 Widget _marque(BuildContext context, {required bool supprimer}) => Marque(
@@ -124,7 +139,7 @@ class _LigneAide extends StatelessWidget {
   );
 }
 
-enum _Etape { floue, nette, dossier, bateau, fin }
+enum _Etape { floue, nette, dossier, bateau, ia, fin }
 
 /// Le geste sur des dessins, sans toucher à la galerie ni aux habitudes. Un
 /// geste dans le mauvais sens ne compte pas.
@@ -171,7 +186,7 @@ class _EcranEssaiState extends State<EcranEssai> {
       if (!MediaQuery.disableAnimationsOf(context)) {
         _enVol = (etape: _etape, depart: depart, aGauche: aGauche);
       }
-      _etape = _Etape.values[_etape.index + 1];
+      _etape = widget.rangement ? _Etape.fin : _Etape.values[_etape.index + 1];
     });
   }
 
@@ -186,6 +201,7 @@ class _EcranEssaiState extends State<EcranEssai> {
     fit: StackFit.expand,
     children: [
       switch (_etape) {
+        _Etape.ia => _ia(context),
         _Etape.fin => _fin(context),
         // Cet écran ne défile pas : au-delà, le texte chasserait le dessin.
         _ => MediaQuery.withClampedTextScaling(
@@ -395,48 +411,50 @@ class _EcranEssaiState extends State<EcranEssai> {
     ];
   }
 
-  Widget _fin(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                t.essaiFini,
-                style: Theme.of(context).textTheme.headlineLarge,
+  Widget _page(BuildContext context, String titre, List<Widget> suite) =>
+      Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(22),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(titre, style: Theme.of(context).textTheme.headlineLarge),
+                  const SizedBox(height: 22),
+                  ...suite,
+                ],
               ),
-              const SizedBox(height: 22),
-              if (!widget.rangement) ...[
-                _LigneAide(_marque(context, supprimer: true), t.rappelListe),
-                _LigneAide(const Icone(Dessin.annuler), t.rappelAnnuler),
-                _LigneAide(const Icone(Dessin.passer), t.rappelPasser),
-              ],
-              _LigneAide(const Icone(Dessin.dossier), t.rappelRanger),
-              if (widget.rangement)
-                _LigneAide(
-                  _marque(context, supprimer: false),
-                  t.rappelRangerVerifier,
-                ),
-              const SizedBox(height: 8),
-              if (widget.quandRanger case final ranger?) ...[
-                FilledButton(onPressed: ranger, child: Text(t.rangerMesPhotos)),
-                TextButton(
-                  onPressed: widget.quandFini,
-                  child: Text(widget.terminer),
-                ),
-              ] else
-                FilledButton(
-                  onPressed: widget.quandFini,
-                  child: Text(widget.terminer),
-                ),
-            ],
+            ),
           ),
         ),
-      ),
+      );
+
+  Widget _ia(BuildContext context) => _page(context, t.iaTitre, [
+    ..._explicationIa(context),
+    const SizedBox(height: 8),
+    FilledButton(
+      onPressed: () => setState(() => _etape = _Etape.fin),
+      child: Text(t.continuer),
     ),
-  );
+  ]);
+
+  Widget _fin(BuildContext context) => _page(context, t.essaiFini, [
+    if (!widget.rangement) ...[
+      _LigneAide(_marque(context, supprimer: true), t.rappelListe),
+      _LigneAide(const Icone(Dessin.annuler), t.rappelAnnuler),
+      _LigneAide(const Icone(Dessin.passer), t.rappelPasser),
+    ],
+    _LigneAide(const Icone(Dessin.dossier), t.rappelRanger),
+    if (widget.rangement)
+      _LigneAide(_marque(context, supprimer: false), t.rappelRangerVerifier),
+    const SizedBox(height: 8),
+    if (widget.quandRanger case final ranger?) ...[
+      FilledButton(onPressed: ranger, child: Text(t.rangerMesPhotos)),
+      TextButton(onPressed: widget.quandFini, child: Text(widget.terminer)),
+    ] else
+      FilledButton(onPressed: widget.quandFini, child: Text(widget.terminer)),
+  ]);
 }
 
 /// Le dessin penche une fois du bon côté, puis attend le doigt.

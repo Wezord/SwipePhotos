@@ -167,12 +167,6 @@ class Francais extends Textes {
         'visages ni des yeux fermés. Vous gardez celles que vous voulez.',
   );
   @override
-  (String, String) get aideSuggestions => (
-    'Celle-ci aussi ?',
-    'Quand vous écartez souvent le même genre de photo, les suivantes vous '
-        'sont signalées.',
-  );
-  @override
   (String, String) get aideVideos => (
     'Vidéos',
     'À ajouter quand vous voulez. Les plus lourdes passent d’abord.',
@@ -189,6 +183,30 @@ class Francais extends Textes {
     'Vous relisez la liste, puis vous confirmez. La place se libère quand la '
         'corbeille est vidée.',
   );
+
+  @override
+  String get iaTitre => 'L’IA apprend de vos choix';
+  @override
+  String get iaApprend =>
+      'À chaque photo écartée ou gardée, elle retient ce que vous écartez '
+      'd’habitude. Il lui faut au moins 8 captures d’écran '
+      'ou 20 autres photos triées.';
+  @override
+  String get iaSignale =>
+      'Elle vous demande si elle peut vous aider. Si oui, elle signale des '
+      'photos par « Celle-ci aussi ? ».';
+  @override
+  String get iaSeTrompe =>
+      'Elle peut se tromper. C’est vous qui choisissez : elle n’écarte et ne '
+      'supprime rien toute seule.';
+  @override
+  String get iaSurLeTelephone =>
+      'Elle fonctionne sur votre téléphone, sans Internet. Vos photos ne sont '
+      'envoyées nulle part.';
+  @override
+  String get iaArreter =>
+      'Dans « Vos photos », ouvrez « Vos habitudes » pour arrêter ses '
+      'suggestions ou tout lui faire oublier.';
 
   @override
   String get ranger => 'Ranger dans un dossier';

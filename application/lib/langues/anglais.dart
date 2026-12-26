@@ -159,12 +159,6 @@ class Anglais extends Textes {
         'into account. You keep the ones you want.',
   );
   @override
-  (String, String) get aideSuggestions => (
-    'This one too?',
-    'When you often mark the same kind of photo, the app points out the next '
-        'ones.',
-  );
-  @override
   (String, String) get aideVideos =>
       ('Videos', 'Add them whenever you like. The largest come first.');
   @override
@@ -179,6 +173,30 @@ class Anglais extends Textes {
     'You go through the list, then confirm. Space is freed when the trash is '
         'emptied.',
   );
+
+  @override
+  String get iaTitre => 'The AI learns from your choices';
+  @override
+  String get iaApprend =>
+      'Each time you keep a photo or mark it for deletion, it learns what you '
+      'usually delete. It needs at least 8 screenshots or 20 other '
+      'photos sorted.';
+  @override
+  String get iaSignale =>
+      'It asks if it can help. If you say yes, it points out photos with '
+      '“This one too?”.';
+  @override
+  String get iaSeTrompe =>
+      'It can be wrong. You decide: it never marks or deletes anything on its '
+      'own.';
+  @override
+  String get iaSurLeTelephone =>
+      'It runs on your phone, without the internet. Your photos are not sent '
+      'anywhere.';
+  @override
+  String get iaArreter =>
+      'In “Your photos”, open “Your habits” to stop its suggestions or make it '
+      'forget everything.';
 
   @override
   String get ranger => 'Move to a folder';

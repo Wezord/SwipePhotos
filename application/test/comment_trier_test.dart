@@ -65,6 +65,12 @@ void main() {
       expect(phrase('À droite, vers « Vacances ».'), findsOneWidget);
       await glisser(t, 200);
 
+      expect(find.text('L’IA apprend de vos choix'), findsOneWidget);
+      expect(phrase('Elle peut se tromper.'), findsOneWidget);
+      await t.ensureVisible(find.text('Continuer'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Continuer'));
+      await images(t);
       expect(find.text('C’est tout'), findsOneWidget);
       expect(tri.etat, Etat.accueil, reason: 'rien n’est encore demandé');
       expect(memoire.choix, isEmpty);
@@ -113,6 +119,7 @@ void main() {
     await t.tap(find.text('Famille'));
     await images(t);
     await glisser(t, 200);
+    expect(find.text('L’IA apprend de vos choix'), findsNothing);
     await t.tap(find.text('Ranger mes photos'));
     await images(t);
     expect(find.text('Nouveau dossier'), findsOneWidget);

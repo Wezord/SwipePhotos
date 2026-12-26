@@ -92,10 +92,17 @@ abstract class Textes {
   (String, String) get aideAnnuler;
   (String, String) get aidePasser;
   (String, String) get aideSemblables;
-  (String, String) get aideSuggestions;
   (String, String) get aideVideos;
   (String, String) get aideRanger;
   (String, String) get aideSupprimer;
+
+  /// L'IA, en cinq phrases. Ne dire que ce que l'application fait.
+  String get iaTitre;
+  String get iaApprend;
+  String get iaSignale;
+  String get iaSeTrompe;
+  String get iaSurLeTelephone;
+  String get iaArreter;
 
   // Ranger dans un dossier.
   String get ranger;
