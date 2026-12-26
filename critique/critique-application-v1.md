@@ -334,3 +334,56 @@ Google Play. Passer ensuite à la version signée demandera de désinstaller.
 Pas vérifié : les suggestions à l'écran avec les vrais modèles (à cause du point 1),
 l'icône à thème, et la justesse sur de vrais goûts. L'ingénieur l'estime à trois
 suggestions justes sur quatre au mieux, sur des goûts inventés.
+
+## Version 0.3.11 : ranger, tutoriel et protection de l'IA
+
+Commit relu : `a4bafbb`. **Avis : fusion dans `main` approuvée. Test fermé : pas encore**,
+deux points le bloquent. Aucune photo perdue ni abîmée dans mes essais.
+
+Bloque le test fermé :
+
+1. **Un gros rangement fige l'application.** 500 photos déplacées d'un coup sur le
+   téléphone simulé : écran figé environ 15 s. Avec 374 photos, Android affiche
+   « Photolège ne répond pas », avec « Fermer l'application ». La bibliothèque déplace les
+   fichiers un par un sur le fil de l'écran, environ 40 par seconde. 126 photos passent
+   en 4 s, sans alerte. Correction : garder une seule demande d'accord, mais déplacer hors
+   du fil de l'écran (code Kotlin de l'application), avec un compteur. À défaut, limiter à
+   100 photos par demande.
+2. **Les politiques de confidentialité à publier sont en retard** sur l'application, en
+   français et en anglais : rien sur « Ranger » (fichiers déplacés, noms de dossiers et
+   choix retenus), ni sur les conseils déjà montrés.
+
+Avant d'inviter des testeurs, hors du code : un essai sur un vrai téléphone, où l'IA n'a
+toujours pas tourné, et une version signée par le porteur du projet. L'APK livré porte la
+clé de test.
+
+Essais sur le téléphone simulé :
+
+| Essai | Résultat |
+|---|---|
+| 500 photos vers un dossier | toutes arrivées ; dates, noms et dimensions inchangés |
+| « Fermer l'application » après le gel | à la réouverture, l'état est juste |
+| Tout ramener par l'application | galerie identique au départ, 609 photos |
+| Photo du dossier WhatsApp | Android demande l'accord, puis refuse ; la photo reste en place et dans la liste ; un dossier vide est créé |
+| APK livré (arm64), IA qui s'arrête | fermé aux ouvertures 1 et 3, puis ouvertures 4, 5 et 6 normales, sans IA : la protection marche |
+
+Moins pressé :
+
+3. Si une relecture échoue après un déplacement, l'application dit « Aucune photo n'a été
+   déplacée » alors que certaines l'ont été (lu dans `rangement.dart`, non reproduit).
+   Relire la galerie dans tous les cas.
+4. Fermer soi-même l'application pendant le premier chargement de l'IA compte comme un
+   arrêt. Deux fois sans réussite entre-temps, et l'IA s'éteint pour de bon : prévoir un
+   bouton « Réessayer » dans « Vos habitudes ».
+5. Supposé, à vérifier : Google Photos ne sauvegarde pas d'office les dossiers autres que
+   l'appareil photo. Une photo sortie de « Camera » pourrait ne plus être sauvegardée.
+   Le dire dans l'écran « Ranger » si c'est confirmé.
+
+Vérifié aussi : 232 tests réussis, analyse sans remarque, mes essais des versions 0.3.7 à
+0.3.9 sans régression. « Celles-ci aussi ? » ne ralentit plus (20 ms au lieu de 690 pour
+10 000 photos). Le conseil de la suggestion paraît une seule fois, au bon moment
+(`verifications/surete_application_v0311.dart`). Textes anglais : même sens que les
+français, naturels ; seul « What the app owes to others » sonne traduit, écrire
+« Third-party software and models ». APK : pas d'accès à Internet, non débogable.
+
+Pas vérifié : carte SD, vrai téléphone, conseils du tutoriel à l'écran.
