@@ -61,4 +61,4 @@ S'il affiche « ARRÊT », ne rien envoyer : la raison est écrite à côté. Sa
 
 ## 5. Pour chaque nouvelle version
 
-Augmenter le nombre après `+` dans `application/pubspec.yaml` (5006, 5007…), puis refaire les étapes 3 et 4. La clé reste la même.
+Augmenter le nombre après `+` dans `application/pubspec.yaml` (5007, 5008…), puis refaire les étapes 3 et 4. La clé reste la même.

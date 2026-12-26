@@ -1,49 +1,44 @@
 # Photolège : trier ses photos
 
-*Ébauche de fiche pour Google Play, d'après la version 0.3.3. Nom recommandé, marque à vérifier : voir `inspirations.md`, section 8.*
+*Ébauche de fiche pour Google Play, valable pour les versions sans publicité, 0.3.6 et suivantes. Nom recommandé, marque à vérifier : voir `inspirations.md`, section 8.*
 
-**Description courte :** Triez vos photos d'un geste. L'appli apprend de vos captures d'écran.
+**Description courte :** On garde ou on jette ? Triez photos et captures pour faire de la place.
 
-*Longueurs vérifiées le 24 décembre 2026 : titre 28 caractères sur 30, description courte 69 sur 80, description environ 2700 sur 4 000 ([limites de Google](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en)).*
+*Longueurs vérifiées le 26 décembre 2026 : titre 28 caractères sur 30, description courte 71 sur 80, description environ 2300 sur 4 000 ([limites de Google](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en)).*
 
 ---
 
 ## Description
 
-Vous avez écarté 9 captures d'écran sur 10 ? L'application le remarque, vous le dit, et vous demande si elle peut vous signaler les suivantes. Pour l'instant, elle n'apprend que sur les captures d'écran.
+Quarante captures d'écran, trois fois la même photo du chien, une vidéo de la poche de votre manteau. C'est souvent là que part la place du téléphone.
 
-Commencez par vos photos. Ajoutez ensuite vos vidéos, si vous le voulez : les plus lourdes passent en premier, pour libérer plus de place en quelques gestes.
+Photolège vous montre vos photos une par une. Glissez à gauche pour mettre une photo dans la liste à supprimer, à droite pour la garder. Si vous hésitez, « Passer » la remet à plus tard. Si vous vous trompez, vous pouvez annuler.
 
-**Triez d'un geste**
-À gauche pour supprimer, à droite pour garder, « Passer » si vous hésitez. Avancez mois par mois et arrêtez-vous quand vous voulez. Un doute ? Touchez la photo pour l'agrandir, ou annulez votre dernier geste.
+Avant toute suppression, vous relisez la liste. Touchez une photo pour l'agrandir, ou sa croix pour la garder. Rien n'est supprimé sans votre accord. Les photos vont alors dans la corbeille du téléphone, où elles restent récupérables un temps.
 
-**Vos vidéos, quand vous le décidez**
-Une vidéo pèse en général bien plus qu'une photo. L'application vous montre les plus lourdes d'abord, et vous pouvez les lire avant de choisir. Elles ont leur propre liste. Vous les jugez vous-même : l'application ne suggère aucune vidéo à supprimer.
+ELLE REMARQUE VOS HABITUDES
+Quand vous écartez presque toutes vos captures d'écran, l'application le voit et demande si elle peut vous signaler les suivantes. Elle dit pourquoi : « Vous avez écarté 9 captures d'écran sur 10. » Elle ne suggère jamais un favori, une capture de moins de 30 jours ou une image où elle voit un code QR ou un code-barres. Ce qu'elle a retenu se lit et s'efface dans « Vos habitudes ».
 
-**Elle apprend sur vos captures d'écran, et vous explique**
-Si vous les écartez presque toujours, et si vous êtes d'accord, elle vous signale celles de plus de 30 jours, sauf si elles montrent un code QR ou un code-barres. Chaque suggestion dit pourquoi elle est là. Les autres photos se trient sans suggestion. Dans « Vos habitudes », vous voyez ce que l'application a retenu et vous le corrigez.
+TROIS FOIS LE MÊME CHIEN
+Les photos presque identiques prises à la suite sont regroupées. Vous gardez celle où il regarde l'objectif.
 
-**Rien ne part sans vous**
-Vous revoyez toutes les photos choisies, avec la place qu'elles occupent environ, avant de confirmer. Elles passent ensuite par la corbeille de votre téléphone, où vous pouvez encore les récupérer pendant un temps. L'application ne suggère jamais de supprimer un favori.
+LES VIDÉOS, SI VOUS VOULEZ
+Elles ont leur propre liste, les plus lourdes en premier. Vous pouvez les lire avant de choisir. L'application n'en suggère aucune.
 
-**Gardez la bonne parmi les photos semblables**
-Les photos presque identiques prises à la suite s'affichent ensemble. Vous choisissez celles que vous gardez.
+OÙ VONT VOS PHOTOS
+Elles restent sur votre téléphone, et l'analyse s'y fait aussi. Il n'y a ni compte ni publicité, et aucune photo ni vidéo n'est envoyée.
 
-**Tout reste sur votre téléphone**
-L'analyse des photos se fait sur l'appareil. Pas de compte, pas de publicité, aucune photo ni vidéo envoyée.
+À SAVOIR AVANT DE COMMENCER
+La place revient quand la corbeille du téléphone est vidée. L'application peut aussi supprimer définitivement, tout de suite, ce qu'elle y a mis. Cela demande votre accord et ne s'annule pas. Si Google Photos ou un autre service sauvegarde votre galerie, supprimer une photo ici peut aussi retirer sa copie là-bas.
 
-**Une première version gratuite**
-Le tri, les suggestions et la comparaison des photos semblables sont gratuits, sans limite quotidienne. Des options payantes pourront s'ajouter plus tard.
+Le tri, les suggestions et la comparaison sont gratuits, sans limite par jour. Des options payantes viendront peut-être plus tard.
 
-**Bon à savoir**
-La place est récupérée quand la corbeille du téléphone est vidée. Avec votre accord, l'application peut supprimer définitivement, tout de suite, ce qu'elle a mis à la corbeille. Si Google Photos ou un autre service sauvegarde votre galerie, une suppression peut aussi retirer sa copie.
-
-**Crédits**
+CRÉDITS
 Photos d'exemple (CC BY 2.0, modifiées) : Jackson West, nyuhuhuu, cloud2013, UpSticksNGo Crew, Osamu Uchida, Antífama, Daniel Filgueiras, Norbert Seeböck. Licence : creativecommons.org/licenses/by/2.0. Détails : github.com/Wezord/SwipePhotos/blob/main/design/maquette/CREDITS.md
 
 ## Images de la fiche
 
-Fichiers prêts à envoyer dans `design/google-play/pret/`.
+Images de `design/google-play/pret/` à refaire avec les écrans et le style de la version publiée.
 
 1. Une capture d'écran avec « Vous avez écarté 9 captures d'écran sur 10 ». Titre : **Elle apprend quelles captures d'écran vous écartez**
 2. Une vidéo à trier, avec sa durée et son poids. Titre : **Les vidéos les plus lourdes d'abord**

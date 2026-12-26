@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-> **BROUILLON, non publié et non relu par un juriste.** D'après la version 0.3.6 (20a38b7). À relire sur l'APK distribué, puis retirer cet encadré.
+> **BROUILLON, non publié et non relu par un juriste.** D'après la version 0.3.7 (95622ab). À relire sur l'APK distribué, puis retirer cet encadré.
 > Nom **provisoire** : Photolège, marque non vérifiée (`inspirations.md`, section 8).
 > À compléter hors du dépôt public, par le porteur du projet : [DÉVELOPPEUR, tel qu'affiché sur Google Play], [E-MAIL DE CONTACT], [DATE].
 > **Référence : l'écran « Confidentialité » de l'application** (`application/lib/langues/francais.dart`). Les six premières parties en reprennent le texte mot pour mot. Les trois dernières n'existent que sur la page web.
@@ -19,7 +19,7 @@ Si vous avez déjà autorisé l’accès à toutes vos photos, Android donne acc
 
 Elle lit la date, les dimensions, le poids, le dossier et la marque « favori », ainsi que la durée des vidéos.
 
-Les photos sont analysées sur le téléphone pour rapprocher celles qui se ressemblent, reconnaître celles qui ressemblent aux photos que vous écartez, et repérer un code QR ou un code-barres. L’application retient si une photo montre un code, jamais ce qu’il contient. Les vidéos ne sont pas analysées.
+Les photos sont analysées sur le téléphone pour rapprocher celles qui se ressemblent et comparer leur netteté et leur luminosité, reconnaître celles qui ressemblent aux photos que vous écartez, et repérer un code QR ou un code-barres. L’application retient si une photo montre un code, jamais ce qu’il contient. Les vidéos ne sont pas analysées.
 
 Elle regarde aussi s’il y a un visage, pour ne pas vous proposer de supprimer cette photo. Elle ne reconnaît pas les personnes et ne compare pas les visages.
 
