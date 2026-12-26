@@ -27,6 +27,7 @@ class Photo {
     this.favori = false,
     this.modifiee = 0,
     this.duree,
+    this.dossier = '',
   });
 
   final String id;
@@ -44,6 +45,10 @@ class Photo {
   /// Pour une vidéo seulement.
   final Duration? duree;
   bool get estVideo => duree != null;
+
+  /// Le chemin de son dossier, « Pictures/Vacances/ ». Vide s'il est inconnu.
+  /// Hors de l'empreinte : une photo rangée ailleurs reste la même.
+  final String dossier;
 
   /// Change aussi après une retouche, qui garde souvent l'empreinte. Gardée,
   /// comme l'empreinte : comparer des centaines de photos la relit sans cesse.
@@ -167,6 +172,11 @@ abstract class Galerie {
   /// Demande au système de mettre [lot] à la corbeille, avec sa confirmation.
   /// Rend les identifiants acceptés ; vide si la personne refuse.
   Future<Set<String>> mettreALaCorbeille(List<Photo> lot);
+
+  /// Demande au système de déplacer [lot] dans [dossier], avec sa confirmation.
+  /// Rend les identifiants des photos qui y sont vraiment ensuite ; vide si la
+  /// personne refuse.
+  Future<Set<String>> deplacer(List<Photo> lot, String dossier);
 }
 
 /// Largeur, hauteur et couleurs RGBA.
@@ -276,6 +286,7 @@ class GalerieTelephone implements Galerie {
     favori: e.isFavorite,
     modifiee: e.modifiedDateSecond ?? 0,
     duree: e.type == AssetType.video ? e.videoDuration : null,
+    dossier: e.relativePath ?? '',
   );
 
   @override
@@ -470,5 +481,21 @@ class GalerieTelephone implements Galerie {
     final entites = [for (final photo in lot) ?_entites[photo.id]];
     if (entites.isEmpty) return {};
     return (await PhotoManager.editor.android.moveToTrash(entites)).toSet();
+  }
+
+  @override
+  Future<Set<String>> deplacer(List<Photo> lot, String dossier) async {
+    final entites = [for (final photo in lot) ?_entites[photo.id]];
+    if (entites.isEmpty) return {};
+    final fait = await PhotoManager.editor.android.moveAssetsToPath(
+      entities: entites,
+      targetPath: dossier,
+    );
+    if (!fait) return {};
+    // « Vrai » veut dire « au moins une » : seule la galerie dit lesquelles.
+    return {
+      for (final photo in lot)
+        if ((await _relire(photo))?.relativePath == dossier) photo.id,
+    };
   }
 }

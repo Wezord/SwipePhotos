@@ -14,6 +14,7 @@ import 'corbeille.dart';
 import 'habitudes.dart';
 import 'langue.dart';
 import 'licences.dart';
+import 'ranger.dart';
 import 'relecture.dart';
 import 'suggestions.dart';
 import 'videos.dart';
@@ -92,10 +93,10 @@ class EcranMesPhotos extends StatelessWidget {
       String titre,
       String detail, [
       VoidCallback? action,
-      IconData? icone,
+      Widget? icone,
     ]) => ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: icone == null ? null : Icon(icone),
+      leading: icone,
       title: Text(titre, style: Theme.of(context).textTheme.titleMedium),
       subtitle: Text(detail),
       trailing: action == null ? null : const Icone(Dessin.suite),
@@ -173,6 +174,12 @@ class EcranMesPhotos extends StatelessWidget {
             tri.choisirPhotos,
           ),
       ] else ...[
+        ligne(
+          t.ranger,
+          t.rangerDetail,
+          () => ouvrir(EcranDossiers(tri)),
+          const Icone(Dessin.dossier),
+        ),
         _versLesVideos(context, ligne, ouvrir),
         if (tri.suggestionsActives)
           ligne(
@@ -193,7 +200,7 @@ class EcranMesPhotos extends StatelessWidget {
               ? '${t.langueDuTelephone} (${t.nom})'
               : t.nom,
           () => ouvrir(const EcranLangue()),
-          Icons.language,
+          const Icon(Icons.language),
         ),
         ligne(
           t.confidentialite,

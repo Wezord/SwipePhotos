@@ -162,6 +162,10 @@ class Tri extends ChangeNotifier {
       if (!c.value) ?_photos[c.key],
   ]..sort(_ordrePassage);
 
+  /// Toutes les photos de la galerie, triées ou non, de la plus récente à la
+  /// plus ancienne. Vide pour les vidéos.
+  List<Photo> get toutes => [for (final p in _ordre) ?_photos[p.id]];
+
   /// Les prochaines à trier, pour un aperçu.
   List<Photo> prochaines(int n) =>
       _paquet.map((p) => p.photo).followedBy(_reste).take(n).toList();
@@ -1063,6 +1067,9 @@ class Tri extends ChangeNotifier {
   Future<void> verifierAcces() async {
     if (etat == Etat.refus) await _charger(galerie.acces);
   }
+
+  /// Quand la galerie a changé : les choix restent, « Annuler » repart de zéro.
+  Future<void> relire() => _charger(galerie.acces);
 
   Future<void> choisirPhotos() => _charger(() async {
     await galerie.choisirPhotos();

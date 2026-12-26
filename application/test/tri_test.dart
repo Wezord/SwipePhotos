@@ -53,6 +53,18 @@ Photo photo(
   modifiee: modifiee,
 );
 
+/// La même photo dans un autre [dossier]. Android change aussi la date de
+/// modification.
+Photo range(Photo p, String dossier) => Photo(
+  id: p.id,
+  date: p.date,
+  largeur: p.largeur,
+  hauteur: p.hauteur,
+  type: p.type,
+  modifiee: p.modifiee + 1,
+  dossier: dossier,
+);
+
 /// Une image de test : même [scene], même dessin. [flou] adoucit les détails.
 Signature image(int scene, {bool flou = false}) {
   final h = Random(scene);
@@ -198,6 +210,19 @@ class FausseGalerie implements Galerie {
     return demandees;
   }
 
+  final deplacements = <(String, List<String>)>[];
+  @override
+  Future<Set<String>> deplacer(List<Photo> lot, String dossier) async {
+    deplacements.add((dossier, ids(lot)));
+    if (plante) throw StateError('panne');
+    if (!accepte) return {};
+    final demandees = ids(lot).toSet().difference(recalcitrantes);
+    contenu = [
+      for (final p in contenu) demandees.contains(p.id) ? range(p, dossier) : p,
+    ];
+    return demandees;
+  }
+
   @override
   Future<Set<String>> restaurer(List<Photo> lot) async {
     if (!accepte) return {};
@@ -233,6 +258,7 @@ class FausseMemoire implements Memoire {
   Object? codes;
   Object? gouts;
   Object? regards;
+  Object? rangement;
   bool? reponse;
   @override
   Future<Object?> lireGouts() async => gouts;
@@ -243,6 +269,11 @@ class FausseMemoire implements Memoire {
   @override
   Future<void> ecrireRegards(Object r) async =>
       regards = jsonDecode(jsonEncode(r));
+  @override
+  Future<Object?> lireRangement() async => rangement;
+  @override
+  Future<void> ecrireRangement(Object r) async =>
+      rangement = jsonDecode(jsonEncode(r));
   @override
   Future<bool?> lireReponse() async => reponse;
   @override

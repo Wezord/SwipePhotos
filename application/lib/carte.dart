@@ -144,11 +144,13 @@ class Carte extends StatelessWidget {
     required this.quandChoisi,
     required this.quandTouchee,
     this.marge = EdgeInsets.zero,
+    this.rangement = false,
   });
 
   final Galerie galerie;
   final Photo photo;
   final EdgeInsets marge;
+  final bool rangement;
 
   /// Pour l'agrandir, ou lire la vidéo.
   final VoidCallback quandTouchee;
@@ -163,27 +165,34 @@ class Carte extends StatelessWidget {
       padding: marge,
       child: GestureDetector(
         onTap: quandTouchee,
-        child: _CarteDeplacee(galerie, photo, position),
+        child: _CarteDeplacee(galerie, photo, position, rangement),
       ),
     ),
   );
 }
 
-/// Ce que devient la photo si le doigt se lève : la corbeille ou la coche.
-Widget? marqueDuGeste(double dx, {double taille = 92}) => dx.abs() < 4
+/// Ce que devient la photo si le doigt se lève : la corbeille ou la coche. En
+/// [rangement], le dossier à droite et rien à gauche, car rien n'y disparaît.
+Widget? marqueDuGeste(
+  double dx, {
+  double taille = 92,
+  bool rangement = false,
+}) => dx.abs() < 4 || rangement && dx < 0
     ? null
     : Verdict(
         supprimer: dx < 0,
         avance: math.min(1, dx.abs() / 105),
         taille: taille,
+        dossier: rangement,
       );
 
 class _CarteDeplacee extends StatelessWidget {
-  const _CarteDeplacee(this.galerie, this.photo, this.position);
+  const _CarteDeplacee(this.galerie, this.photo, this.position, this.rangement);
 
   final Galerie galerie;
   final Photo photo;
   final Offset position;
+  final bool rangement;
 
   @override
   Widget build(BuildContext context) {
@@ -195,7 +204,7 @@ class _CarteDeplacee extends StatelessWidget {
         child: PhotoEncadree(
           galerie: galerie,
           photo: photo,
-          marque: marqueDuGeste(dx),
+          marque: marqueDuGeste(dx, rangement: rangement),
         ),
       ),
     );
@@ -211,6 +220,7 @@ class CarteQuiPart extends StatelessWidget {
     required this.depart,
     required this.supprimer,
     required this.quandPartie,
+    this.rangement = false,
   });
 
   final Galerie galerie;
@@ -218,6 +228,7 @@ class CarteQuiPart extends StatelessWidget {
   final Offset depart;
   final bool supprimer;
   final VoidCallback quandPartie;
+  final bool rangement;
 
   @override
   Widget build(BuildContext context) {
@@ -232,7 +243,8 @@ class CarteQuiPart extends StatelessWidget {
           duration: const Duration(milliseconds: 280),
           curve: Curves.easeIn,
           onEnd: quandPartie,
-          builder: (_, position, _) => _CarteDeplacee(galerie, photo, position),
+          builder: (_, position, _) =>
+              _CarteDeplacee(galerie, photo, position, rangement),
         ),
       ),
     );
