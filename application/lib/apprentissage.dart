@@ -1,17 +1,23 @@
 import 'dart:math';
 
+import 'gouts.dart';
+
 // Le moteur de suggestions. Il ordonne et étiquette, il ne supprime rien et
 // ne marque rien comme supprimé.
 
 /// Pour ajouter un type : une valeur ici, et de quoi la reconnaître dans
 /// [typeDepuisDossier] ou un autre signal. Le reste suit.
 enum TypePhoto {
-  capture(suggerable: true, ageMinimal: Duration(days: 30)),
-  autre(suggerable: false);
+  capture(parComptage: true, ageMinimal: Duration(days: 30)),
 
-  const TypePhoto({required this.suggerable, this.ageMinimal = Duration.zero});
+  /// Toutes les autres : seule l'image dit si l'une ressemble à celles que la
+  /// personne écarte. Voir [Gouts].
+  autre(parComptage: false);
 
-  final bool suggerable;
+  const TypePhoto({required this.parComptage, this.ageMinimal = Duration.zero});
+
+  /// Le type suffit à suggérer, sans regarder l'image.
+  final bool parComptage;
 
   /// En dessous, jamais suggérée : une capture récente sert peut-être encore.
   final Duration ageMinimal;
@@ -60,6 +66,7 @@ class PhotoATrier {
     this.visage,
     this.code,
     this.semblable,
+    this.ressemblance,
     this.passee = false,
   });
 
@@ -80,6 +87,9 @@ class PhotoATrier {
   /// être la dernière copie.
   final bool? semblable;
 
+  /// Présente si l'image ressemble à celles que la personne écarte.
+  final Ressemblance? ressemblance;
+
   /// « Passer » : elle attend que toutes les autres aient été montrées.
   final bool passee;
 }
@@ -91,7 +101,7 @@ class PhotoPlacee {
   final Source source;
 
   /// Présente pour une suggestion seulement.
-  final Comptage? raison;
+  final Raison? raison;
 }
 
 /// Un choix fait par la personne. « Passer » n'en est pas un.
@@ -114,7 +124,7 @@ class Choix {
 }
 
 /// « Vous supprimez [supprimees] captures d'écran sur [total]. »
-class Comptage {
+class Comptage implements Raison {
   const Comptage({required this.gardees, required this.supprimees});
 
   final int gardees;
@@ -132,15 +142,20 @@ enum EtatType {
   aDemander,
   actif,
 
-  /// Accepté, mais trop de photos gardées : reprend seul si l'habitude revient.
+  /// Accepté, mais trop de photos gardées ou plus assez de preuves : reprend
+  /// seul si l'habitude revient.
   enPause,
 
-  /// Refusé, ou type sans signal fiable.
+  /// Refusé.
   coupe,
 }
 
 class Apprentissage {
-  Apprentissage();
+  Apprentissage([Gouts? gouts]) : gouts = gouts ?? Gouts();
+
+  /// Ce que disent les images, pour les photos hors [TypePhoto.parComptage].
+  /// Enregistré à part.
+  final Gouts gouts;
 
   /// Nombre de choix spontanés avant de poser la question.
   static const choixMinimum = 8;
@@ -170,22 +185,28 @@ class Apprentissage {
 
   void noter(Choix choix) => _choix[choix.id] = choix;
 
-  void annuler(String id) => _choix.remove(id);
+  void annuler(String id) {
+    _choix.remove(id);
+    gouts.annuler(id);
+  }
 
   /// Repart de zéro pour ce type, réponse comprise.
   void oublier(TypePhoto type) {
     _choix.removeWhere((_, c) => c.type == type);
+    if (!type.parComptage) gouts.toutOublier();
     _reponses.remove(type);
   }
 
   void toutOublier() {
     _choix.clear();
+    gouts.toutOublier();
     _reponses.clear();
   }
 
   /// Efface l'identité des photos [ids] en gardant leur place dans l'ordre des
   /// choix : ni les comptages ni les derniers choix ne changent.
   void anonymiser(Set<String> ids) {
+    gouts.anonymiser(ids);
     if (!ids.any(_choix.containsKey)) return;
     final anciens = [..._choix.values];
     _choix.clear();
@@ -207,6 +228,7 @@ class Apprentissage {
 
   /// Changement d'avis en relecture. Un choix fait en lot reste non compté.
   void changer(String id, {required bool supprimer}) {
+    gouts.changer(id, supprimer: supprimer);
     final ancien = _choix[id];
     if (ancien == null) return;
     _choix[id] = Choix(
@@ -220,8 +242,16 @@ class Apprentissage {
 
   Iterable<Choix> get _spontanes => _choix.values.where((c) => !c.enLot);
 
-  Comptage comptage(TypePhoto type) =>
-      _compter(_spontanes.where((c) => c.type == type));
+  Comptage comptage(TypePhoto type) => type.parComptage
+      ? _compter(_spontanes.where((c) => c.type == type))
+      : Comptage(
+          gardees: gouts.total - gouts.ecartees,
+          supprimees: gouts.ecartees,
+        );
+
+  /// Avant ce nombre de choix, rien ne peut être suggéré.
+  static int choixAvant(TypePhoto type) =>
+      type.parComptage ? choixMinimum : Gouts.debut;
 
   Reponse reponse(TypePhoto type) => _reponses[type] ?? Reponse.aucune;
 
@@ -230,7 +260,16 @@ class Apprentissage {
 
   EtatType etat(TypePhoto type) {
     final reponse = this.reponse(type);
-    if (!type.suggerable || reponse == Reponse.non) return EtatType.coupe;
+    if (reponse == Reponse.non) return EtatType.coupe;
+    if (!type.parComptage) {
+      return switch ((reponse, gouts.seuil)) {
+        (Reponse.aucune, null) => EtatType.apprend,
+        (Reponse.aucune, _) => EtatType.aDemander,
+        (_, null) =>
+          gouts.total < Gouts.debut ? EtatType.apprend : EtatType.enPause,
+        _ => EtatType.actif,
+      };
+    }
     final choix = _spontanes.where((c) => c.type == type).toList();
     if (choix.length < choixMinimum) return EtatType.apprend;
     final tous = _compter(choix);
@@ -256,23 +295,34 @@ class Apprentissage {
   /// Au moins une tant qu'un type est actif : sans suggestion à juger, la part
   /// ne pourrait plus remonter. C'est la pause qui ramène à zéro.
   int get suggestionsParPaquet {
-    final actifs = {
-      for (final t in TypePhoto.values)
-        if (etat(t) == EtatType.actif) t,
-    };
-    if (actifs.isEmpty) return 0;
-    final jugees = [
-      for (final c in _spontanes)
-        if (c.source == Source.suggestion && actifs.contains(c.type)) c,
-    ];
+    var quota = 0;
+    for (final type in TypePhoto.values) {
+      if (etat(type) != EtatType.actif) continue;
+      final jugees = type.parComptage
+          ? [
+              for (final c in _spontanes)
+                if (c.source == Source.suggestion && c.type == type)
+                  c.supprimer,
+            ]
+          : gouts.suggestionsJugees;
+      // Le type le mieux suivi décide : un autre, mal suivi, se met en pause.
+      quota = max(quota, _quota(jugees));
+    }
+    return quota;
+  }
+
+  static int _quota(List<bool> jugees) {
     if (jugees.length < fenetre) return suggestionsAuDepart;
-    final acceptees = _compter(_derniers(jugees, fenetre)).supprimees;
+    final acceptees = jugees
+        .skip(jugees.length - fenetre)
+        .where((suivie) => suivie)
+        .length;
     return max(1, (suggestionsMax * acceptees / fenetre).round());
   }
 
   /// Les exclusions, quelle que soit la tendance du type.
   static bool suggestionPermise(PhotoATrier photo, DateTime maintenant) =>
-      photo.type.suggerable &&
+      (photo.type.parComptage || photo.ressemblance != null) &&
       !photo.favori &&
       photo.visage != true &&
       photo.code == false &&
@@ -292,12 +342,12 @@ class Apprentissage {
     required DateTime maintenant,
     List<Source> precedentes = const [],
   }) {
-    final raisons = {
+    final comptages = {
       for (final t in TypePhoto.values)
         if (etat(t) == EtatType.actif) t: comptage(t),
     };
     bool suggerable(PhotoATrier p) =>
-        raisons.containsKey(p.type) && suggestionPermise(p, maintenant);
+        comptages.containsKey(p.type) && suggestionPermise(p, maintenant);
 
     final uniques = <String, PhotoATrier>{};
     for (final p in photos) {
@@ -328,7 +378,7 @@ class Apprentissage {
             PhotoPlacee(
               suggestion,
               Source.suggestion,
-              raisons[suggestion.type],
+              suggestion.ressemblance ?? comptages[suggestion.type],
             ),
           );
           affilee++;
@@ -398,8 +448,8 @@ class Apprentissage {
   };
 
   /// Ce qui est illisible est ignoré : au pire l'application repose la question.
-  factory Apprentissage.depuisJson(Object? json) {
-    final lu = Apprentissage();
+  factory Apprentissage.depuisJson(Object? json, [Gouts? gouts]) {
+    final lu = Apprentissage(gouts);
     if (json is! Map) return lu;
     if (json['reponses'] case final Map reponses) {
       for (final r in reponses.entries) {

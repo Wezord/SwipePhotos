@@ -24,7 +24,7 @@ Rien n'est supprimé sans relecture ni confirmation du téléphone.
 | `securite/envoyer-sur-google-play.md` | Marche à suivre pour le porteur du projet : clé, compilation, envoi, avec `google-play.ps1` |
 | `securite/verifier_apk.sh` | Contrôle d'un APK avant distribution : autorisations, réglages, signature |
 | `ingenieur/architecture.md` | Contraintes des systèmes (2), technologie (3), structure (4), apprentissage (5), étapes (6) |
-| `ingenieur/simulation/` | Simulations de l'apprentissage et des doublons sur données synthétiques, mesures du flou et de la ressemblance |
+| `ingenieur/simulation/` | Simulations de l'apprentissage et des doublons sur données synthétiques, mesures du flou et de la ressemblance ; `mesure_gouts.dart` mesure le code de l'application |
 | `design/fiche-design.md` | Parcours (2), calcul de la place (3), suggestions (4), identité visuelle (5), vidéos (5 bis), règles de développement (6), à reprendre par l'ingénieur (9) |
 | `design/maquette/` | Maquette `index.html`, images et leurs crédits |
 | `design/google-play/` | Images de la fiche Google Play ; prêtes dans `pret/` |

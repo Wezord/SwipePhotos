@@ -7,7 +7,9 @@ import 'package:photo_manager/photo_manager.dart';
 
 import 'apprentissage.dart';
 import 'codes.dart' as codes;
+import 'gouts.dart';
 import 'semblables.dart';
+import 'vision.dart';
 
 /// Photos et vidéos sont triées à part : chacune a son accès, sa liste, sa
 /// corbeille et sa mémoire.
@@ -145,6 +147,10 @@ abstract class Galerie {
   /// Résumé de l'image pour la comparer à d'autres. Lève une exception si
   /// l'image est illisible.
   Future<Signature> signature(Photo photo);
+
+  /// Ce que les modèles d'image voient dans la photo. Lève une exception si
+  /// l'on ne peut pas le savoir. Tout se passe sur le téléphone.
+  Future<Regard> regard(Photo photo);
 
   /// L'adresse à donner au lecteur, sans copier le fichier. Nulle si la vidéo
   /// est introuvable.
@@ -358,6 +364,15 @@ class GalerieTelephone implements Galerie {
   @override
   Future<Signature> signature(Photo photo) async =>
       compute(_resumer, await _pixels(photo, 512));
+
+  /// Ouverts à la première photo regardée, puis gardés.
+  late final Future<Vision> _vision = Vision.ouvrir();
+
+  @override
+  Future<Regard> regard(Photo photo) async {
+    final (largeur, hauteur, rgba) = await _pixels(photo, 512);
+    return (await _vision).regarder(largeur, hauteur, rgba);
+  }
 
   static Signature _resumer(_Pixels i) =>
       Signature.depuisRgba(i.$1, i.$2, i.$3);

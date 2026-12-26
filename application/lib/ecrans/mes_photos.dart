@@ -13,6 +13,7 @@ import 'corbeille.dart';
 import 'habitudes.dart';
 import 'langue.dart';
 import 'relecture.dart';
+import 'suggestions.dart';
 import 'videos.dart';
 
 /// Où en est la place : à vérifier, dans la corbeille, libérée. Sert aux photos
@@ -170,6 +171,12 @@ class EcranMesPhotos extends StatelessWidget {
           ),
       ] else ...[
         _versLesVideos(context, ligne, ouvrir),
+        if (tri.suggestionsActives)
+          ligne(
+            t.suggestions,
+            t.suggestionsDetail,
+            () => ouvrir(EcranSuggestions(tri)),
+          ),
         // Les vidéos n'ont pas de suggestions, donc pas d'habitudes.
         ligne(
           t.habitudes,

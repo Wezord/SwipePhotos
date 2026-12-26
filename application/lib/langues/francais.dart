@@ -1,5 +1,6 @@
 import '../apprentissage.dart';
 import '../galerie.dart';
+import '../gouts.dart';
 import 'textes.dart';
 
 class Francais extends Textes {
@@ -127,13 +128,18 @@ class Francais extends Textes {
   String get verifierEtSupprimer => 'Vérifier et supprimer';
 
   @override
-  String questionTitre(TypePhoto type) =>
-      'Vous signaler les ${this.type(type)} à supprimer ?';
+  String questionTitre(TypePhoto type) => type.parComptage
+      ? 'Vous signaler les ${this.type(type)} à supprimer ?'
+      : 'Vous signaler d’autres photos à supprimer ?';
   @override
-  String questionTexte(TypePhoto type, Comptage c) =>
-      'Vous avez écarté ${c.supprimees} ${this.type(type)} sur ${c.total}. '
-      'L’application peut vous signaler les suivantes. Vous déciderez à chaque '
-      'fois.';
+  String questionTexte(TypePhoto type, Comptage c) => !type.parComptage
+      ? 'Après ${c.total} choix, l’application commence à reconnaître les '
+            'photos que vous écartez. Elle peut vous signaler celles qui leur '
+            'ressemblent. Elle se trompera parfois : vous déciderez à chaque '
+            'fois.'
+      : 'Vous avez écarté ${c.supprimees} ${this.type(type)} sur ${c.total}. '
+            'L’application peut vous signaler les suivantes. Vous déciderez à chaque '
+            'fois.';
   @override
   String get questionOui => 'Oui, me les signaler';
   @override
@@ -143,6 +149,10 @@ class Francais extends Textes {
   @override
   String suggestionRaison(TypePhoto type, Comptage c) =>
       'Vous avez écarté ${c.supprimees} ${this.type(type)} sur ${c.total}.';
+  @override
+  String suggestionRessemblance(Ressemblance r) =>
+      'Parmi les ${r.total} photos triées qui lui ressemblent le plus, vous en '
+      'avez écarté ${r.ecartees}.';
   @override
   String get corriger => 'Corriger';
 
@@ -371,13 +381,42 @@ class Francais extends Textes {
       n > 0 ? '${nombre(Media.video, n)} à voir' : 'Aucune à voir';
 
   @override
+  String get suggestions => 'Suggestions';
+  @override
+  String get suggestionsDetail =>
+      'Ce que l’application vous propose de supprimer';
+  @override
+  String get suggestionsAide =>
+      'Rien n’est choisi d’avance. Touchez la croix pour mettre une photo dans '
+      'la liste à vérifier, ou la photo pour la voir en grand.';
+  @override
+  String rechercheEnCours(int vues, int total) =>
+      'Recherche en cours : $vues photos regardées sur $total. Gardez cet écran '
+      'ouvert.';
+  @override
+  String suggestionsNombre(int n, {required bool encore}) => n == 0
+      ? encore
+            ? 'Aucune suggestion pour l’instant.'
+            : 'Aucune suggestion. Elles viendront avec vos prochains choix.'
+      : n == 1
+      ? '1 suggestion'
+      : '$n suggestions';
+  @override
+  String mettreDansLaListeDu(DateTime d) =>
+      'Mettre dans la liste la photo du ${jour(d)}';
+  @override
+  String sortirDeLaListeDu(DateTime d) =>
+      'Retirer de la liste la photo du ${jour(d)}';
+
+  @override
   String get habitudes => 'Vos habitudes';
   @override
   String get habitudesDetail => 'Ce que l’application a retenu de vos choix';
   @override
   String get habitudesAide =>
-      'L’application compte vos choix par type de photo, sur ce téléphone '
-      'seulement. Elle ne reconnaît que les captures d’écran pour l’instant. '
+      'L’application apprend de vos choix, sur ce téléphone seulement. Pour '
+      'les captures d’écran, elle les compte. Pour les autres photos, elle '
+      'compare les images avec celles que vous avez écartées ou gardées. '
       'Écarter une photo, c’est la mettre dans la liste à supprimer. Les choix '
       'faits dans un groupe de photos semblables ne comptent pas.';
   @override
@@ -398,14 +437,25 @@ class Francais extends Textes {
   @override
   String get choixVarient => 'Vos choix varient, donc pas de suggestion.';
   @override
+  String get pasEncoreSur =>
+      'L’application compare ses prévisions à vos choix. Elle n’est pas encore '
+      'assez sûre pour vous signaler des photos.';
+  @override
+  String get imagesIllisibles =>
+      'L’analyse des images ne fonctionne pas sur ce téléphone.';
+  @override
   String get suggestionsPossibles => 'Suggestions possibles, si vous voulez.';
   @override
-  String get suggestionsActives =>
-      'Suggestions actives, sauf pour les favoris, les captures de moins de 30 '
-      'jours et celles avec un code QR ou un code-barres, comme un billet.';
+  String suggestionsActives(TypePhoto type) => !type.parComptage
+      ? 'Suggestions actives, sauf pour les favoris, les photos où '
+            'l’application voit un visage et celles avec un code QR ou un '
+            'code-barres. Un visage petit ou de profil peut lui échapper.'
+      : 'Suggestions actives, sauf pour les favoris, les captures de moins de 30 '
+            'jours et celles avec un code QR ou un code-barres, comme un billet.';
   @override
-  String get suggestionsEnPause =>
-      'Vous en gardez de plus en plus : suggestions en pause.';
+  String suggestionsEnPause(TypePhoto type) => !type.parComptage
+      ? 'L’application n’est plus assez sûre d’elle : suggestions en pause.'
+      : 'Vous en gardez de plus en plus : suggestions en pause.';
   @override
   String get suggestionsCoupees => 'Vous avez coupé ces suggestions.';
   @override
@@ -492,9 +542,13 @@ class Francais extends Textes {
         'Elle lit la date, les dimensions, le poids, le dossier et la marque '
             '« favori », ainsi que la durée des vidéos.',
         'Les photos sont analysées sur le téléphone pour rapprocher celles qui '
-            'se ressemblent et repérer un code QR ou un code-barres sur une '
-            'capture d’écran. L’application retient si la capture montre un '
-            'code, jamais ce qu’il contient. Les vidéos ne sont pas analysées.',
+            'se ressemblent, reconnaître celles qui ressemblent aux photos que '
+            'vous écartez, et repérer un code QR ou un code-barres. '
+            'L’application retient si une photo montre un code, jamais ce qu’il '
+            'contient. Les vidéos ne sont pas analysées.',
+        'Elle regarde aussi s’il y a un visage, pour ne pas vous proposer de '
+            'supprimer cette photo. Elle ne reconnaît pas les personnes et ne '
+            'compare pas les visages.',
         'Elle ne demande pas la position enregistrée dans vos photos.',
       ],
     ),
@@ -502,7 +556,9 @@ class Francais extends Textes {
       'Ce qu’elle garde sur votre téléphone',
       [
         'Vos choix, avec l’identifiant, la date et les dimensions de chaque '
-            'photo ou vidéo ; ce qu’elle a retenu de vos habitudes ; les photos '
+            'photo ou vidéo ; ce qu’elle a retenu de vos habitudes ; pour les '
+            'photos analysées, un résumé de 64 nombres, trop court pour revoir '
+            'l’image, et la présence ou non d’un visage ; les photos '
             'semblables que vous avez triées ensemble ; la liste de ce qu’elle '
             'a mis à la corbeille ; les vidéos qu’elle n’a pas pu lire ; votre réponse sur l’ajout des vidéos ; la langue choisie.',
         'Des aperçus temporaires, effacés à l’ouverture de l’application et '
@@ -520,7 +576,10 @@ class Francais extends Textes {
       'Durée et effacement',
       [
         'Quand une photo ou une vidéo a disparu du téléphone depuis 90 jours, '
-            'ses choix ne permettent plus de l’identifier. Si l’application '
+            'ses choix ne sont plus liés à elle : ni son identifiant, ni sa '
+            'date, ni ses dimensions. Le résumé de son image peut rester dans '
+            'ce que l’application a appris, avec les 1 000 derniers choix au '
+            'plus. Si l’application '
             'l’a mise à la corbeille, comptez environ cinq mois après ce '
             'moment. Le nettoyage se fait à l’ouverture de l’application. '
             'Restent des totaux '

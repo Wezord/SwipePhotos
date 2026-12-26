@@ -275,7 +275,7 @@ class _EcranTriState extends State<EcranTri> {
                           text: '${t.suggestion} ',
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
-                        TextSpan(text: t.suggestionRaison(photo.type, raison)),
+                        TextSpan(text: t.raison(photo.type, raison)),
                       ],
                     ),
                     textAlign: TextAlign.center,

@@ -121,7 +121,7 @@ Seul le flou est mesuré (voir ci-dessous). Un signal n'entre dans les suggestio
 | Capture d'écran | iPhone : marqueur du système. Android : nom du dossier | Presque nul | Dossiers différents selon les marques |
 | Doublon, rafale | Empreinte proche et prises à peu de temps d'écart | Une analyse par photo | Seuils à régler |
 | Flou | Contraste des détails sur la miniature | Faible | **Mesuré : pas assez fiable pour suggérer.** Sert seulement à conseiller la plus nette d'un groupe |
-| Visage | Détecteur `BlazeFace` de `mediapipe_vision` | Une analyse par photo | Modèle à courte portée : visages lointains parfois manqués |
+| Visage | Deux détecteurs `BlazeFace`, de près et de loin, avec `flutter_litert` | Une analyse par photo | **Mesuré**, voir plus bas : un petit visage peut échapper |
 | Favori | Donnée du système | Nul | |
 | Poids | Taille donnée par la bibliothèque galerie | À mesurer | Peu fiable sur iPhone, surtout pour les captures. Photo Live : vérifier que la partie vidéo est comptée |
 | QR code | Lecture de code sur la miniature, si l'essai la montre simple et fiable | À mesurer | Sert seulement à **ne pas** suggérer |
@@ -193,9 +193,31 @@ Données **inventées**, sans valeur de prédiction. J'ai retiré les doublons d
 | Toutes les photos | 74 % | 76 % | 77 % | 80 % |
 | Sans les captures | 39 % | 50 % | 56 % | 68 % |
 
-- **Décision : ne pas ajouter la ressemblance.** Elle ne gagne qu'environ 1,6 point sur les comptages, et 30 personnes n'auraient que 35 % de chances de le prouver. Avec des goûts plus précis ou plus capricieux, le gain tombe à 1 point ou moins.
+- **Décision d'alors : ne pas ajouter la ressemblance** (revue le 26 décembre, voir ci-dessous). Elle ne gagne qu'environ 1,6 point sur les comptages, et 30 personnes n'auraient que 35 % de chances de le prouver. Avec des goûts plus précis ou plus capricieux, le gain tombe à 1 point ou moins.
 - **Sans les captures, le gain est net mais ne suffit pas :** environ une suggestion sur deux serait fausse.
 - **Pour l'essai en bêta :** regarder aussi les photos hors captures à part, sinon les captures cachent l'effet. Essayer d'abord les sujets reconnus : ils font mieux ici quand les goûts sont larges, et s'expliquent (« vous supprimez souvent vos photos de repas »).
+
+### La ressemblance, ajoutée à la demande du porteur du projet
+
+Le 26 décembre 2026, le porteur du projet a demandé l'IA complète, sans attendre l'essai avec 30 personnes. **La preuve sur de vrais goûts manque donc toujours.** Pour en limiter le risque, l'application se contrôle elle-même :
+
+1. Chaque photo est résumée en 64 nombres par MobileNetV3 Small. Une régression logistique apprend des 1 000 derniers choix, tous les 10 choix.
+2. Avant chaque choix, elle note ce qu'elle prévoyait. Elle ne demande à suggérer que si, sur les 40 dernières photos au-dessus d'un seuil (10 au moins), 70 % ont été écartées, marge d'erreur comprise. Si cela cesse d'être vrai, elle se met en pause.
+3. Il faut aussi que 5 des 8 photos triées les plus ressemblantes aient été écartées. C'est la raison affichée.
+4. Visages, favoris, codes et photos semblables à une autre sont exclus. Les captures gardent leur comptage.
+
+`simulation/mesure_gouts.dart` fait tourner le code de l'application sur 2 493 vraies photos (COCO), avec des goûts **inventés** : 120 personnes, 800 choix chacune, environ 38 % de photos écartées.
+
+| Goûts inventés | Suggestions justes | Personnes qui en reçoivent | Suggérées pour 100 photos, à la fin |
+|---|---|---|---|
+| Nets, par grand sujet | 74 % | 59 % | 3,9 |
+| Nets, par sujet précis | 71 % | 34 % | 1,5 |
+| Capricieux | 63 % | 28 % | 0,7 |
+| Au hasard | aucune tendance à trouver | 2 % | 0 |
+
+- **Une suggestion sur trois ou quatre serait fausse**, contre environ six sur dix en proposant au hasard. Les premières viennent vers 290 choix (médiane des personnes qui en reçoivent).
+- COCO contient peu de tickets, de photos de poche ou de papiers : le vrai résultat peut être meilleur ou moins bon.
+- **Visages**, sur COCO : vus dans 99 % des cas de près, 96 % à moyenne distance, 73 % s'ils sont petits, 30 % de très loin. En échange, 19 % des photos sans personne passent pour des portraits et ne sont pas suggérées ; des animaux en font partie.
 
 ### Comment prouver que l'apprentissage sert
 
