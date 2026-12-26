@@ -1,5 +1,7 @@
+import '../apparence.dart' show majuscule;
 import '../apprentissage.dart';
 import '../galerie.dart';
+import '../semblables.dart';
 import 'textes.dart';
 
 class Francais extends Textes {
@@ -149,9 +151,19 @@ class Francais extends Textes {
   @override
   String photosSemblables(int n) => '$n photos semblables';
   @override
-  String get choisissezGardees => 'Choisissez celles que vous gardez';
+  String get glisserChacune => 'À gauche : supprimer. À droite : garder.';
   @override
   String get uneParUne => 'Les voir une par une';
+  @override
+  String voirEnsemble(int n) => 'Voir les $n ensemble';
+  @override
+  String photoSur(int numero, int total) => 'photo $numero sur $total';
+  @override
+  String vignette(int numero, {bool? supprimer}) => switch (supprimer) {
+    null => 'Photo $numero',
+    true => 'Photo $numero, à supprimer',
+    false => 'Photo $numero, gardée',
+  };
   @override
   String supprimerLes(int n) => 'Supprimer les $n';
   @override
@@ -162,7 +174,54 @@ class Francais extends Textes {
   @override
   String agrandirNumero(int numero) => 'Agrandir la photo $numero';
   @override
-  String get plusNette => 'Semble la plus nette';
+  String get aSupprimer => 'À supprimer';
+  String _remarque(Remarque r) => switch (r) {
+    Remarque.plusNette => 'la plus nette',
+    Remarque.moinsNette => 'moins nette',
+    Remarque.plusPetite => 'plus petite',
+    Remarque.sombre => 'trop sombre',
+    Remarque.claire => 'trop claire',
+  };
+
+  @override
+  String avisPhoto(Set<Remarque> remarques, {required bool meilleure}) =>
+      majuscule(
+        [
+          if (meilleure) 'la meilleure',
+          for (final r in Remarque.values)
+            if (remarques.contains(r)) _remarque(r),
+        ].join(', '),
+      );
+
+  @override
+  String avisPhrase(Avis avis, int place) {
+    if (avis.meilleure == place || avis.remarques.every((r) => r.isEmpty)) {
+      return avisGroupe(avis);
+    }
+    final mots = avis.remarques[place];
+    return mots.isEmpty ? '' : '${avisPhoto(mots, meilleure: false)}.';
+  }
+
+  @override
+  String avisGroupe(Avis avis) {
+    final n = avis.remarques.length;
+    final meilleure = avis.meilleure;
+    if (meilleure == null) {
+      return avis.remarques.every((r) => r.isEmpty)
+          ? 'Les $n se valent.'
+          : 'Pas de meilleure évidente.';
+    }
+    if (avis.remarques[meilleure].contains(Remarque.plusNette)) {
+      return 'La meilleure des $n : c’est la plus nette.';
+    }
+    final defauts = [
+      for (final r in Remarque.values)
+        if (r != Remarque.plusNette && avis.remarques.any((s) => s.contains(r)))
+          n > 2 ? '${_remarque(r)}s' : _remarque(r),
+    ].join(' ou ');
+    return 'La meilleure des $n : '
+        '${n > 2 ? 'les autres sont' : 'l’autre est'} $defauts.';
+  }
 
   @override
   String lireDu(DateTime d) => 'Lire la vidéo du ${jour(d)}';
@@ -199,12 +258,15 @@ class Francais extends Textes {
             'semblables sont déjà supprimées.';
   @override
   String pasAffichees(Media m, int n) =>
-      '${nombre(m, n)} pas encore affichées : elles ne seront pas supprimées. '
-      'Remontez pour les voir.';
+      '${nombre(m, n)} pas encore '
+      '${n > 1 ? 'affichées : elles ne seront pas supprimées' : 'affichée : elle ne sera pas supprimée'}. '
+      'Remontez pour ${n > 1 ? 'les' : 'la'} voir.';
   @override
-  String get versLaCorbeille =>
-      'Elles iront dans la corbeille du téléphone. Vous pourrez encore les '
-      'récupérer.';
+  String versLaCorbeille(int n) => n > 1
+      ? 'Elles iront dans la corbeille du téléphone. Vous pourrez encore les '
+            'récupérer.'
+      : 'Elle ira dans la corbeille du téléphone. Vous pourrez encore la '
+            'récupérer.';
   @override
   String get regardezTout => 'Regardez toute la liste avant de supprimer.';
   @override
@@ -492,7 +554,8 @@ class Francais extends Textes {
         'Elle lit la date, les dimensions, le poids, le dossier et la marque '
             '« favori », ainsi que la durée des vidéos.',
         'Les photos sont analysées sur le téléphone pour rapprocher celles qui '
-            'se ressemblent et repérer un code QR ou un code-barres sur une '
+            'se ressemblent, comparer leur netteté et leur luminosité, et '
+            'repérer un code QR ou un code-barres sur une '
             'capture d’écran. L’application retient si la capture montre un '
             'code, jamais ce qu’il contient. Les vidéos ne sont pas analysées.',
         'Elle ne demande pas la position enregistrée dans vos photos.',

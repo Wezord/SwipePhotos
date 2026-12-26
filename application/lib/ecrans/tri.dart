@@ -34,6 +34,39 @@ class _EcranTriState extends State<EcranTri> {
   final _enVol = <({Photo photo, Offset depart, bool supprimer})>[];
   bool _questionOuverte = false;
 
+  /// Le groupe affiché, ses choix dans l'ordre où ils sont faits, et la photo
+  /// demandée par sa vignette. Rien n'est enregistré avant le dernier choix.
+  String? _cleGroupe;
+  var _choixGroupe = <String, bool>{};
+  String? _visee;
+
+  /// Un premier swipe suffit : les photos sans choix restent alors gardées.
+  bool _swipe = false;
+  bool _ensemble = false;
+
+  /// Le dernier groupe terminé : « Annuler » y revient photo par photo.
+  ({String cle, Map<String, bool> choix})? _groupeFini;
+
+  static String? _cle(List<Photo>? groupe) =>
+      groupe == null ? null : [for (final p in groupe) p.id].join(' ');
+
+  void _suivreGroupe(List<Photo>? groupe) {
+    final cle = _cle(groupe);
+    if (cle == _cleGroupe) return;
+    _cleGroupe = cle;
+    // Une photo du groupe a pu disparaître : garder les choix des autres.
+    final ids = {for (final p in groupe ?? const <Photo>[]) p.id};
+    _choixGroupe = {
+      for (final MapEntry(:key, :value) in _choixGroupe.entries)
+        if (ids.contains(key)) key: value,
+    };
+    _visee = null;
+    if (_choixGroupe.isEmpty) _ensemble = _swipe = false;
+  }
+
+  /// Autour de la photo, comprise dans la zone à faire glisser.
+  static const _marge = EdgeInsets.symmetric(horizontal: 18, vertical: 8);
+
   /// Un deuxième appui trop rapide viserait la photo suivante, à peine vue.
   Timer? _pause;
 
@@ -52,7 +85,12 @@ class _EcranTriState extends State<EcranTri> {
   Textes get t => Textes.de(context);
 
   void _choisir(Photo photo, Offset depart, {required bool supprimer}) {
-    if (!tri.choisir(photo, supprimer: supprimer)) return;
+    final groupe = tri.groupe;
+    if (groupe == null) {
+      if (!tri.choisir(photo, supprimer: supprimer)) return;
+    } else if (!_marquer(groupe, photo, supprimer: supprimer)) {
+      return;
+    }
     HapticFeedback.selectionClick();
     _pause = Timer(const Duration(milliseconds: 250), () {});
     if (!MediaQuery.disableAnimationsOf(context)) {
@@ -64,9 +102,64 @@ class _EcranTriState extends State<EcranTri> {
     if (type != null) _demander(type);
   }
 
+  /// Note un choix dans le groupe, et l'enregistre avec le dernier.
+  bool _marquer(List<Photo> groupe, Photo photo, {required bool supprimer}) {
+    if (tri.occupe) return false;
+    final choix = {..._choixGroupe}
+      ..remove(photo.id) // le plus récent en dernier, pour « Annuler »
+      ..[photo.id] = supprimer;
+    if (choix.length == groupe.length) {
+      return _enregistrerGroupe(
+        groupe,
+        gardeesDuGroupe(groupe, choix, seulement: false),
+        choix,
+      );
+    }
+    setState(() {
+      _choixGroupe = choix;
+      _visee = null;
+      _swipe = true;
+    });
+    return true;
+  }
+
+  bool _enregistrerGroupe(
+    List<Photo> groupe,
+    Set<String> gardees,
+    Map<String, bool> choix,
+  ) {
+    final cle = _cle(groupe)!;
+    if (!tri.choisirGroupe(groupe, gardees)) return false;
+    _groupeFini = (cle: cle, choix: choix);
+    return true;
+  }
+
+  void _annuler() {
+    if (tri.groupe != null && _choixGroupe.isNotEmpty) {
+      return setState(() {
+        final derniere = _choixGroupe.keys.last;
+        _choixGroupe = {..._choixGroupe}..remove(derniere);
+        _visee = derniere;
+        if (_choixGroupe.isEmpty) _swipe = false;
+      });
+    }
+    tri.annuler();
+    final fini = _groupeFini;
+    _groupeFini = null;
+    if (fini == null || _cle(tri.groupe) != fini.cle) return;
+    setState(() {
+      _suivreGroupe(tri.groupe);
+      if (fini.choix.isEmpty) return;
+      _visee = fini.choix.keys.last;
+      _choixGroupe = {...fini.choix}..remove(_visee);
+      _swipe = true;
+    });
+  }
+
+  /// Les boutons de la grille, pour tout le groupe d'un coup.
   void _choisirGroupe(List<Photo> groupe, Set<String> gardees) {
     if (_pause?.isActive ?? false) return;
-    if (!tri.choisirGroupe(groupe, gardees)) return;
+    if (!_enregistrerGroupe(groupe, gardees, const {})) return;
     HapticFeedback.selectionClick();
     _pause = Timer(const Duration(milliseconds: 250), () {});
   }
@@ -138,7 +231,9 @@ class _EcranTriState extends State<EcranTri> {
 
   @override
   Widget build(BuildContext context) {
-    final photo = tri.courante;
+    final groupe = tri.groupe;
+    _suivreGroupe(groupe);
+    final photo = groupe == null ? tri.courante : _photoDuGroupe(groupe);
     final liste = tri.liste;
     if (photo == null) return _fini(liste.length);
     // Cet écran ne défile pas : au-delà, le texte chasserait la photo.
@@ -148,12 +243,29 @@ class _EcranTriState extends State<EcranTri> {
     );
   }
 
+  List<Photo> _aChoisir(List<Photo> groupe) => [
+    for (final p in groupe)
+      if (!_choixGroupe.containsKey(p.id)) p,
+  ];
+
+  Photo _photoDuGroupe(List<Photo> groupe) =>
+      groupe.where((p) => p.id == _visee).firstOrNull ??
+      _aChoisir(groupe).firstOrNull ??
+      groupe.first;
+
   Widget _photo(BuildContext context, Photo photo, List<Photo> liste) {
     final petit = Theme.of(context).textTheme.bodySmall;
     final poidsPhoto = tri.poidsConnu(photo);
-    final suivante = tri.suivante;
     final groupe = tri.groupe;
+    final ensemble = groupe != null && _ensemble;
+    final suivante = groupe == null
+        ? tri.suivante
+        : _aChoisir(groupe).where((p) => p.id != photo.id).firstOrNull;
+    final avis = groupe == null ? null : tri.avis(groupe);
     final raison = groupe == null ? tri.suggestion : null;
+    final serre =
+        MediaQuery.sizeOf(context).height <
+        MediaQuery.textScalerOf(context).scale(520);
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -180,14 +292,22 @@ class _EcranTriState extends State<EcranTri> {
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         Text(
-                          groupe != null
-                              ? t.choisissezGardees
+                          ensemble
+                              ? t.glisserChacune
                               : [
+                                  if (groupe != null)
+                                    majuscule(
+                                      t.photoSur(
+                                        groupe.indexOf(photo) + 1,
+                                        groupe.length,
+                                      ),
+                                    ),
                                   if (photo.estVideo)
                                     t.jour(photo.date)
                                   else if (poidsPhoto != null && poidsPhoto > 0)
                                     t.environ(poidsPhoto),
-                                  t.encoreAVoir(tri.restantes),
+                                  if (groupe == null)
+                                    t.encoreAVoir(tri.restantes),
                                 ].join(', '),
                           textAlign: TextAlign.center,
                           style: petit,
@@ -196,37 +316,47 @@ class _EcranTriState extends State<EcranTri> {
                     ),
                   ),
                   IconButton(
-                    onPressed: tri.peutAnnuler ? tri.annuler : null,
+                    onPressed: tri.peutAnnuler || _choixGroupe.isNotEmpty
+                        ? _annuler
+                        : null,
                     icon: const Icon(Icons.undo),
                     tooltip: t.annulerDernier,
                   ),
                 ],
               ),
             ),
-            if (groupe != null)
+            if (ensemble)
               Expanded(
                 child: VueGroupe(
                   key: ValueKey('groupe-${[for (final p in groupe) p.id]}'),
                   galerie: tri.galerie,
                   groupe: groupe,
-                  conseillee: tri.conseillee(groupe),
+                  avis: avis,
                   quandChoisi: (gardees) => _choisirGroupe(groupe, gardees),
-                  quandSepare: tri.separer,
+                  quandSepare: () => setState(() => _ensemble = false),
+                  choix: _choixGroupe,
+                  seulement: !_swipe,
+                  quandGlissee: (p, {required supprimer}) {
+                    if (_marquer(groupe, p, supprimer: supprimer)) {
+                      HapticFeedback.selectionClick();
+                    }
+                  },
+                  quandMarquee: (p, supprimer) => setState(() {
+                    _choixGroupe = {..._choixGroupe}..remove(p.id);
+                    if (supprimer != null) _choixGroupe[p.id] = supprimer;
+                  }),
                 ),
               )
             else ...[
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 8,
-                  ),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      if (suivante != null)
-                        IgnorePointer(
-                          key: ValueKey('dessous-${suivante.id}'),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (suivante != null)
+                      IgnorePointer(
+                        key: ValueKey('dessous-${suivante.id}'),
+                        child: Padding(
+                          padding: _marge,
                           child: Opacity(
                             opacity: .3,
                             child: Transform.scale(
@@ -238,33 +368,57 @@ class _EcranTriState extends State<EcranTri> {
                             ),
                           ),
                         ),
-                      Semantics(
-                        key: ValueKey('dessus-${photo.id}'),
-                        image: true,
-                        label: t.mediaDu(tri.media, photo.date),
-                        child: Carte(
-                          galerie: tri.galerie,
-                          photo: photo,
-                          quandChoisi: _choisir,
-                          quandTouchee: () => _ouvrir(photo),
-                        ),
                       ),
-                      for (final v in _enVol)
-                        CarteQuiPart(
-                          key: ObjectKey(v),
+                    Semantics(
+                      key: ValueKey('dessus-${photo.id}'),
+                      image: true,
+                      label: t.mediaDu(tri.media, photo.date),
+                      child: Carte(
+                        galerie: tri.galerie,
+                        photo: photo,
+                        marge: _marge,
+                        quandChoisi: _choisir,
+                        quandTouchee: () => _ouvrir(photo),
+                      ),
+                    ),
+                    for (final v in _enVol)
+                      Padding(
+                        key: ObjectKey(v),
+                        padding: _marge,
+                        child: CarteQuiPart(
                           galerie: tri.galerie,
                           photo: v.photo,
                           depart: v.depart,
                           supprimer: v.supprimer,
                           quandPartie: () => setState(() => _enVol.remove(v)),
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
               ),
             ],
             AlertePanne(tri),
-            if (groupe == null) ...[
+            if (!ensemble) ...[
+              if (groupe != null) ...[
+                BandeGroupe(
+                  galerie: tri.galerie,
+                  groupe: groupe,
+                  actuelle: photo,
+                  choix: _choixGroupe,
+                  quandTouchee: (p) => setState(() => _visee = p.id),
+                ),
+                // Un conseil seulement : rien n'est choisi à la place de la
+                // personne. Sur un petit écran en grand texte, il cède la place
+                // à la photo et reste sur la vue d'ensemble.
+                if (avis != null && !serre)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Text(
+                      t.avisPhrase(avis, groupe.indexOf(photo)),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+              ],
               if (raison != null)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -286,7 +440,12 @@ class _EcranTriState extends State<EcranTri> {
                 children: [
                   if (raison != null)
                     TextButton(onPressed: _habitudes, child: Text(t.corriger)),
-                  if (tri.restantes > 1)
+                  if (groupe != null)
+                    TextButton(
+                      onPressed: () => setState(() => _ensemble = true),
+                      child: Text(t.voirEnsemble(groupe.length)),
+                    ),
+                  if (tri.peutPasser)
                     TextButton(onPressed: tri.passer, child: Text(t.passer)),
                   if (tri.partiel)
                     TextButton(
@@ -370,7 +529,7 @@ class _EcranTriState extends State<EcranTri> {
         ),
       TextButton(onPressed: _mesPhotos, child: Text(t.vos(tri.media))),
       if (tri.peutAnnuler)
-        TextButton(onPressed: tri.annuler, child: Text(t.annulerDernier)),
+        TextButton(onPressed: _annuler, child: Text(t.annulerDernier)),
     ],
   );
 }

@@ -15,34 +15,58 @@ int sensDuGeste(double dx, double vitesse) {
   return dx.abs() > 95 || (rapide && dx.abs() > 36) ? dx.sign.toInt() : 0;
 }
 
-double _angle(double dx) => dx / 22 * math.pi / 180;
+double angleDuGeste(double dx) => dx / 22 * math.pi / 180;
 
-/// La photo à trier. Glisser à gauche supprime, à droite garde.
-///
-/// Le choix est enregistré au moment où le doigt se lève, avant l'animation :
-/// aucun autre bouton ne peut s'intercaler.
-class Carte extends StatefulWidget {
-  const Carte({
-    super.key,
-    required this.galerie,
-    required this.photo,
-    required this.quandChoisi,
-    required this.quandTouchee,
-  });
+/// Les doigts posés sur une zone.
+class Doigts {
+  var _poses = 0;
 
-  final Galerie galerie;
-  final Photo photo;
-
-  /// Pour l'agrandir, ou lire la vidéo.
-  final VoidCallback quandTouchee;
-  final void Function(Photo photo, Offset depart, {required bool supprimer})
-  quandChoisi;
-
-  @override
-  State<Carte> createState() => _CarteState();
+  /// Deux doigts, ou un geste que le téléphone interrompt, ne choisissent
+  /// jamais. Il faut tout relâcher pour que le geste suivant le puisse.
+  bool unSeul = true;
 }
 
-class _CarteState extends State<Carte> with SingleTickerProviderStateMixin {
+class CompteDoigts extends StatelessWidget {
+  const CompteDoigts(this.doigts, {super.key, required this.child});
+  final Doigts doigts;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) => doigts.unSeul = ++doigts._poses == 1,
+    onPointerUp: (_) => doigts._poses--,
+    onPointerCancel: (_) => doigts
+      .._poses -= 1
+      ..unSeul = false,
+    child: child,
+  );
+}
+
+/// Une zone à faire glisser : à gauche pour supprimer, à droite pour garder. Le
+/// geste peut commencer n'importe où dedans, même à côté de la photo.
+///
+/// Le choix est donné au moment où le doigt se lève, avant l'animation : aucun
+/// autre bouton ne peut s'intercaler.
+class Glissable extends StatefulWidget {
+  const Glissable({
+    super.key,
+    required this.quandChoisi,
+    required this.builder,
+    this.doigts,
+  });
+
+  /// À partager entre des zones voisines, sous un même [CompteDoigts].
+  final Doigts? doigts;
+
+  final void Function(Offset depart, {required bool supprimer}) quandChoisi;
+  final Widget Function(BuildContext context, Offset position) builder;
+
+  @override
+  State<Glissable> createState() => _GlissableState();
+}
+
+class _GlissableState extends State<Glissable>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _retour =
       AnimationController(
         vsync: this,
@@ -58,8 +82,7 @@ class _CarteState extends State<Carte> with SingleTickerProviderStateMixin {
       );
   Offset _position = Offset.zero;
   Offset _depart = Offset.zero;
-  bool _deuxDoigts = false;
-  var _doigts = 0;
+  late final Doigts _doigts = widget.doigts ?? Doigts();
 
   @override
   void dispose() {
@@ -77,24 +100,16 @@ class _CarteState extends State<Carte> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => Listener(
-    onPointerDown: (_) {
-      _doigts++;
-      // Reste vrai si l'un des doigts se lève : il faut tout relâcher pour que
-      // le geste suivant puisse choisir.
-      _deuxDoigts = _doigts > 1;
-    },
-    onPointerUp: (_) => _doigts--,
-    onPointerCancel: (_) => _doigts--,
-    child: _gestes(context),
-  );
+  Widget build(BuildContext context) => widget.doigts != null
+      ? _gestes(context)
+      : CompteDoigts(_doigts, child: _gestes(context));
 
   Widget _gestes(BuildContext context) => GestureDetector(
-    onTap: widget.quandTouchee,
+    behavior: HitTestBehavior.opaque,
     // Deux doigts écartés, c'est vouloir agrandir, jamais choisir.
     onScaleStart: (_) => _retour.stop(),
     onScaleUpdate: (d) {
-      if (_deuxDoigts) {
+      if (!_doigts.unSeul) {
         if (_position != Offset.zero) setState(() => _position = Offset.zero);
         return;
       }
@@ -106,18 +121,60 @@ class _CarteState extends State<Carte> with SingleTickerProviderStateMixin {
       );
     },
     onScaleEnd: (d) {
-      final sens = _deuxDoigts
+      final sens = !_doigts.unSeul
           ? 0
           : sensDuGeste(_position.dx, d.velocity.pixelsPerSecond.dx);
       final depart = _position;
       _revenir(); // sans effet visible si la carte est remplacée
       if (sens != 0) {
-        widget.quandChoisi(widget.photo, depart, supprimer: sens < 0);
+        widget.quandChoisi(depart, supprimer: sens < 0);
       }
     },
-    child: _CarteDeplacee(widget.galerie, widget.photo, _position),
+    child: widget.builder(context, _position),
   );
 }
+
+/// La photo à trier. Toute la place autour, [marge] comprise, sert au geste ;
+/// seul un appui sur la photo elle-même l'ouvre.
+class Carte extends StatelessWidget {
+  const Carte({
+    super.key,
+    required this.galerie,
+    required this.photo,
+    required this.quandChoisi,
+    required this.quandTouchee,
+    this.marge = EdgeInsets.zero,
+  });
+
+  final Galerie galerie;
+  final Photo photo;
+  final EdgeInsets marge;
+
+  /// Pour l'agrandir, ou lire la vidéo.
+  final VoidCallback quandTouchee;
+  final void Function(Photo photo, Offset depart, {required bool supprimer})
+  quandChoisi;
+
+  @override
+  Widget build(BuildContext context) => Glissable(
+    quandChoisi: (depart, {required supprimer}) =>
+        quandChoisi(photo, depart, supprimer: supprimer),
+    builder: (_, position) => Padding(
+      padding: marge,
+      child: GestureDetector(
+        onTap: quandTouchee,
+        child: _CarteDeplacee(galerie, photo, position),
+      ),
+    ),
+  );
+}
+
+/// La croix ou le cercle qui se dessine à mesure du geste.
+Widget? marqueDuGeste(double dx) => dx.abs() < 4
+    ? null
+    : CustomPaint(
+        painter: Crayon(croix: dx < 0, trace: math.min(1, dx.abs() / 105)),
+      );
 
 class _CarteDeplacee extends StatelessWidget {
   const _CarteDeplacee(this.galerie, this.photo, this.position);
@@ -132,18 +189,11 @@ class _CarteDeplacee extends StatelessWidget {
     return Transform.translate(
       offset: position,
       child: Transform.rotate(
-        angle: _angle(dx),
+        angle: angleDuGeste(dx),
         child: PhotoEncadree(
           galerie: galerie,
           photo: photo,
-          marque: dx.abs() < 4
-              ? null
-              : CustomPaint(
-                  painter: Crayon(
-                    croix: dx < 0,
-                    trace: math.min(1, dx.abs() / 105),
-                  ),
-                ),
+          marque: marqueDuGeste(dx),
         ),
       ),
     );
