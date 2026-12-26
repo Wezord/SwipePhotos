@@ -256,7 +256,7 @@ class _EcranEssaiState extends State<EcranEssai> {
     );
   }
 
-  Widget _phrase((String, String) phrase) => Text.rich(
+  Widget _phrase((String, String) phrase, [TextAlign? cote]) => Text.rich(
     TextSpan(
       children: [
         TextSpan(
@@ -266,6 +266,7 @@ class _EcranEssaiState extends State<EcranEssai> {
         TextSpan(text: phrase.$2),
       ],
     ),
+    textAlign: cote,
   );
 
   Widget _dossiers(BuildContext context) => Center(
@@ -336,7 +337,7 @@ class _EcranEssaiState extends State<EcranEssai> {
         padding: const EdgeInsets.fromLTRB(20, 6, 20, 10),
         child: Semantics(
           liveRegion: true,
-          child: _phrase(_erreur ? (erreur, '') : consigne),
+          child: _phrase(_erreur ? (erreur, '') : consigne, TextAlign.center),
         ),
       ),
       Padding(
