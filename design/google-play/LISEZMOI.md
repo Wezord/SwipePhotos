@@ -1,8 +1,6 @@
 # Images de la fiche Google Play
 
-Prêtes à envoyer, dans `pret/`. Textes tirés de `marketing/fiche-store.md`, écrans tirés de l'application 0.3.9 (commit `19f1242`). La fiche doit accompagner cette version ou une plus récente.
-
-**À venir :** une septième capture, « La barque va dans « Vacances » », quand le mode « Ranger » sera dans l'application.
+Prêtes à envoyer, dans `pret/`. Textes tirés de `marketing/fiche-store.md`, écrans tirés de l'application 0.3.12 (commit `767da63`). La fiche doit accompagner cette version ou une plus récente.
 
 | Fichier | Format demandé par Google | Titre | Texte alternatif |
 |---|---|---|---|
@@ -13,7 +11,8 @@ Prêtes à envoyer, dans `pret/`. Textes tirés de `marketing/fiche-store.md`, �
 | `capture-3.png` | idem | On relit avant de supprimer | La liste des 4 photos à supprimer, avec un bouton de confirmation. |
 | `capture-4.png` | idem | 9 écartées, 1 gardée : elle tient les comptes | L'écran Vos habitudes : 9 captures d'écran écartées, 1 gardée. |
 | `capture-5.png` | idem | Trois fois le même chien | Une photo de chien, la meilleure de trois photos presque identiques. |
-| `capture-6.png` | idem | À droite, elle reste | Une photo de barque glissée vers la droite, avec une coche. |
+| `capture-6.png` | idem | À droite, elle reste | Une photo de glace glissée vers la droite, avec une coche. |
+| `capture-7.png` | idem | La barque va dans « Vacances » | Une photo de barque glissée vers la droite, avec un dossier. |
 
 Google demande 2 captures au moins et 8 au plus, sans cadre de téléphone, avec un titre sur 20 % de l'image au plus [1]. Ici, le titre en occupe 19 %. L'icône est un carré plein : Google arrondit lui-même les coins [2].
 
@@ -23,7 +22,7 @@ Tout est dans `textes.json`. Le nom « Photolège », provisoire, n'apparaît su
 
 ## Refaire les captures
 
-`captures_play.dart` dessine les vrais écrans de l'application avec des photos d'exemple. Le mode d'emploi est en tête du fichier. Il demande l'application 0.3.9 ou plus récente. Les modèles d'image ne tournent pas dans ce banc d'essai : ils sont remplacés, et aucune suggestion affichée n'en dépend. Les captures anglaises attendent la validation des textes anglais. L'icône de lancement de l'application reprend `icone.svg`.
+`captures_play.dart` dessine les vrais écrans de l'application avec des photos d'exemple. Le mode d'emploi est en tête du fichier. Il demande l'application 0.3.12 ou plus récente. Les modèles d'image ne tournent pas dans ce banc d'essai : ils sont remplacés, et aucune suggestion affichée n'en dépend. Les captures anglaises attendent la validation des textes anglais. L'icône de lancement de l'application reprend `icone.svg`.
 
 ## Crédits, à recopier dans la description de la fiche
 
