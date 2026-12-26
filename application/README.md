@@ -15,7 +15,7 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 | `lib/codes.dart` | Repère codes QR et codes-barres sur une image. Dans le doute, répond oui |
 | `lib/semblables.dart` | Photos semblables : comparaison, groupe, avis (la plus nette, la meilleure), règle de la dernière copie |
 | `lib/galerie.dart` | Seul accès à la galerie du téléphone (`photo_manager`) |
-| `android/…/MainActivity.kt` | Deux lectures directes, sans rien modifier : poids des vidéos et date d'effacement de la corbeille |
+| `android/…/MainActivity.kt` | Deux lectures directes (poids des vidéos, date d'effacement de la corbeille), et le déplacement vers un dossier : une demande d'Android pour toute la liste, puis 20 photos à la fois hors du fil de l'écran |
 | `android/…/res/drawable/icone_*.xml` | Icône de lancement, en couleur et monochrome, d'après `design/google-play/icone.svg` |
 | `android/…/SansMesures.kt` | Cache au lecteur de vidéos le service de mesures d'Android |
 | `lib/videos.dart` | Ajout des vidéos : quand le proposer, réponse retenue, second `Tri` à part |

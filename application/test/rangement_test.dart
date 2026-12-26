@@ -98,6 +98,21 @@ void main() {
     expect(rangement.occupe, isFalse);
   });
 
+  test('panne en route : ce qui est parti est dit déplacé', () async {
+    for (final p in rangement.aVoir(vacances).take(2)) {
+      rangement.choisir(vacances, p, deplacer: true);
+    }
+    galerie
+      ..plante = true
+      ..partiesAvantLaPanne = {'0'};
+    final faites = await rangement.deplacer(
+      vacances,
+      rangement.liste(vacances),
+    );
+    expect(ids(faites), ['0']);
+    expect(ids(rangement.liste(vacances)), ['1']);
+  });
+
   test('une photo que le téléphone refuse reste dans la liste', () async {
     for (final p in rangement.aVoir(vacances).take(2)) {
       rangement.choisir(vacances, p, deplacer: true);
@@ -258,6 +273,8 @@ void main() {
       await images(t);
       expect(find.text('1 photo dans « Plage »'), findsOneWidget);
       expect(galerie.demandes, isEmpty, reason: 'rien n’est supprimé');
+      await t.ensureVisible(find.text('Choisir un autre dossier'));
+      await t.pumpAndSettle();
       await t.tap(find.text('Choisir un autre dossier'));
       await images(t);
       expect(find.text('Plage'), findsOneWidget);

@@ -133,6 +133,13 @@ class EcranHabitudes extends StatelessWidget {
             EtatType.actif => t.suggestionsActives(type),
             EtatType.enPause => t.suggestionsEnPause(type),
           }),
+          if (!type.parComptage &&
+              etat != EtatType.coupe &&
+              tri.imagesIllisibles)
+            TextButton(
+              onPressed: tri.reessayerImages,
+              child: Text(t.reessayer),
+            ),
           // Un oui avant assez de choix n'aurait aucun effet visible.
           if (etat != EtatType.apprend)
             TextButton(

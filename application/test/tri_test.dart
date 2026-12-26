@@ -212,10 +212,25 @@ class FausseGalerie implements Galerie {
   }
 
   final deplacements = <(String, List<String>)>[];
+  Set<String> partiesAvantLaPanne = {};
+  int nouveauxEssais = 0;
   @override
-  Future<Set<String>> deplacer(List<Photo> lot, String dossier) async {
+  Future<void> reessayerModeles() async => nouveauxEssais++;
+  @override
+  Future<Set<String>> deplacer(
+    List<Photo> lot,
+    String dossier, {
+    void Function(int faites)? avance,
+  }) async {
     deplacements.add((dossier, ids(lot)));
-    if (plante) throw StateError('panne');
+    if (plante) {
+      contenu = [
+        for (final p in contenu)
+          partiesAvantLaPanne.contains(p.id) ? range(p, dossier) : p,
+      ];
+      throw StateError('panne');
+    }
+    avance?.call(lot.length);
     if (!accepte) return {};
     final demandees = ids(lot).toSet().difference(recalcitrantes);
     contenu = [
@@ -2041,6 +2056,13 @@ void main() {
           await pumpEventQueue();
         }
         expect(tri.imagesIllisibles, isTrue);
+        for (final p in galerie.contenu) {
+          galerie.regards[p.id] = regard(1, Random(1));
+        }
+        await tri.reessayerImages();
+        expect(galerie.nouveauxEssais, 1);
+        expect(tri.imagesIllisibles, isFalse);
+        expect(tri.comptage(TypePhoto.autre).total, 20, reason: 'rattrapés');
         expect(tri.question, isNull);
         expect(tri.liste, hasLength(20));
       },

@@ -63,6 +63,17 @@ void main() {
     }
   });
 
+  test('« Réessayer » redonne sa chance, dans la même ouverture', () async {
+    await arret();
+    expect(await essaye(ouvrir()), isFalse);
+    await arret();
+    final essai = ouvrir();
+    expect(await essaye(essai), isFalse);
+    await essai.reessayer();
+    expect(await essaye(essai), isTrue);
+    expect(note, 'repos 0');
+  });
+
   test('une photo illisible ne retire pas la protection', () async {
     final essai = ouvrir();
     await expectLater(

@@ -146,6 +146,9 @@ abstract class Galerie {
   /// d'une photo supprimée définitivement resterait dans son cache.
   Future<void> oublierApercus();
 
+  /// Redonne leur chance aux modèles d'image arrêtés par [EssaiIa].
+  Future<void> reessayerModeles();
+
   /// Vrai si la photo montre un code QR ou un code-barres. Lève une exception
   /// si l'on ne peut pas le savoir. Tout se passe sur le téléphone.
   Future<bool> contientUnCode(Photo photo);
@@ -176,8 +179,12 @@ abstract class Galerie {
 
   /// Demande au système de déplacer [lot] dans [dossier], avec sa confirmation.
   /// Rend les identifiants des photos qui y sont vraiment ensuite ; vide si la
-  /// personne refuse.
-  Future<Set<String>> deplacer(List<Photo> lot, String dossier);
+  /// personne refuse. [avance] suit le nombre de photos traitées.
+  Future<Set<String>> deplacer(
+    List<Photo> lot,
+    String dossier, {
+    void Function(int faites)? avance,
+  });
 }
 
 /// Largeur, hauteur et couleurs RGBA.
@@ -294,6 +301,9 @@ class GalerieTelephone implements Galerie {
   Future<int> poids(Photo photo) async =>
       await _entites[photo.id]?.fileSize ?? 0;
 
+  /// Assez peu pour que le compteur avance à l'écran.
+  static const _parEnvoi = 20;
+
   static const _canal = MethodChannel('photolege/galerie');
 
   Future<Map<String, int>> _lireColonne(String nom) async {
@@ -378,14 +388,24 @@ class GalerieTelephone implements Galerie {
       compute(_resumer, await _pixels(photo, 512));
 
   /// Ouverts à la première photo regardée, puis gardés.
-  late final Future<Vision> _vision = Vision.ouvrir();
+  Future<Vision>? _vision;
   late final _essai = EssaiIa.telephone();
 
   @override
   Future<Regard> regard(Photo photo) => _essai.tenter(() async {
     final (largeur, hauteur, rgba) = await _pixels(photo, 512);
-    return (await _vision).regarder(largeur, hauteur, rgba);
+    return (await (_vision ??= Vision.ouvrir())).regarder(
+      largeur,
+      hauteur,
+      rgba,
+    );
   });
+
+  @override
+  Future<void> reessayerModeles() {
+    _vision = null;
+    return _essai.reessayer();
+  }
 
   static Signature _resumer(_Pixels i) =>
       Signature.depuisRgba(i.$1, i.$2, i.$3);
@@ -486,15 +506,25 @@ class GalerieTelephone implements Galerie {
   }
 
   @override
-  Future<Set<String>> deplacer(List<Photo> lot, String dossier) async {
-    final entites = [for (final photo in lot) ?_entites[photo.id]];
-    if (entites.isEmpty) return {};
-    final fait = await PhotoManager.editor.android.moveAssetsToPath(
-      entities: entites,
-      targetPath: dossier,
-    );
-    if (!fait) return {};
-    // « Vrai » veut dire « au moins une » : seule la galerie dit lesquelles.
+  Future<Set<String>> deplacer(
+    List<Photo> lot,
+    String dossier, {
+    void Function(int faites)? avance,
+  }) async {
+    final ids = [for (final photo in lot) photo.id];
+    final accord = await _canal.invokeMethod<bool>('demanderDeplacement', {
+      'ids': ids,
+    });
+    if (!(accord ?? false)) return {};
+    avance?.call(0);
+    for (var i = 0; i < ids.length; i += _parEnvoi) {
+      await _canal.invokeMethod<void>('deplacer', {
+        'ids': ids.skip(i).take(_parEnvoi).toList(),
+        'dossier': dossier,
+      });
+      avance?.call(math.min(i + _parEnvoi, ids.length));
+    }
+    // Android peut en refuser une : seule la galerie dit lesquelles y sont.
     return {
       for (final photo in lot)
         if ((await _relire(photo))?.relativePath == dossier) photo.id,

@@ -201,6 +201,13 @@ class Francais extends Textes {
   String get rangerSansPlace =>
       'Ranger ne libère pas de place : les photos changent seulement de dossier.';
   @override
+  String get dossierSauvegarde =>
+      'Si Google Photos sauvegarde votre téléphone, vérifiez qu’il sauvegarde '
+      'aussi ce dossier.';
+  @override
+  String deplacementEnCours(int faites, int total) =>
+      'Déplacement : $faites sur $total';
+  @override
   String get nouveauDossier => 'Nouveau dossier';
   @override
   String get nomDuDossier => 'Nom du dossier';

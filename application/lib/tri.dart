@@ -481,7 +481,22 @@ class Tri extends ChangeNotifier {
   bool _parImage(Photo p) => media == Media.photo && !p.type.parComptage;
 
   /// Les modèles d'image ne marchent pas sur ce téléphone.
-  bool get imagesIllisibles => _regards.isEmpty && _regardsRates.length >= 5;
+  bool get imagesIllisibles => !_regardReussi && _regardsRates.length >= 5;
+
+  /// Depuis l'ouverture.
+  bool _regardReussi = false;
+
+  Future<void> reessayerImages() async {
+    try {
+      await galerie.reessayerModeles();
+    } on Object catch (e) {
+      debugPrint('Nouvel essai impossible : $e');
+      return;
+    }
+    _regardsRates.clear();
+    notifyListeners();
+    await _analyser();
+  }
 
   /// La raison de suggérer [p] d'après son image, ou nul.
   Ressemblance? _ressemblance(Photo p) {
@@ -528,11 +543,13 @@ class Tri extends ChangeNotifier {
   Future<void> _regarder(Photo p) async {
     try {
       _regards[p.version] = await galerie.regard(p).timeout(_delaiAnalyse);
+      _regardReussi = true;
       _regardsNouveaux++;
       _regardsAEcrire = true;
     } on Object catch (e) {
       debugPrint('Image illisible : $e');
       _regardsRates.add(p.version);
+      if (_regardsRates.length == 5) notifyListeners();
     }
     final attente = _aNoter.remove(p.empreinte);
     if (attente == null || !_regards.containsKey(p.version)) return;

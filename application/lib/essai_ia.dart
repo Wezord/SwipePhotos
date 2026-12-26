@@ -32,7 +32,7 @@ class EssaiIa {
   final Future<void> Function(String etat) _ecrire;
 
   int _arrets = 0;
-  late final Future<bool> _permis = _demander();
+  late Future<bool> _permis = _demander();
 
   /// Une photo a été regardée jusqu'au bout depuis l'ouverture.
   bool _reussi = false;
@@ -47,6 +47,12 @@ class EssaiIa {
       return false;
     }
     return _arrets < arretsMax;
+  }
+
+  /// À la demande de la personne : oublie les arrêts passés.
+  Future<void> reessayer() async {
+    await _ecrire('repos ${_arrets = 0}');
+    _permis = Future.value(true);
   }
 
   /// Rend le résultat de [regarder], ou échoue sans l'appeler. Jusqu'à la

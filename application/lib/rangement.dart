@@ -38,6 +38,9 @@ class Rangement extends ChangeNotifier {
 
   /// Déplacement en cours : tout choix est ignoré.
   bool occupe = false;
+
+  /// Combien sont traitées sur combien, une fois l'accord donné.
+  ({int faites, int total})? avance;
   bool _ferme = false;
 
   @override
@@ -164,7 +167,8 @@ class Rangement extends ChangeNotifier {
     if (occupe || tri.occupe) return const [];
     occupe = true;
     notifyListeners();
-    final faites = <Photo>[];
+    var faites = <Photo>[];
+    var erreur = false;
     try {
       for (var i = 0; i < photos.length; i += Tri.tailleLot) {
         final lot = [
@@ -173,21 +177,39 @@ class Rangement extends ChangeNotifier {
             if (await galerie.lieu(p) case Lieu.galerie || Lieu.changee) p,
         ];
         if (lot.isEmpty) continue;
-        final ids = await galerie.deplacer(lot, chemin);
+        final ids = await galerie.deplacer(
+          lot,
+          chemin,
+          avance: (n) {
+            avance = (faites: i + n, total: photos.length);
+            if (!_ferme) notifyListeners();
+          },
+        );
         if (ids.isEmpty) break;
         faites.addAll(lot.where((p) => ids.contains(p.id)));
       }
     } on Object catch (e) {
       debugPrint('Déplacement : $e');
+      erreur = true;
+    }
+    if (erreur) {
+      // Certaines ont pu partir avant l'erreur : seule la galerie le dit.
+      await tri.relire();
+      final dedans = {
+        for (final p in tri.toutes)
+          if (p.dossier == chemin) p.id,
+      };
+      faites = photos.where((p) => dedans.contains(p.id)).toList();
     }
     if (faites.isNotEmpty) {
       for (final p in faites) {
         _choix[chemin]?.remove(p.empreinte);
       }
       tri.ecrireRangements();
-      await tri.relire();
+      if (!erreur) await tri.relire();
     }
     occupe = false;
+    avance = null;
     if (!_ferme) notifyListeners();
     return faites;
   }

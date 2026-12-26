@@ -464,10 +464,17 @@ class _EcranVerifierRangementState extends State<EcranVerifierRangement> {
   /// Celles de l'ouverture : une photo retirée garde sa place.
   late final _photos = _rangement.liste(widget.chemin);
 
+  /// Celles du déplacement en cours : l'écran ne change pas avant le bilan.
+  List<Photo>? _enCours;
+
   Future<void> _deplacer(List<Photo> photos) async {
+    // Le message d'un essai raté cacherait les boutons du bilan.
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    _enCours = photos;
     final faites = await _rangement.deplacer(widget.chemin, photos);
     if (!mounted) return;
     if (faites.isEmpty) {
+      setState(() => _enCours = null);
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(Textes.de(context).rienDeplace)));
@@ -491,7 +498,7 @@ class _EcranVerifierRangementState extends State<EcranVerifierRangement> {
     builder: (context, _) {
       final t = Textes.de(context);
       final textes = Theme.of(context).textTheme;
-      final liste = _rangement.liste(widget.chemin);
+      final liste = _enCours ?? _rangement.liste(widget.chemin);
       final ids = {for (final p in liste) p.id};
       final occupe = _rangement.occupe;
       return PopScope(
@@ -552,12 +559,16 @@ class _EcranVerifierRangementState extends State<EcranVerifierRangement> {
                 spacing: 8,
                 children: [
                   FilledButton(
-                    onPressed: liste.isEmpty || occupe
+                    onPressed: liste.isEmpty || occupe || _enCours != null
                         ? null
                         : () => _deplacer(liste),
                     child: Text(
                       occupe
-                          ? t.attenteTelephone
+                          ? switch (_rangement.avance) {
+                              null => t.attenteTelephone,
+                              (:final faites, :final total) =>
+                                t.deplacementEnCours(faites, total),
+                            }
                           : liste.isEmpty
                           ? t.deplacer
                           : t.deplacerNombre(liste.length),
@@ -610,7 +621,11 @@ class EcranRange extends StatelessWidget {
 
     return PageMessage(
       titre: t.photosDans(nombre, nom),
-      textes: [if (restees > 0) t.pasDeplacees(restees), t.rangerSansPlace],
+      textes: [
+        if (restees > 0) t.pasDeplacees(restees),
+        t.rangerSansPlace,
+        t.dossierSauvegarde,
+      ],
       actions: [
         if (encore)
           FilledButton(

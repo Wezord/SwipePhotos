@@ -102,6 +102,8 @@ abstract class Textes {
   String get rangerDetail;
   String get rangerAide;
   String get rangerSansPlace;
+  String get dossierSauvegarde;
+  String deplacementEnCours(int faites, int total);
   String get nouveauDossier;
   String get nomDuDossier;
   String get dossierDansImages;

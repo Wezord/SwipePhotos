@@ -191,6 +191,13 @@ class Anglais extends Textes {
   String get rangerSansPlace =>
       'This does not free up space: the photos only change folders.';
   @override
+  String get dossierSauvegarde =>
+      'If Google Photos backs up your phone, check that it backs up this '
+      'folder too.';
+  @override
+  String deplacementEnCours(int faites, int total) =>
+      'Moving: $faites of $total';
+  @override
   String get nouveauDossier => 'New folder';
   @override
   String get nomDuDossier => 'Folder name';
@@ -768,7 +775,7 @@ class Anglais extends Textes {
   @override
   String get licences => 'Licenses';
   @override
-  String get licencesDetail => 'What the app owes to others';
+  String get licencesDetail => 'Third-party software and models';
   @override
   String get licencesAide =>
       'The app contains models, a font and libraries made by others. Here are their licenses.';
