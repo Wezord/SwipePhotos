@@ -43,8 +43,6 @@ class Anglais extends Textes {
   @override
   String get garder => 'Keep';
   @override
-  String get gardee => 'Kept';
-  @override
   String get annuler => 'Cancel';
   @override
   String get continuer => 'Continue';
@@ -58,14 +56,16 @@ class Anglais extends Textes {
   String choisirAutres(Media m) => 'Choose other ${_des(m)}';
 
   @override
-  String get accueilTitre => 'Make room on your phone';
+  String get accueilTitre => 'Keep it or toss it?';
   @override
   List<String> get accueilTextes => const [
-    'Sort your photos with one swipe: left to delete, right to keep.',
+    'To make room on your phone, your photos come up one at a time. Swipe '
+        'left to set one aside for deletion, right to keep it.',
+    'Photos to delete wait in a list. You go through it before deleting.',
     'Your photos stay on your phone. They are not sent anywhere.',
   ];
   @override
-  String get commencer => 'Get started';
+  String get commencer => 'Show my photos';
   @override
   String refusTitre(Media m) => m == Media.photo
       ? 'No photos to sort yet'
@@ -134,7 +134,7 @@ class Anglais extends Textes {
   @override
   String get questionNon => 'No thanks';
   @override
-  String get suggestion => 'Suggestion: delete.';
+  String get suggestion => 'This one too?';
   @override
   String suggestionRaison(TypePhoto type, Comptage c) =>
       'You marked ${c.supprimees} of ${c.total} ${this.type(type)} for '
@@ -145,7 +145,7 @@ class Anglais extends Textes {
   @override
   String photosSemblables(int n) => '$n similar photos';
   @override
-  String get glisserChacune => 'Swipe left to delete, right to keep';
+  String get glisserChacune => 'Tap the ones to keep, or swipe them';
   @override
   String get uneParUne => 'See them one by one';
   @override
@@ -167,8 +167,6 @@ class Anglais extends Textes {
       'Keep $gardees, delete $supprimees';
   @override
   String agrandirNumero(int numero) => 'Enlarge photo $numero';
-  @override
-  String get aSupprimer => 'To delete';
   String _remarque(Remarque r) => switch (r) {
     Remarque.plusNette => 'the sharpest',
     Remarque.moinsNette => 'less sharp',

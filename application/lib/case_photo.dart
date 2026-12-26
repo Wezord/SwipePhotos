@@ -61,7 +61,7 @@ class CasePhoto extends StatelessWidget {
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(6),
         border: Border.all(
-          color: entouree ? bleu : Colors.transparent,
+          color: entouree ? tourGardee(context) : Colors.transparent,
           width: 3,
         ),
       ),

@@ -17,7 +17,8 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 | `lib/videos.dart` | Ajout des vidéos : quand le proposer, réponse retenue, second `Tri` à part |
 | `lib/lecteur.dart` | Lecteur de vidéo plein écran, son coupé au départ |
 | `lib/memoire.dart` | Choix et habitudes gardés entre deux ouvertures |
-| `lib/carte.dart` | Le geste, la carte qui part, les marques au crayon |
+| `lib/carte.dart` | Le geste, la carte qui part, les marques du geste |
+| `lib/symbole.dart` | La photo dans la corbeille, la coche et la croix |
 | `lib/image_photo.dart` | Image d'une photo et plein écran |
 | `lib/case_photo.dart` | Case d'une grille, et « a-t-on tout vu ? » |
 | `lib/ecrans/` | Accueil, tri, relecture et bilan, corbeille, vos photos ou vidéos, habitudes, groupe, ajout des vidéos, confidentialité, langue |

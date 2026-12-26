@@ -42,7 +42,6 @@ abstract class Textes {
   // Boutons communs.
   String get supprimer;
   String get garder;
-  String get gardee;
   String get annuler;
   String get continuer;
   String get reessayer;
@@ -104,7 +103,6 @@ abstract class Textes {
 
   /// Sous le groupe : la meilleure et pourquoi, ou aucune.
   String avisGroupe(Avis avis);
-  String get aSupprimer;
 
   // Grilles et aperçus.
   String lireDu(DateTime d);

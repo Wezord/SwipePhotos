@@ -1207,7 +1207,7 @@ void main() {
       await images(t);
       Future<void> glisser(int numero, double dx) async {
         await t.drag(
-          find.bySemanticsLabel(RegExp('^Agrandir la photo $numero')),
+          find.bySemanticsLabel(RegExp('^Photo $numero')),
           Offset(dx, 0),
         );
         await t.pumpAndSettle(); // le retour de la photo à sa place
@@ -1218,14 +1218,17 @@ void main() {
       await t.tap(find.text('Voir les 3 ensemble'));
       await images(t);
       await glisser(1, -150);
-      expect(find.text('À supprimer'), findsOneWidget);
+      expect(find.bySemanticsLabel('Photo 1, à supprimer'), findsOneWidget);
       // Les photos sans choix sont gardées.
       expect(find.text('Garder 2, supprimer 1'), findsOneWidget);
       expect(find.text('Supprimer les 3'), findsNothing);
       await glisser(1, 150); // on peut se raviser
-      expect(find.text('À supprimer'), findsNothing);
-      // Le geste peut commencer sur le bouton « Garder ».
-      await t.drag(find.text('Garder').first, const Offset(-150, 0));
+      expect(find.bySemanticsLabel('Photo 1, gardée'), findsOneWidget);
+      // Le geste peut commencer sur le bouton qui agrandit.
+      await t.drag(
+        find.byTooltip('Agrandir la photo 2'),
+        const Offset(-150, 0),
+      );
       await t.pumpAndSettle();
       expect(tri.liste, isEmpty, reason: 'il reste une photo à choisir');
       await glisser(3, -150);
@@ -1370,8 +1373,12 @@ void main() {
         await t.tap(find.text('Voir les 3 ensemble'));
         await images(t);
         expect(find.text('La meilleure, la plus nette'), findsOneWidget);
-        expect(find.text('Gardée'), findsNothing, reason: 'rien de coché');
-        await t.tap(find.text('Garder').first);
+        expect(
+          find.bySemanticsLabel(RegExp('gardée')),
+          findsNothing,
+          reason: 'rien de coché',
+        );
+        await t.tap(find.bySemanticsLabel(RegExp('^Photo 1')));
         await t.pump(const Duration(seconds: 1));
         await t.tap(find.text('Garder 1, supprimer 2'));
         await t.pump(const Duration(milliseconds: 300));
@@ -1732,7 +1739,7 @@ void main() {
       await t.pumpAndSettle();
     }
     expect(
-      find.textContaining('Suggestion : supprimer. Vous avez écarté'),
+      find.textContaining('Celle-ci aussi ? Vous avez écarté'),
       findsOneWidget,
     );
     await t.tap(find.text('Corriger'));
@@ -1749,7 +1756,7 @@ void main() {
     telephone(t);
     await t.pumpWidget(application(tri));
     await t.pumpAndSettle();
-    await t.tap(find.text('Commencer'));
+    await t.tap(find.text('Montrer mes photos'));
     await t.pumpAndSettle();
     expect(find.text('Ouvrir les réglages'), findsOneWidget);
     galerie.droit = Acces.complet;

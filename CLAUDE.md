@@ -40,6 +40,7 @@ Rien n'est supprimé sans relecture ni confirmation du téléphone.
 | `critique/critique-v3-marche.md` | Marketing face au marché (2, 3) ; `test-public-simule.md` : maquette v4, six profils simulés |
 | `critique/critique-v2.md` | Points techniques à régler avant les suggestions (2) ; `critique-v1.md` : historique |
 | `critique/verifications/` | Scripts qui contrôlent les simulations, les données des stores et la sûreté du prototype |
+| `anti-ia/regles.md` | **À lire avant de changer un écran, un texte ou une image** : apparence (2), textes (3), contrôle (4), reste à faire (5) ; `fiche-store.md` : fiche réécrite, à valider |
 | `candide/` | Regard neuf sur la maquette (`retour-candide.md`), la fiche de store (`retour-fiche-store.md`), les vidéos (`retour-videos.md`) et essais simulés (`retour-essais-maquette.md`) |
 
 Les numéros renvoient aux sections `## N.` des documents. État : version 0.3.6, français et anglais, dans `main`, nom provisoire Photolège, pas encore validée sur un vrai téléphone. Le développement continue sur la branche `ingenieur`.
@@ -56,7 +57,7 @@ Les numéros renvoient aux sections `## N.` des documents. État : version 0.3.6
 
 ## Règles de travail
 
-- Une branche et un worktree par agent : `candide`, `ingenieur`, `marketing`, `design`, `critique`.
+- Une branche et un worktree par agent : `candide`, `ingenieur`, `marketing`, `design`, `critique`, `anti-ia`.
 - Ne pas toucher aux worktrees des autres agents. Seul le manager fusionne dans `main`, sans `--force`.
 - Le dépôt est public : aucun e-mail, nom réel, chemin personnel, secret ou photo privée, y compris dans les commits.
 - **Clé de signature : aucun agent ne la crée, ni ne lit ou n'affiche `key.properties` ou un fichier `.jks`.** Seul le porteur du projet s'en occupe.

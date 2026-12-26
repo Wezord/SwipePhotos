@@ -10,6 +10,7 @@ import '../galerie.dart';
 import '../image_photo.dart';
 import '../langues/textes.dart';
 import '../lecteur.dart';
+import '../symbole.dart';
 import '../tri.dart';
 import 'accueil.dart';
 import 'groupe.dart';
@@ -245,6 +246,7 @@ class _EcranTriState extends State<EcranTri> {
 
   Widget _photo(BuildContext context, Photo photo, List<Photo> liste) {
     final petit = Theme.of(context).textTheme.bodySmall;
+    final couleurs = Theme.of(context).colorScheme;
     final poidsPhoto = tri.poidsConnu(photo);
     final groupe = tri.groupe;
     final ensemble = groupe != null && _ensemble;
@@ -263,7 +265,7 @@ class _EcranTriState extends State<EcranTri> {
                 children: [
                   IconButton(
                     onPressed: _mesPhotos,
-                    icon: const Icon(Icons.grid_view),
+                    icon: const Icone(Dessin.vosPhotos),
                     tooltip: t.vos(tri.media),
                   ),
                   Expanded(
@@ -306,7 +308,7 @@ class _EcranTriState extends State<EcranTri> {
                     onPressed: tri.peutAnnuler || _choixGroupe.isNotEmpty
                         ? _annuler
                         : null,
-                    icon: const Icon(Icons.undo),
+                    icon: const Icone(Dessin.annuler),
                     tooltip: t.annulerDernier,
                   ),
                 ],
@@ -446,17 +448,27 @@ class _EcranTriState extends State<EcranTri> {
                   children: [
                     Expanded(
                       child: FilledButton.icon(
-                        style: boutonCouleur(rouge),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: couleurs.surfaceContainerHighest,
+                          foregroundColor: couleurs.onSurface,
+                        ),
                         onPressed: () => _bouton(photo, supprimer: true),
-                        icon: const Marque(croix: true, couleur: Colors.white),
+                        icon: Marque(
+                          supprimer: true,
+                          couleur: couleurs.onSurface,
+                          fond: couleurs.surfaceContainerHighest,
+                        ),
                         label: Text(t.supprimer),
                       ),
                     ),
                     Expanded(
                       child: FilledButton.icon(
-                        style: boutonCouleur(bleu),
                         onPressed: () => _bouton(photo, supprimer: false),
-                        icon: const Marque(croix: false, couleur: Colors.white),
+                        icon: Marque(
+                          supprimer: false,
+                          couleur: couleurs.onPrimary,
+                          fond: couleurs.primary,
+                        ),
                         label: Text(t.garder),
                       ),
                     ),
@@ -501,11 +513,7 @@ class _EcranTriState extends State<EcranTri> {
     textes: [t.triFiniTexte(tri.media, nombre)],
     actions: [
       if (nombre > 0)
-        FilledButton(
-          style: boutonCouleur(rouge),
-          onPressed: _relire,
-          child: Text(t.verifierEtSupprimer),
-        ),
+        FilledButton(onPressed: _relire, child: Text(t.verifierEtSupprimer)),
       if (nombre == 0) PropositionVideos(tri),
       if (tri.partiel)
         TextButton(

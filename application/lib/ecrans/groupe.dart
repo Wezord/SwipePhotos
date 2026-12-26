@@ -9,6 +9,7 @@ import '../galerie.dart';
 import '../image_photo.dart';
 import '../langues/textes.dart';
 import '../semblables.dart';
+import '../symbole.dart';
 
 /// Les photos à garder. Tant que rien n'est marqué à supprimer, seules celles
 /// marquées « Garder » restent. Dès qu'une l'est, une photo sans choix est
@@ -22,7 +23,7 @@ Set<String> gardeesDuGroupe(List<Photo> groupe, Map<String, bool> choix) {
 }
 
 /// Des photos semblables côte à côte. Rien n'est coché d'avance. Chacune se
-/// glisse comme dans le tri, ou se garde avec son bouton.
+/// glisse comme dans le tri ; la toucher la garde.
 class VueGroupe extends StatefulWidget {
   const VueGroupe({
     super.key,
@@ -48,7 +49,7 @@ class VueGroupe extends StatefulWidget {
   final Map<String, bool> choix;
   final void Function(Photo photo, {required bool supprimer}) quandGlissee;
 
-  /// Faux : le bouton « Garder ». Nul : il est relâché.
+  /// Faux : touchée pour la garder. Nul : touchée encore, sans choix.
   final void Function(Photo photo, bool? supprimer) quandMarquee;
 
   @override
@@ -140,7 +141,6 @@ class _VueGroupeState extends State<VueGroupe> {
                   ),
                 )
               : FilledButton(
-                  style: boutonCouleur(bleu),
                   onPressed: () => _decider(() => widget.quandChoisi(tout)),
                   child: Text(t.garderLes(total)),
                 ),
@@ -154,11 +154,15 @@ class _VueGroupeState extends State<VueGroupe> {
     final gardee = choix == false, supprimee = choix == true;
     final avis = widget.avis;
     final remarques = avis?.remarques[numero - 1] ?? const {};
-    final etiquette = supprimee
-        ? t.aSupprimer
-        : avis == null || avis.meilleure != numero - 1 && remarques.isEmpty
+    final etiquette =
+        avis == null || avis.meilleure != numero - 1 && remarques.isEmpty
         ? null
         : t.avisPhoto(remarques, meilleure: avis.meilleure == numero - 1);
+    final signe = supprimee || partira
+        ? true
+        : gardee
+        ? false
+        : null;
     // Toute la case se glisse, bouton compris.
     return Glissable(
       key: ValueKey(photo.id),
@@ -167,13 +171,9 @@ class _VueGroupeState extends State<VueGroupe> {
       builder: (context, position) => DecoratedBox(
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(2),
           border: Border.all(
-            color: gardee
-                ? bleu
-                : supprimee
-                ? rouge
-                : Colors.transparent,
+            color: gardee ? tourGardee(context) : Colors.transparent,
             width: 3,
           ),
         ),
@@ -182,10 +182,10 @@ class _VueGroupeState extends State<VueGroupe> {
           children: [
             Semantics(
               button: true,
-              label: t.agrandirNumero(numero),
+              label: t.vignette(numero, supprimer: signe),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: () => agrandir(context, widget.galerie, photo),
+                onTap: () => widget.quandMarquee(photo, gardee ? null : false),
                 child: Transform.translate(
                   offset: position,
                   child: Transform.rotate(
@@ -195,17 +195,12 @@ class _VueGroupeState extends State<VueGroupe> {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          Opacity(
-                            opacity: supprimee || partira ? .35 : 1,
-                            child: ImagePhoto(widget.galerie, photo, cote: 800),
-                          ),
-                          if (marqueDuGeste(position.dx) case final marque?)
-                            Center(
-                              child: SizedBox.square(
-                                dimension: 90,
-                                child: marque,
-                              ),
-                            ),
+                          ImagePhoto(widget.galerie, photo, cote: 800),
+                          ?marqueDuGeste(position.dx, taille: 56) ??
+                              switch (signe) {
+                                null => null,
+                                final s => Verdict(supprimer: s, taille: 56),
+                              },
                         ],
                       ),
                     ),
@@ -225,7 +220,7 @@ class _VueGroupeState extends State<VueGroupe> {
                     child: DecoratedBox(
                       decoration: const BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.all(Radius.circular(4)),
+                        borderRadius: BorderRadius.all(Radius.circular(2)),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
@@ -234,9 +229,9 @@ class _VueGroupeState extends State<VueGroupe> {
                         ),
                         child: Text(
                           etiquette,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 14,
-                            color: supprimee ? rouge : const Color(0xFF17181A),
+                            color: encreClaire,
                           ),
                         ),
                       ),
@@ -245,23 +240,17 @@ class _VueGroupeState extends State<VueGroupe> {
                 ),
               ),
             Positioned(
-              right: 2,
-              bottom: 2,
-              child: Semantics(
-                toggled: gardee,
-                child: TextButton.icon(
-                  style: TextButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: const Color(0xFF17181A),
-                  ),
-                  onPressed: () =>
-                      widget.quandMarquee(photo, gardee ? null : false),
-                  icon: Marque(
-                    croix: false,
-                    couleur: gardee ? bleu : const Color(0xFF8A8F96),
-                  ),
-                  label: Text(gardee ? t.gardee : t.garder),
+              right: 0,
+              bottom: 0,
+              child: IconButton(
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: encreClaire,
+                  minimumSize: const Size(48, 48),
                 ),
+                tooltip: t.agrandirNumero(numero),
+                onPressed: () => agrandir(context, widget.galerie, photo),
+                icon: const Icone(Dessin.agrandir, taille: 20),
               ),
             ),
           ],
@@ -328,25 +317,8 @@ class BandeGroupe extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Opacity(
-                opacity: supprimer ?? false ? .35 : 1,
-                child: ImagePhoto(galerie, p, cote: 256),
-              ),
-              if (supprimer != null)
-                Align(
-                  alignment: Alignment.bottomRight,
-                  child: DecoratedBox(
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      supprimer ? Icons.close : Icons.circle_outlined,
-                      size: 18,
-                      color: supprimer ? rouge : bleu,
-                    ),
-                  ),
-                ),
+              ImagePhoto(galerie, p, cote: 256),
+              if (supprimer != null) Verdict(supprimer: supprimer, taille: 26),
             ],
           ),
         ),
