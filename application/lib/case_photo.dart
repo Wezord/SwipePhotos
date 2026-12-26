@@ -18,7 +18,7 @@ class CasePhoto extends StatelessWidget {
     super.key,
     required this.galerie,
     required this.photo,
-    required this.icone,
+    this.icone,
     required this.action,
     required this.quandTouchee,
     this.active = true,
@@ -31,7 +31,7 @@ class CasePhoto extends StatelessWidget {
 
   final Galerie galerie;
   final Photo photo;
-  final Widget icone;
+  final Widget? icone;
   final String action;
   final VoidCallback quandTouchee;
   final bool active;
@@ -109,7 +109,7 @@ class CasePhoto extends StatelessWidget {
                   style: _style,
                   tooltip: action,
                   onPressed: active ? quandTouchee : null,
-                  icon: icone,
+                  icon: icone ?? const SizedBox.shrink(),
                 ),
                 final mot => Tooltip(
                   message: action,

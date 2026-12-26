@@ -176,6 +176,7 @@ class Verdict extends StatelessWidget {
     required this.supprimer,
     this.avance = 1,
     this.taille = 92,
+    this.dossier = false,
   });
 
   final bool supprimer;
@@ -183,6 +184,9 @@ class Verdict extends StatelessWidget {
   /// De 0 à 1.
   final double avance;
   final double taille;
+
+  /// Un dossier à la place de la coche : la photo ira dedans.
+  final bool dossier;
 
   @override
   Widget build(BuildContext context) => ColoredBox(
@@ -207,7 +211,15 @@ class Verdict extends StatelessWidget {
                   padding: EdgeInsets.all(taille * .22),
                   child: SizedBox.square(
                     dimension: taille * .56,
-                    child: const CustomPaint(painter: Coche(encreClaire)),
+                    child: dossier
+                        ? const CustomPaint(
+                            painter: _Icone(
+                              Dessin.dossier,
+                              encreClaire,
+                              Colors.white,
+                            ),
+                          )
+                        : const CustomPaint(painter: Coche(encreClaire)),
                   ),
                 ),
               ),

@@ -2,6 +2,7 @@ import '../apparence.dart' show majuscule;
 import '../apprentissage.dart';
 import '../galerie.dart';
 import '../gouts.dart';
+import '../rangement.dart';
 import '../semblables.dart';
 import 'textes.dart';
 
@@ -56,6 +57,85 @@ class Francais extends Textes {
   String vos(Media m) => 'Vos ${_des(m)}';
   @override
   String choisirAutres(Media m) => 'Choisir d’autres ${_des(m)}';
+
+  @override
+  String get ranger => 'Ranger dans un dossier';
+  @override
+  String get rangerDetail => 'Déplacer des photos, sans rien supprimer';
+  @override
+  String get rangerAide =>
+      'Vos photos passent une par une. À droite, la photo ira dans le dossier choisi. À gauche, elle reste où elle est.';
+  @override
+  String get rangerSansPlace =>
+      'Ranger ne libère pas de place : les photos changent seulement de dossier.';
+  @override
+  String get nouveauDossier => 'Nouveau dossier';
+  @override
+  String get nomDuDossier => 'Nom du dossier';
+  @override
+  String get dossierDansImages =>
+      'Il sera créé avec sa première photo, dans « Pictures » sur votre téléphone.';
+  @override
+  String get creerEtCommencer => 'Créer et commencer';
+  @override
+  String defautNom(DefautNom d) => switch (d) {
+    DefautNom.vide => 'Écrivez un nom.',
+    DefautNom.signe => 'Ce nom contient un signe refusé par le téléphone.',
+    DefautNom.existe => 'Ce dossier existe déjà.',
+  };
+  @override
+  String get dossierVide => 'Vide';
+  @override
+  String aDeplacer(int n) => '${nombre(Media.photo, n)} à déplacer';
+  @override
+  String versDossier(String nom) => 'Vers « $nom »';
+  @override
+  String get laisserIci => 'Laisser ici';
+  @override
+  String get deplacer => 'Déplacer';
+  @override
+  String get rienDeplaceSansAccord =>
+      'Rien n’est déplacé tant que vous n’avez pas confirmé.';
+  @override
+  String get toutVuPourDossier => 'Vous avez tout vu';
+  @override
+  String rienAProposer(String nom) =>
+      'Aucune autre photo à proposer pour « $nom ».';
+  @override
+  String get autreDossier => 'Choisir un autre dossier';
+  @override
+  String photosVers(int n, String nom) =>
+      '${nombre(Media.photo, n)} vers « $nom »';
+  @override
+  String get rienADeplacer => 'Rien à déplacer';
+  @override
+  String get verifierRangementAide =>
+      'Une photo n’a rien à y faire ? Touchez « Laisser ici ».';
+  @override
+  String get resteIci => 'Reste ici';
+  @override
+  String laisserIciDu(DateTime d) => 'Laisser ici la photo du ${jour(d)}';
+  @override
+  String deplacerDu(DateTime d) => 'Déplacer finalement la photo du ${jour(d)}';
+  @override
+  String deplacerNombre(int n) => 'Déplacer ${nombre(Media.photo, n)}';
+  @override
+  String get confirmationTelephone =>
+      'Votre téléphone vous demandera de confirmer.';
+  @override
+  String get rienDeplace =>
+      'Aucune photo n’a été déplacée. Votre liste n’a pas changé.';
+  @override
+  String photosDans(int n, String nom) =>
+      '${nombre(Media.photo, n)} dans « $nom »';
+  @override
+  String pasDeplacees(int n) => n > 1
+      ? '$n photos n’ont pas pu être déplacées. Elles restent à leur place.'
+      : 'Une photo n’a pas pu être déplacée. Elle reste à sa place.';
+  @override
+  String continuerAvec(String nom) => 'Continuer avec « $nom »';
+  @override
+  String get terminer => 'Terminer';
 
   @override
   String get accueilTitre => 'On garde ou on jette ?';
@@ -615,8 +695,9 @@ class Francais extends Textes {
             'vous écartez, et repérer un code QR ou un code-barres. '
             'L’application retient si une photo montre un code, jamais ce qu’il '
             'contient. Les vidéos ne sont pas analysées.',
-        'Elle regarde aussi s’il y a un visage, pour ne pas vous proposer de '
-            'supprimer cette photo. Elle ne reconnaît pas les personnes et ne '
+        'Sauf pour les captures d’écran, elle regarde aussi s’il y a un visage, '
+            'pour ne pas vous proposer de supprimer cette photo. Un visage '
+            'petit ou de profil peut lui échapper. Elle ne reconnaît pas les personnes et ne '
             'compare pas les visages.',
         'Elle ne demande pas la position enregistrée dans vos photos.',
       ],
@@ -629,7 +710,7 @@ class Francais extends Textes {
             'photos analysées, un résumé de 64 nombres, trop court pour revoir '
             'l’image, et la présence ou non d’un visage ; les photos '
             'semblables que vous avez triées ensemble ; la liste de ce qu’elle '
-            'a mis à la corbeille ; les vidéos qu’elle n’a pas pu lire ; votre réponse sur l’ajout des vidéos ; la langue choisie.',
+            'a mis à la corbeille ; les vidéos qu’elle n’a pas pu lire ; votre réponse sur l’ajout des vidéos ; la langue choisie ; pour chaque dossier où vous rangez, son nom et les photos à y déplacer ou à laisser à leur place.',
         'Des aperçus temporaires, effacés à l’ouverture de l’application et '
             'après une suppression définitive.',
         'Tout cela se trouve dans l’espace privé de l’application, sans être '
@@ -655,7 +736,7 @@ class Francais extends Textes {
             'et l’heure approximative des suppressions. Avec un accès limité à '
             'certaines photos, ce délai ne court pas.',
         '« Tout oublier », dans « Vos habitudes », efface ce que l’application '
-            'a appris. Restent vos choix, les photos semblables que vous '
+            'a appris. Restent vos choix, y compris de rangement, les photos semblables que vous '
             'avez triées ensemble, la liste de la corbeille, les vidéos '
             'impossibles à lire, l’heure '
             'approximative des suppressions, votre réponse sur l’ajout des '
@@ -672,6 +753,8 @@ class Francais extends Textes {
             'photo ou une vidéo va d’abord dans la corbeille du téléphone. Une '
             'suppression définitive demande une action séparée et ne peut pas '
             'être annulée.',
+        'Si vous rangez des photos, elles changent de dossier seulement après '
+            'votre confirmation dans la fenêtre d’Android.',
         'Si Google Photos ou un autre service sauvegarde votre galerie, une '
             'suppression sur le téléphone peut aussi retirer la copie de ce '
             'service. L’application ne contrôle pas ce comportement.',

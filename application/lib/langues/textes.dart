@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../apprentissage.dart';
 import '../galerie.dart';
 import '../gouts.dart';
+import '../rangement.dart';
 import '../semblables.dart';
 import 'anglais.dart';
 import 'francais.dart';
@@ -49,6 +50,39 @@ abstract class Textes {
   String get annulerDernier;
   String vos(Media m);
   String choisirAutres(Media m);
+
+  // Ranger dans un dossier.
+  String get ranger;
+  String get rangerDetail;
+  String get rangerAide;
+  String get rangerSansPlace;
+  String get nouveauDossier;
+  String get nomDuDossier;
+  String get dossierDansImages;
+  String get creerEtCommencer;
+  String defautNom(DefautNom d);
+  String get dossierVide;
+  String aDeplacer(int n);
+  String versDossier(String nom);
+  String get laisserIci;
+  String get deplacer;
+  String get rienDeplaceSansAccord;
+  String get toutVuPourDossier;
+  String rienAProposer(String nom);
+  String get autreDossier;
+  String photosVers(int n, String nom);
+  String get rienADeplacer;
+  String get verifierRangementAide;
+  String get resteIci;
+  String laisserIciDu(DateTime d);
+  String deplacerDu(DateTime d);
+  String deplacerNombre(int n);
+  String get confirmationTelephone;
+  String get rienDeplace;
+  String photosDans(int n, String nom);
+  String pasDeplacees(int n);
+  String continuerAvec(String nom);
+  String get terminer;
 
   // Accueil, refus, erreurs.
   String get accueilTitre;

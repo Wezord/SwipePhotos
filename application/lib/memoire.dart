@@ -30,6 +30,10 @@ abstract class Memoire {
   Future<Object?> lireRegards();
   Future<void> ecrireRegards(Object regards);
 
+  /// Pour chaque dossier, les photos à y déplacer ou laissées où elles sont.
+  Future<Object?> lireRangement();
+  Future<void> ecrireRangement(Object rangement);
+
   /// La réponse à « Ajouter vos vidéos ? ». Nulle si la question est à poser.
   Future<bool?> lireReponse();
   Future<void> ecrireReponse(bool oui);
@@ -131,6 +135,13 @@ class MemoireTelephone implements Memoire {
   @override
   Future<void> ecrireRegards(Object regards) =>
       _ecrireFichier('regards_v1.json', regards);
+
+  @override
+  Future<Object?> lireRangement() => _lireFichier('rangement_v1.json');
+
+  @override
+  Future<void> ecrireRangement(Object rangement) =>
+      _ecrireFichier('rangement_v1.json', rangement);
 
   @override
   Future<bool?> lireReponse() => _prefs.getBool(_cleReponse);

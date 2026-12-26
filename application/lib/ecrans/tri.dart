@@ -16,6 +16,7 @@ import 'accueil.dart';
 import 'groupe.dart';
 import 'habitudes.dart';
 import 'mes_photos.dart';
+import 'ranger.dart';
 import 'relecture.dart';
 import 'videos.dart';
 
@@ -534,6 +535,11 @@ class _EcranTriState extends State<EcranTri> {
         TextButton(
           onPressed: tri.choisirPhotos,
           child: Text(t.choisirAutres(tri.media)),
+        ),
+      if (tri.media == Media.photo)
+        TextButton(
+          onPressed: () => ouvrirRangement(context, tri),
+          child: Text(t.ranger),
         ),
       TextButton(onPressed: _mesPhotos, child: Text(t.vos(tri.media))),
       if (tri.peutAnnuler)

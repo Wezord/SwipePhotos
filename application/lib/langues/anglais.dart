@@ -2,6 +2,7 @@ import '../apparence.dart' show majuscule;
 import '../apprentissage.dart';
 import '../galerie.dart';
 import '../gouts.dart';
+import '../rangement.dart';
 import '../semblables.dart';
 import 'textes.dart';
 
@@ -55,6 +56,80 @@ class Anglais extends Textes {
   String vos(Media m) => 'Your ${_des(m)}';
   @override
   String choisirAutres(Media m) => 'Choose other ${_des(m)}';
+
+  @override
+  String get ranger => 'Move to a folder';
+  @override
+  String get rangerDetail => 'Move photos without deleting anything';
+  @override
+  String get rangerAide =>
+      'Your photos come up one at a time. Swipe right to put the photo in the folder you chose, left to leave it where it is.';
+  @override
+  String get rangerSansPlace =>
+      'This does not free up space: the photos only change folders.';
+  @override
+  String get nouveauDossier => 'New folder';
+  @override
+  String get nomDuDossier => 'Folder name';
+  @override
+  String get dossierDansImages =>
+      'It will be created with its first photo, in “Pictures” on your phone.';
+  @override
+  String get creerEtCommencer => 'Create and start';
+  @override
+  String defautNom(DefautNom d) => switch (d) {
+    DefautNom.vide => 'Enter a name.',
+    DefautNom.signe =>
+      'This name contains a character your phone does not allow.',
+    DefautNom.existe => 'This folder already exists.',
+  };
+  @override
+  String get dossierVide => 'Empty';
+  @override
+  String aDeplacer(int n) => '${nombre(Media.photo, n)} to move';
+  @override
+  String versDossier(String nom) => 'To “$nom”';
+  @override
+  String get laisserIci => 'Leave here';
+  @override
+  String get deplacer => 'Move';
+  @override
+  String get rienDeplaceSansAccord => 'Nothing moves until you confirm.';
+  @override
+  String get toutVuPourDossier => 'You have seen them all';
+  @override
+  String rienAProposer(String nom) => 'No other photos to suggest for “$nom”.';
+  @override
+  String get autreDossier => 'Choose another folder';
+  @override
+  String photosVers(int n, String nom) => '${nombre(Media.photo, n)} to “$nom”';
+  @override
+  String get rienADeplacer => 'Nothing to move';
+  @override
+  String get verifierRangementAide =>
+      'Does a photo not belong there? Tap “Leave here”.';
+  @override
+  String get resteIci => 'Stays here';
+  @override
+  String laisserIciDu(DateTime d) => 'Leave the photo from ${jour(d)} here';
+  @override
+  String deplacerDu(DateTime d) => 'Move the photo from ${jour(d)} after all';
+  @override
+  String deplacerNombre(int n) => 'Move ${nombre(Media.photo, n)}';
+  @override
+  String get confirmationTelephone => 'Your phone will ask you to confirm.';
+  @override
+  String get rienDeplace => 'No photos were moved. Your list has not changed.';
+  @override
+  String photosDans(int n, String nom) => '${nombre(Media.photo, n)} in “$nom”';
+  @override
+  String pasDeplacees(int n) => n > 1
+      ? '$n photos could not be moved. They stay where they are.'
+      : 'One photo could not be moved. It stays where it is.';
+  @override
+  String continuerAvec(String nom) => 'Continue with “$nom”';
+  @override
+  String get terminer => 'Done';
 
   @override
   String get accueilTitre => 'Keep it or toss it?';
@@ -593,8 +668,9 @@ class Anglais extends Textes {
             'those that look like the photos you mark for deletion, and to spot a QR code or barcode. The app remembers '
             'whether a photo shows a code, never what it contains. Videos are '
             'not analyzed.',
-        'It also checks whether there is a face, so as not to suggest deleting '
-            'that photo. It does not recognize people and does not compare '
+        'Except for screenshots, it also checks whether there is a face, so as '
+            'not to suggest deleting that photo. It can miss a small face or '
+            'one in profile. It does not recognize people and does not compare '
             'faces.',
         'It does not ask for the location saved in your photos.',
       ],
@@ -608,7 +684,7 @@ class Anglais extends Textes {
             'again, and whether there is a face; the similar '
             'photos you sorted together; the list of what it moved to the '
             'trash; the videos it could not play; your answer about adding '
-            'videos; the language you chose.',
+            'videos; the language you chose; for each folder you move photos to, its name and which photos to move there or leave in place.',
         'Temporary previews, erased when the app opens and after a permanent '
             'deletion.',
         'All this is stored in the app’s private space, without separate '
@@ -631,7 +707,7 @@ class Anglais extends Textes {
             'of deletions remain. With access limited to certain photos, this '
             'period does not run.',
         '“Forget everything”, in “Your habits”, erases what the app has '
-            'learned. What remains: your choices, the similar photos you '
+            'learned. What remains: your choices, including those for folders, the similar photos you '
             'sorted together, the trash list, the videos that can’t be '
             'played, the approximate time of deletions, your answer about '
             'adding videos and the language you chose.',
@@ -645,6 +721,8 @@ class Anglais extends Textes {
         'Nothing goes without your confirmation in the Android window. A photo '
             'or video first goes to the phone’s trash. A permanent deletion '
             'requires a separate action and can’t be undone.',
+        'If you move photos to a folder, they only change folders after you '
+            'confirm in the Android window.',
         'If Google Photos or another service backs up your gallery, deleting '
             'something on the phone may also remove that service’s copy. The '
             'app does not control this behavior.',
