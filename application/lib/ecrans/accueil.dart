@@ -4,6 +4,7 @@ import '../galerie.dart';
 import '../langues/textes.dart';
 import '../symbole.dart';
 import '../tri.dart';
+import 'comment_trier.dart';
 
 /// Un message centré et ses boutons, lisible aussi en grand texte.
 class PageMessage extends StatelessWidget {
@@ -62,7 +63,21 @@ class EcranAccueil extends StatelessWidget {
       titre: t.accueilTitre,
       textes: t.accueilTextes,
       actions: [
-        FilledButton(onPressed: tri.demanderAcces, child: Text(t.commencer)),
+        FilledButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (context) => EcranEssai(
+                terminer: t.commencer,
+                quandFini: () {
+                  Navigator.of(context).pop();
+                  tri.demanderAcces();
+                },
+              ),
+            ),
+          ),
+          child: Text(t.essayerLeGeste),
+        ),
+        TextButton(onPressed: tri.demanderAcces, child: Text(t.commencer)),
       ],
     );
   }

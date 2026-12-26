@@ -229,7 +229,16 @@ class Verdict extends StatelessWidget {
 }
 
 /// Les icônes de design/icones, de la même main que la corbeille.
-enum Dessin { vosPhotos, annuler, retour, suite, dossier, nouveau, agrandir }
+enum Dessin {
+  vosPhotos,
+  annuler,
+  passer,
+  retour,
+  suite,
+  dossier,
+  nouveau,
+  agrandir,
+}
 
 /// Prend la taille et la couleur du bouton qui la porte, comme [Icon].
 class Icone extends StatelessWidget {
@@ -303,6 +312,9 @@ class _Icone extends CustomPainter {
             ..lineTo(9, 19.6),
           trait,
         );
+      case Dessin.passer:
+        ligne(const [Offset(4, 5), Offset(11, 12), Offset(4, 19)]);
+        ligne(const [Offset(13, 5), Offset(20, 12), Offset(13, 19)]);
       case Dessin.retour:
         ligne(const [Offset(15, 5), Offset(8, 12), Offset(15, 19)]);
       case Dessin.suite:

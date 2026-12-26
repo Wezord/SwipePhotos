@@ -70,12 +70,10 @@ class _EcranDossiersState extends State<EcranDossiers> {
                   ],
                 ),
               ),
-              1 => _ligne(
-                context,
-                const Icone(Dessin.nouveau),
-                t.nouveauDossier,
-                null,
-                _nouveau,
+              1 => LigneDossier(
+                image: const Icone(Dessin.nouveau),
+                titre: t.nouveauDossier,
+                action: _nouveau,
               ),
               _ when i == dossiers.length + 2 => Padding(
                 padding: const EdgeInsets.only(top: 16),
@@ -92,29 +90,38 @@ class _EcranDossiersState extends State<EcranDossiers> {
   Widget _dossier(BuildContext context, Dossier d) {
     final t = Textes.de(context);
     final enAttente = _rangement.liste(d.chemin).length;
-    return _ligne(
-      context,
-      switch (d.derniere) {
+    return LigneDossier(
+      image: switch (d.derniere) {
         final p? => ImagePhoto(_rangement.galerie, p, cote: 256),
         null => const Icone(Dessin.dossier),
       },
-      d.nom,
-      enAttente > 0
+      titre: d.nom,
+      detail: enAttente > 0
           ? t.aDeplacer(enAttente)
           : d.nombre > 0
           ? t.nombre(Media.photo, d.nombre)
           : t.dossierVide,
-      () => _ouvrir(d.chemin),
+      action: () => _ouvrir(d.chemin),
     );
   }
+}
 
-  Widget _ligne(
-    BuildContext context,
-    Widget image,
-    String titre,
-    String? detail,
-    VoidCallback action,
-  ) => ListTile(
+class LigneDossier extends StatelessWidget {
+  const LigneDossier({
+    super.key,
+    required this.image,
+    required this.titre,
+    required this.action,
+    this.detail,
+  });
+
+  final Widget image;
+  final String titre;
+  final String? detail;
+  final VoidCallback action;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
     contentPadding: const EdgeInsets.symmetric(vertical: 4),
     leading: Container(
       width: 52,
@@ -124,7 +131,10 @@ class _EcranDossiersState extends State<EcranDossiers> {
       child: image,
     ),
     title: Text(titre, style: Theme.of(context).textTheme.titleMedium),
-    subtitle: detail == null ? null : Text(detail),
+    subtitle: switch (detail) {
+      final d? => Text(d),
+      null => null,
+    },
     trailing: const Icone(Dessin.suite),
     onTap: action,
   );

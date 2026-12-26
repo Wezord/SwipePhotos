@@ -197,18 +197,28 @@ class _CarteDeplacee extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dx = position.dx;
-    return Transform.translate(
-      offset: position,
-      child: Transform.rotate(
-        angle: angleDuGeste(dx),
-        child: PhotoEncadree(
-          galerie: galerie,
-          photo: photo,
-          marque: marqueDuGeste(dx, rangement: rangement),
-        ),
+    return Penchee(
+      position,
+      child: PhotoEncadree(
+        galerie: galerie,
+        photo: photo,
+        marque: marqueDuGeste(dx, rangement: rangement),
       ),
     );
   }
+}
+
+/// Une carte déplacée par le doigt.
+class Penchee extends StatelessWidget {
+  const Penchee(this.position, {super.key, required this.child});
+  final Offset position;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Transform.translate(
+    offset: position,
+    child: Transform.rotate(angle: angleDuGeste(position.dx), child: child),
+  );
 }
 
 /// La photo déjà choisie qui quitte l'écran. Décorative, elle ne reçoit rien.
@@ -231,6 +241,30 @@ class CarteQuiPart extends StatelessWidget {
   final bool rangement;
 
   @override
+  Widget build(BuildContext context) => Envol(
+    depart: depart,
+    aGauche: supprimer,
+    quandPartie: quandPartie,
+    builder: (position) => _CarteDeplacee(galerie, photo, position, rangement),
+  );
+}
+
+/// L'animation d'une carte qui quitte l'écran.
+class Envol extends StatelessWidget {
+  const Envol({
+    super.key,
+    required this.depart,
+    required this.aGauche,
+    required this.quandPartie,
+    required this.builder,
+  });
+
+  final Offset depart;
+  final bool aGauche;
+  final VoidCallback quandPartie;
+  final Widget Function(Offset position) builder;
+
+  @override
   Widget build(BuildContext context) {
     final large = MediaQuery.sizeOf(context).width;
     return IgnorePointer(
@@ -238,13 +272,12 @@ class CarteQuiPart extends StatelessWidget {
         child: TweenAnimationBuilder(
           tween: Tween(
             begin: depart,
-            end: Offset((supprimer ? -1 : 1) * large * 1.4, 40),
+            end: Offset((aGauche ? -1 : 1) * large * 1.4, 40),
           ),
           duration: const Duration(milliseconds: 280),
           curve: Curves.easeIn,
           onEnd: quandPartie,
-          builder: (_, position, _) =>
-              _CarteDeplacee(galerie, photo, position, rangement),
+          builder: (_, position, _) => builder(position),
         ),
       ),
     );

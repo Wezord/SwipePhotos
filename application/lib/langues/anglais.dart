@@ -1,5 +1,6 @@
 import '../apparence.dart' show majuscule;
 import '../apprentissage.dart';
+import '../conseils.dart';
 import '../galerie.dart';
 import '../gouts.dart';
 import '../rangement.dart';
@@ -56,6 +57,128 @@ class Anglais extends Textes {
   String vos(Media m) => 'Your ${_des(m)}';
   @override
   String choisirAutres(Media m) => 'Choose other ${_des(m)}';
+
+  @override
+  String get essayerLeGeste => 'Try the swipe';
+  @override
+  String get essaiTitre => 'Try the swipe';
+  @override
+  String dessinDExemple(int n, int total) => 'Sample drawing, $n of $total';
+  @override
+  String get dessinSeul => 'Sample drawing';
+  @override
+  String get essaiPasser => 'Skip';
+  @override
+  (String, String) get essaiFloue =>
+      ('This one is blurry.', 'Swipe left to mark it for deletion.');
+  @override
+  (String, String) get essaiNette =>
+      ('This one is sharp.', 'Swipe right to keep it.');
+  @override
+  (String, String) essaiVers(String dossier) =>
+      ('Swipe right', 'to put it in “$dossier”.');
+  @override
+  String get essaiErreurFloue => 'To the left, to mark it for deletion.';
+  @override
+  String get essaiErreurNette => 'To the right, to keep it.';
+  @override
+  String essaiErreurVers(String dossier) => 'To the right, for “$dossier”.';
+  @override
+  String get dessinFlou => 'Blurry drawing of hills';
+  @override
+  String get dessinNet => 'Sharp drawing of hills';
+  @override
+  String get dessinBateau => 'Drawing of a boat at sea';
+  @override
+  String get boutonsCommeGeste => 'The buttons do the same as the swipe.';
+  @override
+  String get resterait => 'To the left, it would stay where it is.';
+  @override
+  String get essaiRangerTitre => 'And to organize';
+  @override
+  (String, String) get essaiRangerAide =>
+      ('You can also sort photos into folders.', 'Choose a folder first.');
+  @override
+  List<String> get dossiersDExemple => const ['Vacation', 'Family'];
+  @override
+  String get essaiFini => 'That’s all';
+  @override
+  String get rappelListe =>
+      'Photos to delete wait in a list. You go through it before deleting.';
+  @override
+  String get rappelAnnuler => 'Made a mistake? Tap the undo arrow at the top.';
+  @override
+  String get rappelPasser => 'Not sure? Tap “Skip”.';
+  @override
+  String get rappelRanger =>
+      'To organize, open “Your photos”, then “Move to a folder”.';
+  @override
+  String get rappelRangerVerifier =>
+      'You review the list before the photos change folders.';
+  @override
+  String get rangerMesPhotos => 'Move my photos';
+  @override
+  (String, String) conseil(Conseil c) => switch (c) {
+    Conseil.liste => (
+      'Set aside, not deleted.',
+      'It waits in a list you will go through.',
+    ),
+    Conseil.semblables => (
+      'These look alike.',
+      'A note may say which is sharpest. You choose.',
+    ),
+    Conseil.suggestion => (
+      'It looks like what you mark for deletion.',
+      'Nothing is marked without you.',
+    ),
+    Conseil.ranger => ('Photos to organize?', 'Choose a folder first.'),
+  };
+  @override
+  String get commentTrier => 'How to sort';
+  @override
+  String get commentTrierDetail => 'Try the swipe, and see the options';
+  @override
+  String get commentTrierAide =>
+      'Swipe left to mark for deletion, right to keep. To try it:';
+  @override
+  String get essaiTrier => 'Sort';
+  @override
+  String get essaiRanger => 'Organize';
+  @override
+  (String, String) get aideAnnuler => (
+    'Undo',
+    'At the top while sorting. It undoes the last choice, then the one before.',
+  );
+  @override
+  (String, String) get aidePasser =>
+      ('Skip', 'Not sure? The photo will come back at the end.');
+  @override
+  (String, String) get aideSemblables => (
+    'Similar photos',
+    'A note may say which is sharpest. It does not take faces or closed eyes '
+        'into account. You keep the ones you want.',
+  );
+  @override
+  (String, String) get aideSuggestions => (
+    'This one too?',
+    'When you often mark the same kind of photo, the app points out the next '
+        'ones.',
+  );
+  @override
+  (String, String) get aideVideos =>
+      ('Videos', 'Add them whenever you like. The largest come first.');
+  @override
+  (String, String) get aideRanger => (
+    'Move to a folder',
+    'In “Your photos”. You choose a folder, then swipe right to move the photo '
+        'there, left to leave it here.',
+  );
+  @override
+  (String, String) get aideSupprimer => (
+    'Delete',
+    'You go through the list, then confirm. Space is freed when the trash is '
+        'emptied.',
+  );
 
   @override
   String get ranger => 'Move to a folder';
@@ -697,7 +820,7 @@ class Anglais extends Textes {
             'again, and whether there is a face; the similar '
             'photos you sorted together; the list of what it moved to the '
             'trash; the videos it could not play; your answer about adding '
-            'videos; the language you chose; for each folder you move photos to, its name and which photos to move there or leave in place.',
+            'videos; the language you chose; which tips you have seen; for each folder you move photos to, its name and which photos to move there or leave in place.',
         'Temporary previews, erased when the app opens and after a permanent '
             'deletion.',
         'All this is stored in the app’s private space, without separate '
@@ -723,7 +846,8 @@ class Anglais extends Textes {
             'learned. What remains: your choices, including those for folders, the similar photos you '
             'sorted together, the trash list, the videos that can’t be '
             'played, the approximate time of deletions, your answer about '
-            'adding videos and the language you chose.',
+            'adding videos, the language you chose and which tips you have '
+            'seen.',
         'To erase everything, uninstall the app or clear its data in Android '
             'settings. Your photos and videos are not affected.',
       ],

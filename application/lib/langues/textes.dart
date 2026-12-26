@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../apprentissage.dart';
+import '../conseils.dart';
 import '../galerie.dart';
 import '../gouts.dart';
 import '../rangement.dart';
@@ -50,6 +51,51 @@ abstract class Textes {
   String get annulerDernier;
   String vos(Media m);
   String choisirAutres(Media m);
+
+  // Comment trier : l'essai du geste, les conseils et la page.
+  String get essayerLeGeste;
+  String get essaiTitre;
+  String dessinDExemple(int n, int total);
+  String get dessinSeul;
+  String get essaiPasser;
+
+  /// Une consigne : son début en gras, puis la suite.
+  (String, String) get essaiFloue;
+  (String, String) get essaiNette;
+  (String, String) essaiVers(String dossier);
+  String get essaiErreurFloue;
+  String get essaiErreurNette;
+  String essaiErreurVers(String dossier);
+  String get dessinFlou;
+  String get dessinNet;
+  String get dessinBateau;
+  String get boutonsCommeGeste;
+  String get resterait;
+  String get essaiRangerTitre;
+  (String, String) get essaiRangerAide;
+  List<String> get dossiersDExemple;
+  String get essaiFini;
+  String get rappelListe;
+  String get rappelAnnuler;
+  String get rappelPasser;
+  String get rappelRanger;
+  String get rappelRangerVerifier;
+  String get rangerMesPhotos;
+  (String, String) conseil(Conseil c);
+  String get commentTrier;
+  String get commentTrierDetail;
+  String get commentTrierAide;
+  String get essaiTrier;
+  String get essaiRanger;
+
+  /// Le nom de l'option, puis une phrase ou deux.
+  (String, String) get aideAnnuler;
+  (String, String) get aidePasser;
+  (String, String) get aideSemblables;
+  (String, String) get aideSuggestions;
+  (String, String) get aideVideos;
+  (String, String) get aideRanger;
+  (String, String) get aideSupprimer;
 
   // Ranger dans un dossier.
   String get ranger;

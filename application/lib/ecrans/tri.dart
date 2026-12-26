@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../apparence.dart';
 import '../apprentissage.dart';
 import '../carte.dart';
+import '../conseils.dart';
 import '../galerie.dart';
 import '../image_photo.dart';
 import '../langues/textes.dart';
@@ -83,6 +84,39 @@ class _EcranTriState extends State<EcranTri> {
     _choisir(photo, Offset.zero, supprimer: supprimer);
   }
 
+  /// Le conseil affiché, et le nombre de choix faits quand il est apparu : il
+  /// part au suivant.
+  Conseil? _conseil;
+  int _momentDuConseil = -1;
+  int _moment = 0;
+  bool _vientDEcarter = false;
+
+  void _avancer({bool ecartee = false}) {
+    _moment++;
+    _vientDEcarter = ecartee;
+  }
+
+  /// Un conseil jamais montré qui convient à ce qui est à l'écran.
+  Conseil? _conseilDuMoment() {
+    if (tri.media == Media.video) return null;
+    if (_momentDuConseil == _moment) return _conseil;
+    final conseils = AccesConseils.de(context);
+    bool nouveau(Conseil c) => !conseils.vu(c);
+    final c = tri.groupe != null
+        ? Conseil.semblables
+        : tri.suggestion != null
+        ? Conseil.suggestion
+        : _vientDEcarter && nouveau(Conseil.liste)
+        ? Conseil.liste
+        : nouveau(Conseil.ranger) && tri.gardees.length >= 5
+        ? Conseil.ranger
+        : null;
+    if (c == null || !nouveau(c)) return null;
+    conseils.noter(c);
+    _momentDuConseil = _moment;
+    return _conseil = c;
+  }
+
   Tri get tri => widget.tri;
   Textes get t => Textes.de(context);
 
@@ -93,6 +127,7 @@ class _EcranTriState extends State<EcranTri> {
     } else if (!_marquer(groupe, photo, supprimer: supprimer)) {
       return;
     }
+    _avancer(ecartee: supprimer && groupe == null);
     HapticFeedback.selectionClick();
     _pause = Timer(const Duration(milliseconds: 250), () {});
     if (!MediaQuery.disableAnimationsOf(context)) {
@@ -136,7 +171,13 @@ class _EcranTriState extends State<EcranTri> {
     return true;
   }
 
+  void _passer() {
+    _avancer();
+    tri.passer();
+  }
+
   void _annuler() {
+    _avancer();
     if (tri.groupe != null && _choixGroupe.isNotEmpty) {
       return setState(() {
         final derniere = _choixGroupe.keys.last;
@@ -162,6 +203,7 @@ class _EcranTriState extends State<EcranTri> {
   void _choisirGroupe(List<Photo> groupe, Set<String> gardees) {
     if (_pause?.isActive ?? false) return;
     if (!_enregistrerGroupe(groupe, gardees, const {})) return;
+    _avancer();
     HapticFeedback.selectionClick();
     _pause = Timer(const Duration(milliseconds: 250), () {});
   }
@@ -449,7 +491,7 @@ class _EcranTriState extends State<EcranTri> {
                       child: Text(t.voirEnsemble(groupe.length)),
                     ),
                   if (tri.peutPasser)
-                    TextButton(onPressed: tri.passer, child: Text(t.passer)),
+                    TextButton(onPressed: _passer, child: Text(t.passer)),
                   if (tri.partiel)
                     TextButton(
                       onPressed: tri.choisirPhotos,
@@ -492,7 +534,53 @@ class _EcranTriState extends State<EcranTri> {
                 ),
               ),
             ],
-            _bas(liste.length, petit),
+            if (_conseilDuMoment() case final c?)
+              _bandeau(c)
+            else
+              _bas(liste.length, petit),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// À la place de la barre du bas, sans rien arrêter.
+  Widget _bandeau(Conseil c) {
+    final (titre, texte) = t.conseil(c);
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 72),
+        margin: const EdgeInsets.only(top: 6),
+        padding: const EdgeInsets.fromLTRB(20, 8, 12, 8),
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: '$titre ',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    TextSpan(text: texte),
+                  ],
+                ),
+              ),
+            ),
+            if (c == Conseil.ranger)
+              TextButton(
+                onPressed: () => ouvrirRangement(context, tri),
+                child: Text(t.essaiRanger),
+              ),
           ],
         ),
       ),

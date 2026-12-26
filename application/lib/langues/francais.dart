@@ -1,5 +1,6 @@
 import '../apparence.dart' show majuscule;
 import '../apprentissage.dart';
+import '../conseils.dart';
 import '../galerie.dart';
 import '../gouts.dart';
 import '../rangement.dart';
@@ -57,6 +58,137 @@ class Francais extends Textes {
   String vos(Media m) => 'Vos ${_des(m)}';
   @override
   String choisirAutres(Media m) => 'Choisir d’autres ${_des(m)}';
+
+  @override
+  String get essayerLeGeste => 'Essayer le geste';
+  @override
+  String get essaiTitre => 'Essayez le geste';
+  @override
+  String dessinDExemple(int n, int total) => 'Dessin d’exemple, $n sur $total';
+  @override
+  String get dessinSeul => 'Dessin d’exemple';
+  @override
+  String get essaiPasser => 'Passer';
+  @override
+  (String, String) get essaiFloue =>
+      ('Elle est floue.', 'Glissez-la à gauche pour l’écarter.');
+  @override
+  (String, String) get essaiNette =>
+      ('Celle-ci est nette.', 'Glissez-la à droite pour la garder.');
+  @override
+  (String, String) essaiVers(String dossier) =>
+      ('Glissez-la à droite', 'pour la ranger dans « $dossier ».');
+  @override
+  String get essaiErreurFloue => 'À gauche, pour l’écarter.';
+  @override
+  String get essaiErreurNette => 'À droite, pour la garder.';
+  @override
+  String essaiErreurVers(String dossier) => 'À droite, vers « $dossier ».';
+  @override
+  String get dessinFlou => 'Dessin flou de collines';
+  @override
+  String get dessinNet => 'Dessin net de collines';
+  @override
+  String get dessinBateau => 'Dessin d’un bateau en mer';
+  @override
+  String get boutonsCommeGeste =>
+      'Les boutons font la même chose que le geste.';
+  @override
+  String get resterait => 'À gauche, elle resterait où elle est.';
+  @override
+  String get essaiRangerTitre => 'Et pour ranger';
+  @override
+  (String, String) get essaiRangerAide => (
+    'Vous pouvez aussi ranger vos photos.',
+    'Choisissez d’abord un dossier.',
+  );
+  @override
+  List<String> get dossiersDExemple => const ['Vacances', 'Famille'];
+  @override
+  String get essaiFini => 'C’est tout';
+  @override
+  String get rappelListe =>
+      'Les photos écartées attendent dans une liste. Vous la relisez avant de '
+      'supprimer.';
+  @override
+  String get rappelAnnuler => 'Une erreur ? Touchez « Annuler », en haut.';
+  @override
+  String get rappelPasser => 'Vous hésitez ? Touchez « Passer ».';
+  @override
+  String get rappelRanger =>
+      'Pour ranger, ouvrez « Vos photos », puis « Ranger dans un dossier ».';
+  @override
+  String get rappelRangerVerifier =>
+      'Vous vérifiez la liste avant que les photos changent de dossier.';
+  @override
+  String get rangerMesPhotos => 'Ranger mes photos';
+  @override
+  (String, String) conseil(Conseil c) => switch (c) {
+    Conseil.liste => (
+      'Écartée, pas supprimée.',
+      'Elle attend dans une liste que vous relirez.',
+    ),
+    Conseil.semblables => (
+      'Elles se ressemblent.',
+      'Un mot peut dire laquelle est la plus nette. À vous de choisir.',
+    ),
+    Conseil.suggestion => (
+      'Elle ressemble à ce que vous écartez.',
+      'Rien n’est écarté sans vous.',
+    ),
+    Conseil.ranger => (
+      'Des photos à ranger ?',
+      'Choisissez d’abord un dossier.',
+    ),
+  };
+  @override
+  String get commentTrier => 'Comment trier';
+  @override
+  String get commentTrierDetail => 'Le geste à essayer, et les options';
+  @override
+  String get commentTrierAide =>
+      'À gauche, vous écartez. À droite, vous gardez. Pour essayer :';
+  @override
+  String get essaiTrier => 'Trier';
+  @override
+  String get essaiRanger => 'Ranger';
+  @override
+  (String, String) get aideAnnuler => (
+    'Annuler',
+    'En haut du tri. Le dernier choix est défait, puis celui d’avant.',
+  );
+  @override
+  (String, String) get aidePasser =>
+      ('Passer', 'Vous hésitez ? La photo reviendra à la fin.');
+  @override
+  (String, String) get aideSemblables => (
+    'Photos semblables',
+    'Un mot peut dire laquelle est la plus nette. Il ne tient pas compte des '
+        'visages ni des yeux fermés. Vous gardez celles que vous voulez.',
+  );
+  @override
+  (String, String) get aideSuggestions => (
+    'Celle-ci aussi ?',
+    'Quand vous écartez souvent le même genre de photo, les suivantes vous '
+        'sont signalées.',
+  );
+  @override
+  (String, String) get aideVideos => (
+    'Vidéos',
+    'À ajouter quand vous voulez. Les plus lourdes passent d’abord.',
+  );
+  @override
+  (String, String) get aideRanger => (
+    'Ranger dans un dossier',
+    'Dans « Vos photos ». Vous choisissez un dossier, puis la photo y va à '
+        'droite et reste ici à gauche.',
+  );
+  @override
+  (String, String) get aideSupprimer => (
+    'Supprimer',
+    'Vous relisez la liste, puis vous confirmez. La place se libère quand la '
+        'corbeille est vidée.',
+  );
 
   @override
   String get ranger => 'Ranger dans un dossier';
@@ -724,7 +856,7 @@ class Francais extends Textes {
             'photos analysées, un résumé de 64 nombres, trop court pour revoir '
             'l’image, et la présence ou non d’un visage ; les photos '
             'semblables que vous avez triées ensemble ; la liste de ce qu’elle '
-            'a mis à la corbeille ; les vidéos qu’elle n’a pas pu lire ; votre réponse sur l’ajout des vidéos ; la langue choisie ; pour chaque dossier où vous rangez, son nom et les photos à y déplacer ou à laisser à leur place.',
+            'a mis à la corbeille ; les vidéos qu’elle n’a pas pu lire ; votre réponse sur l’ajout des vidéos ; la langue choisie ; les conseils déjà montrés ; pour chaque dossier où vous rangez, son nom et les photos à y déplacer ou à laisser à leur place.',
         'Des aperçus temporaires, effacés à l’ouverture de l’application et '
             'après une suppression définitive.',
         'Tout cela se trouve dans l’espace privé de l’application, sans être '
@@ -754,7 +886,7 @@ class Francais extends Textes {
             'avez triées ensemble, la liste de la corbeille, les vidéos '
             'impossibles à lire, l’heure '
             'approximative des suppressions, votre réponse sur l’ajout des '
-            'vidéos et la langue choisie.',
+            'vidéos, la langue choisie et les conseils déjà montrés.',
         'Pour tout effacer, désinstallez l’application ou effacez ses données '
             'dans les réglages d’Android. Vos photos et vos vidéos ne sont pas '
             'touchées.',

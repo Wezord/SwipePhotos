@@ -9,6 +9,7 @@ import '../langues/textes.dart';
 import '../lecteur.dart';
 import '../symbole.dart';
 import '../tri.dart';
+import 'comment_trier.dart';
 import 'confidentialite.dart';
 import 'corbeille.dart';
 import 'habitudes.dart';
@@ -192,6 +193,11 @@ class EcranMesPhotos extends StatelessWidget {
           t.habitudes,
           t.habitudesDetail,
           () => ouvrir(EcranHabitudes(tri)),
+        ),
+        ligne(
+          t.commentTrier,
+          t.commentTrierDetail,
+          () => ouvrir(EcranCommentTrier(tri)),
         ),
         // Une icône : à retrouver même sans comprendre la langue affichée.
         ligne(
