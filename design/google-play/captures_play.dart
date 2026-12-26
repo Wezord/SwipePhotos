@@ -1,11 +1,12 @@
 // Captures de la fiche Google Play : les vrais écrans, avec des photos d'exemple.
 // À copier dans application/test/, puis lancer depuis application/, un essai à
-// la fois si besoin. Demande l'application 0.3.6 ou plus récente. LANGUE vaut
+// la fois si besoin. Demande l'application 0.3.9 ou plus récente. LANGUE vaut
 // « fr » par défaut ; toute langue de l'application convient. IMAGES dit où lire les photos, SORTIE où écrire :
 //   IMAGES=../design/maquette/img SORTIE=../design/google-play/ecrans \
 //     FLUTTER_ROOT=<flutter> flutter test test/captures_play.dart
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -20,6 +21,7 @@ import 'package:swipe_photos/ecrans/relecture.dart';
 import 'package:swipe_photos/ecrans/tri.dart';
 import 'package:swipe_photos/ecrans/videos.dart';
 import 'package:swipe_photos/galerie.dart';
+import 'package:swipe_photos/gouts.dart';
 import 'package:swipe_photos/langue.dart';
 import 'package:swipe_photos/langues/textes.dart';
 import 'package:swipe_photos/semblables.dart';
@@ -47,6 +49,19 @@ class GalerieExemple extends FausseGalerie {
   @override
   Future<Uint8List?> miniature(Photo photo, int cotePx) async =>
       lire(photo.id.split(':').last);
+
+  /// Les modèles d'image ne tournent pas ici : un vecteur propre à chaque
+  /// image, sans visage. Aucune capture ne montre leur résultat.
+  @override
+  Future<Regard> regard(Photo photo) async {
+    final r = Random(photo.id.split(':').last.hashCode);
+    return Regard(
+      Int8List.fromList([
+        for (var i = 0; i < Regard.taille; i++) r.nextInt(32) - 16,
+      ]),
+      visage: false,
+    );
+  }
 
   /// Le même calcul que sur le téléphone.
   @override
@@ -168,8 +183,9 @@ Future<void> police(String famille, List<String> fichiers) async {
   final racine = Platform.environment['FLUTTER_ROOT']!;
   final chargeur = FontLoader(famille);
   for (final f in fichiers) {
-    final o = File('$racine/bin/cache/artifacts/material_fonts/$f')
-        .readAsBytesSync();
+    final o = File(
+      '$racine/bin/cache/artifacts/material_fonts/$f',
+    ).readAsBytesSync();
     chargeur.addFont(Future.value(ByteData.sublistView(o)));
   }
   await chargeur.load();
@@ -277,7 +293,7 @@ void main() {
           }
         }
       });
-      final c = tri!.suggestion!;
+      final c = tri!.suggestion! as Comptage;
       expect((c.supprimees, c.total), (9, 10));
       await montrer(t, tri!, EcranTri(tri!));
       await enregistrer(t, '1');
@@ -333,7 +349,8 @@ void main() {
       final page = t.state<ScrollableState>(find.byType(Scrollable).first);
       page.position.jumpTo(page.position.maxScrollExtent);
       await attendre(t);
-      page.position.jumpTo(0);
+      // Les quatre photos en entier.
+      page.position.jumpTo(min(118, page.position.maxScrollExtent));
       await attendre(t);
       await enregistrer(t, '3');
     }),
@@ -351,8 +368,6 @@ void main() {
       final tri = await demarre(t, g);
       expect(tri.groupe, hasLength(3));
       await montrer(t, tri, EcranTri(tri));
-      await t.tap(find.text(textes.garder).first);
-      await attendre(t);
       await enregistrer(t, '5');
     }),
   );
