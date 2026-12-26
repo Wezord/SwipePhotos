@@ -149,3 +149,24 @@ Contrôle du 26 décembre 2026 : commit `a4bafbb` et l'APK livré. **Fusion appr
 - **Arrêt de l'IA** (`essai_ia.dart`) : après un arrêt, une ouverture sans les modèles ; après deux de suite, plus d'essai jusqu'à un changement de modèles. En cas de doute, pas de suggestion. Android peut aussi fermer l'application pendant l'essai : les suggestions par l'image seraient alors coupées à tort, sans autre effet.
 - **Licences** : l'avis de LiteRT affiché est identique à celui de Google, et les modèles sont cités. Le manque relevé en section 9 est réglé.
 - **APK** : autorisations inchangées, sans Internet, non débogable, sans sauvegarde automatique. Modèles identiques au dépôt, `libLiteRt.so` identique à celle de Google. Bibliothèques inchangées depuis la section 9. Seul échec de `verifier_apk.sh` : la clé de test, attendue.
+
+## 11. Version 0.3.12 : déplacement réécrit
+
+Contrôle du 26 décembre 2026 : `a4bafbb..767da63` et l'APK livré. **Fusion et code approuvés pour le test fermé.** Avant l'envoi : publier la politique web à jour et signer avec la clé du porteur du projet. Les 235 tests passent. Aucun essai sur téléphone ni émulateur pendant ce contrôle ; l'ingénieur annonce deux essais avec 500 photos sur l'émulateur, sans alerte d'Android.
+
+**Déplacement (`MainActivity.kt`)**
+- **Aucune perte ni écrasement possible d'après le code** : il change seulement le dossier de chaque photo. Android renomme alors le fichier d'un seul coup, avec un autre nom si le premier est pris (code d'Android 11 et 14, section 10). Aucune copie, aucune suppression, aucun contenu réécrit.
+- **Coupure ou échec en route** : chaque photo est à l'ancienne place ou à la nouvelle. Un échec n'arrête pas les autres. L'application relit la galerie avant de dire lesquelles sont déplacées, même après une erreur ; un test le vérifie.
+- **Seulement les photos acceptées** : la fenêtre d'Android et le déplacement reçoivent la même liste. L'application n'a aucun droit d'écriture sans cet accord. Un refus arrête tout.
+- **Écran figé** : le travail se fait hors du fil de l'écran, 20 photos à la fois.
+
+**Points de la section 10**
+- Photos disparues : leurs choix de rangement sont effacés après 90 jours, à l'ouverture, sans passer par « Ranger ». Corrigé et testé.
+- Dossiers `Android/` : plus proposés. Corrigé et testé.
+- Politique web : pas encore à jour dans les branches lues pendant ce contrôle. Six paragraphes diffèrent de l'écran de l'application, dans chaque langue.
+
+**Autres**
+- « Réessayer » pour l'IA : si les modèles ferment encore l'application, la protection s'applique de nouveau à l'ouverture suivante. Pas de fermeture en boucle.
+- APK : autorisations et bibliothèques identiques à la version 0.3.11, sans Internet. Seul échec de `verifier_apk.sh` : la clé de test, attendue.
+
+**Risque faible** : si la galerie devient illisible juste après une panne, l'application peut dire qu'aucune photo n'a bougé alors que certaines sont déplacées. La lecture suivante corrige l'affichage.
