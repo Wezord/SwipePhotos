@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../carte.dart';
 import '../galerie.dart';
 import '../langues/textes.dart';
+import '../symbole.dart';
 import '../tri.dart';
 
 /// Un message centré et ses boutons, lisible aussi en grand texte.
@@ -50,19 +50,14 @@ class EcranAccueil extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Textes.de(context);
     return PageMessage(
-      entete: const Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        spacing: 40,
-        children: [
-          SizedBox.square(
-            dimension: 110,
-            child: CustomPaint(painter: Crayon(croix: true, trace: 1)),
-          ),
-          SizedBox.square(
-            dimension: 110,
-            child: CustomPaint(painter: Crayon(croix: false, trace: 1)),
-          ),
-        ],
+      entete: Align(
+        alignment: Alignment.centerLeft,
+        child: Symbole(
+          taille: 136,
+          photo: true,
+          couleur: Theme.of(context).colorScheme.onSurface,
+          fond: Theme.of(context).colorScheme.surface,
+        ),
       ),
       titre: t.accueilTitre,
       textes: t.accueilTextes,

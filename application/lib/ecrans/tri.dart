@@ -10,6 +10,7 @@ import '../galerie.dart';
 import '../image_photo.dart';
 import '../langues/textes.dart';
 import '../lecteur.dart';
+import '../symbole.dart';
 import '../tri.dart';
 import 'accueil.dart';
 import 'groupe.dart';
@@ -150,6 +151,7 @@ class _EcranTriState extends State<EcranTri> {
 
   Widget _photo(BuildContext context, Photo photo, List<Photo> liste) {
     final petit = Theme.of(context).textTheme.bodySmall;
+    final couleurs = Theme.of(context).colorScheme;
     final poidsPhoto = tri.poidsConnu(photo);
     final suivante = tri.suivante;
     final groupe = tri.groupe;
@@ -302,17 +304,22 @@ class _EcranTriState extends State<EcranTri> {
                   children: [
                     Expanded(
                       child: FilledButton.icon(
-                        style: boutonCouleur(rouge),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: couleurs.surfaceContainerHighest,
+                          foregroundColor: couleurs.onSurface,
+                        ),
                         onPressed: () => _bouton(photo, supprimer: true),
-                        icon: const Marque(croix: true, couleur: Colors.white),
+                        icon: Symbole(
+                          couleur: couleurs.onSurface,
+                          fond: couleurs.surfaceContainerHighest,
+                        ),
                         label: Text(t.supprimer),
                       ),
                     ),
                     Expanded(
                       child: FilledButton.icon(
-                        style: boutonCouleur(bleu),
                         onPressed: () => _bouton(photo, supprimer: false),
-                        icon: const Marque(croix: false, couleur: Colors.white),
+                        icon: Marque(croix: false, couleur: couleurs.onPrimary),
                         label: Text(t.garder),
                       ),
                     ),

@@ -3,7 +3,7 @@
      secours, inutile depuis Android 8 (l'application demande Android 11). -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/icone_fond" />
-    <foreground android:drawable="@drawable/icone_crayon" />
+    <foreground android:drawable="@drawable/icone_corbeille" />
     <!-- Icônes à thème d'Android 13 : seule l'opacité compte. -->
     <monochrome android:drawable="@drawable/icone_monochrome" />
 </adaptive-icon>

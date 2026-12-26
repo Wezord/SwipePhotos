@@ -1565,7 +1565,7 @@ void main() {
       await t.pumpAndSettle();
     }
     expect(
-      find.textContaining('Suggestion : supprimer. Vous avez écarté'),
+      find.textContaining('Celle-ci aussi ? Vous avez écarté'),
       findsOneWidget,
     );
     await t.tap(find.text('Corriger'));
@@ -1582,7 +1582,7 @@ void main() {
     telephone(t);
     await t.pumpWidget(application(tri));
     await t.pumpAndSettle();
-    await t.tap(find.text('Commencer'));
+    await t.tap(find.text('Montrer mes photos'));
     await t.pumpAndSettle();
     expect(find.text('Ouvrir les réglages'), findsOneWidget);
     galerie.droit = Acces.complet;

@@ -62,6 +62,8 @@ La maquette joue la version Android, ou iPhone si on l'ouvre sur un iPhone. Un b
 
 ## 5. Identité visuelle
 
+> **Remplacé le 26 décembre 2026.** Le porteur du projet refuse le crayon et les couleurs vives. Identité en vigueur : `anti-ia/regles.md`, sections 1 et 2. La suite est gardée pour l'historique.
+
 **L'idée : le crayon bicolore rouge et bleu**, celui des corrections sur papier. Rouge on barre, bleu on entoure. Il sert de bouton double en bas de l'écran, et ses traits se dessinent sur la photo pendant le geste.
 
 | Élément | Choix |

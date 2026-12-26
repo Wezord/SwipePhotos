@@ -104,7 +104,6 @@ class _VueGroupeState extends State<VueGroupe> {
                   ),
                 )
               : FilledButton(
-                  style: boutonCouleur(bleu),
                   onPressed: () => _decider(() => widget.quandChoisi(tout)),
                   child: Text(t.garderLes(total)),
                 ),

@@ -108,6 +108,7 @@ class EcranMesPhotos extends StatelessWidget {
     return [
       Text(t.vos(tri.media), style: Theme.of(context).textTheme.headlineLarge),
       const SizedBox(height: 16),
+      if (liste.isNotEmpty) _ecartees(liste),
       ligne(
         t.aVerifier,
         liste.isEmpty
@@ -193,6 +194,26 @@ class EcranMesPhotos extends StatelessWidget {
       ],
     ];
   }
+
+  /// Des photos écartées, pour reconnaître sa liste d'un coup d'œil.
+  Widget _ecartees(List<Photo> liste) => ExcludeSemantics(
+    child: SizedBox(
+      height: 84,
+      child: Row(
+        spacing: 8,
+        children: [
+          for (final p in liste.take(4))
+            Flexible(
+              child: AspectRatio(
+                key: ValueKey(p.id),
+                aspectRatio: p.proportions,
+                child: ImagePhoto(tri.galerie, p, cote: 256),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
 
   Widget _versLesVideos(
     BuildContext context,

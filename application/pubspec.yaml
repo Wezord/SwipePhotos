@@ -23,3 +23,13 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - polices/OFL.txt
+  fonts:
+    - family: Schibsted Grotesk
+      fonts:
+        - asset: polices/SchibstedGrotesk-Regular.ttf
+        - asset: polices/SchibstedGrotesk-Bold.ttf
+          weight: 700
+        - asset: polices/SchibstedGrotesk-ExtraBold.ttf
+          weight: 800

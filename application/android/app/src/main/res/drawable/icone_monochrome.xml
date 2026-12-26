@@ -1,40 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Le même crayon d'une seule couleur : le côté bleu et le bois sont plus
-     transparents, et un vide remplace la bande blanche. -->
+<!-- Le même dessin, pour les icônes que le téléphone colore lui-même :
+     le ciel et les nervures sont en creux. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="844"
-    android:viewportHeight="844">
+    android:viewportWidth="108"
+    android:viewportHeight="108">
     <group
-        android:pivotX="256"
-        android:pivotY="256"
-        android:rotation="-45"
-        android:scaleX="1.02"
-        android:scaleY="1.4"
-        android:translateX="166"
-        android:translateY="166">
+        android:pivotX="54"
+        android:pivotY="51"
+        android:scaleX="0.85"
+        android:scaleY="0.85"
+        android:translateY="3">
+        <group>
+            <clip-path android:pathData="M0 0H108V49H0Z" />
+            <group
+                android:rotation="-10"
+                android:translateX="53.5"
+                android:translateY="39">
+                <path
+                    android:fillColor="#FFFFFF"
+                    android:fillType="evenOdd"
+                    android:pathData="M-14 -20H14Q16 -20 16 -18V22H-16V-18Q-16 -20 -14 -20ZM-12.5 -16.5H12.5V22H-12.5Z" />
+                <path
+                    android:fillColor="#FFFFFF"
+                    android:pathData="M2.3 -9.5A3.2 3.2 0 1 0 8.7 -9.5A3.2 3.2 0 1 0 2.3 -9.5Z" />
+                <path
+                    android:fillColor="#FFFFFF"
+                    android:pathData="M-12.5 12L-3 8L7 -1L12.5 4.5V22H-12.5Z" />
+                <path
+                    android:fillColor="#99FFFFFF"
+                    android:pathData="M-12.5 5L-4 -5L5 6V22H-12.5Z" />
+            </group>
+        </group>
         <path
             android:fillColor="#FFFFFF"
-            android:pathData="M8 256L52 227.8V284.2Z" />
-        <path
-            android:fillColor="#FFFFFF"
-            android:fillAlpha=".6"
-            android:pathData="M504 256L460 227.8V284.2Z" />
-        <path
-            android:fillColor="#FFFFFF"
-            android:fillAlpha=".3"
-            android:pathData="M52 227.8L104 192q14 21.3 0 42.7q14 21.3 0 42.6q14 21.3 0 42.7L52 284.2Z" />
-        <path
-            android:fillColor="#FFFFFF"
-            android:fillAlpha=".3"
-            android:pathData="M460 227.8L408 192q-14 21.3 0 42.7q-14 21.3 0 42.6q-14 21.3 0 42.7L460 284.2Z" />
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M247 192H104q14 21.3 0 42.7q14 21.3 0 42.6q14 21.3 0 42.7H247Z" />
-        <path
-            android:fillColor="#FFFFFF"
-            android:fillAlpha=".6"
-            android:pathData="M265 192H408q-14 21.3 0 42.7q-14 21.3 0 42.6q-14 21.3 0 42.7H265Z" />
+            android:fillType="evenOdd"
+            android:pathData="M34 46H74A3 3 0 0 1 74 52H34A3 3 0 0 1 34 46ZM36 55H72L69.3 82Q69 85.5 65.5 85.5H42.5Q39 85.5 38.7 82ZM44.5 61.5A1.5 1.5 0 0 1 47.5 61.5L48.5 78.5A1.5 1.5 0 0 1 45.5 78.5ZM52.5 61.5A1.5 1.5 0 0 1 55.5 61.5L55.5 78.5A1.5 1.5 0 0 1 52.5 78.5ZM60.5 61.5A1.5 1.5 0 0 1 63.5 61.5L62.5 78.5A1.5 1.5 0 0 1 59.5 78.5Z" />
     </group>
 </vector>

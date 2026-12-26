@@ -57,16 +57,18 @@ class Francais extends Textes {
   String choisirAutres(Media m) => 'Choisir d’autres ${_des(m)}';
 
   @override
-  String get accueilTitre => 'Faites de la place sur votre téléphone';
+  String get accueilTitre => 'On garde ou on jette ?';
   @override
   List<String> get accueilTextes => const [
-    'Triez vos photos d’un geste : à gauche, vous supprimez ; à droite, vous '
-        'gardez.',
+    'Pour faire de la place sur votre téléphone, vos photos passent une par '
+        'une. Glissez à gauche pour écarter, à droite pour garder.',
+    'Les photos écartées attendent dans une liste. Vous la relisez avant de '
+        'supprimer.',
     'Vos photos restent sur votre téléphone. Elles ne sont envoyées nulle '
         'part.',
   ];
   @override
-  String get commencer => 'Commencer';
+  String get commencer => 'Montrer mes photos';
   @override
   String refusTitre(Media m) => m == Media.photo
       ? 'Aucune photo à trier pour l’instant'
@@ -139,7 +141,7 @@ class Francais extends Textes {
   @override
   String get questionNon => 'Non merci';
   @override
-  String get suggestion => 'Suggestion : supprimer.';
+  String get suggestion => 'Celle-ci aussi ?';
   @override
   String suggestionRaison(TypePhoto type, Comptage c) =>
       'Vous avez écarté ${c.supprimees} ${this.type(type)} sur ${c.total}.';

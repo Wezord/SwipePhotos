@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'apparence.dart';
 import 'galerie.dart';
 import 'image_photo.dart';
+import 'symbole.dart';
 
 /// Règle du geste, tirée de la fiche design : 95 px, ou un mouvement rapide
 /// d'au moins 36 px. Rend -1 (supprimer), 1 (garder) ou 0 (la photo revient).
@@ -138,12 +139,7 @@ class _CarteDeplacee extends StatelessWidget {
           photo: photo,
           marque: dx.abs() < 4
               ? null
-              : CustomPaint(
-                  painter: Crayon(
-                    croix: dx < 0,
-                    trace: math.min(1, dx.abs() / 105),
-                  ),
-                ),
+              : Verdict(supprimer: dx < 0, avance: math.min(1, dx.abs() / 105)),
         ),
       ),
     );
@@ -210,79 +206,20 @@ class PhotoEncadree extends StatelessWidget {
             decoration: const BoxDecoration(
               boxShadow: [
                 BoxShadow(
-                  color: Color(0x33000000),
-                  blurRadius: 24,
-                  offset: Offset(0, 10),
+                  color: Color(0x40000000),
+                  blurRadius: 5,
+                  offset: Offset(0, 2),
                 ),
               ],
             ),
             child: ImagePhoto(galerie, photo, cote: 1440),
           ),
           if (photo.duree case final d? when marque == null) SignesVideo(d),
-          if (marque != null)
-            Center(
-              child: FractionallySizedBox(
-                widthFactor: .64,
-                heightFactor: .64,
-                child: Center(
-                  child: AspectRatio(aspectRatio: 1, child: marque),
-                ),
-              ),
-            ),
+          ?marque,
         ],
       ),
     ),
   );
-}
-
-/// Les marques du crayon bicolore : une croix rouge ou un cercle bleu.
-class Crayon extends CustomPainter {
-  const Crayon({required this.croix, required this.trace});
-
-  final bool croix;
-  final double trace;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 100, size.height / 100);
-    final traits = croix
-        ? [
-            Path()
-              ..moveTo(14, 17)
-              ..cubicTo(34, 38, 60, 62, 87, 84),
-            Path()
-              ..moveTo(85, 13)
-              ..cubicTo(62, 36, 38, 62, 13, 88),
-          ]
-        : [
-            Path()
-              ..moveTo(66, 13)
-              ..cubicTo(36, 3, 9, 24, 9, 52)
-              ..cubicTo(9, 78, 32, 93, 55, 91)
-              ..cubicTo(80, 88, 93, 68, 90, 45)
-              ..cubicTo(87, 24, 68, 9, 42, 14),
-          ];
-    for (final (couleur, epaisseur) in [
-      (Colors.white, 11.0),
-      (croix ? const Color(0xFFDC2A1E) : const Color(0xFF2354DD), 6.5),
-    ]) {
-      final pinceau = Paint()
-        ..color = couleur
-        ..strokeWidth = epaisseur
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round;
-      for (final (i, trait) in traits.indexed) {
-        final part = (trace * traits.length - i).clamp(0.0, 1.0);
-        if (part == 0) continue;
-        for (final m in trait.computeMetrics()) {
-          canvas.drawPath(m.extractPath(0, m.length * part), pinceau);
-        }
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(Crayon a) => a.croix != croix || a.trace != trace;
 }
 
 /// Une petite marque fixe, pour les boutons et les grilles.
@@ -293,8 +230,10 @@ class Marque extends StatelessWidget {
   final Color? couleur;
 
   @override
-  Widget build(BuildContext context) => Icon(
-    croix ? Icons.close : Icons.circle_outlined,
-    color: couleur ?? (croix ? rouge : bleu),
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 22,
+    child: CustomPaint(
+      painter: Trait(croix: croix, couleur: couleur ?? (croix ? rouge : bleu)),
+    ),
   );
 }
