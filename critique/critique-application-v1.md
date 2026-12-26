@@ -214,3 +214,50 @@ Essayé en anglais sur le téléphone simulé (Android 16, photos d'exemple) :
 Pas vérifié : les vidéos en anglais, les avertissements Google Photos et derniers
 exemplaires en anglais à l'écran (textes lus seulement), un vrai téléphone.
 Les tests automatiques n'ont pas été relancés ici.
+
+## Version 0.3.7 : swipe élargi et photos semblables
+
+Commit relu : `95622ab`. **Avis : fusion approuvée. Corriger 1 et 2 avant de donner
+cette version à des testeurs.** Rien n'est effacé sans relecture ni accord d'Android :
+ces défauts ajoutent des photos à la liste, « Annuler » les en retire.
+
+Relancés ici : 178 tests réussis, analyse sans remarque, pas de conflit avec `main`.
+Mes essais sont dans `verifications/surete_application_v037.dart`.
+
+À corriger avant les testeurs :
+
+1. **Sauver une photo en condamne d'autres.** Groupe de 4, vue d'ensemble : glisser la
+   photo 1 à gauche affiche « Garder 3, supprimer 1 ». La glisser à droite pour se
+   raviser affiche « Garder 1, supprimer 3 », au même endroit. Un appui met dans la liste
+   trois photos jamais choisies. Pareil si l'on garde une photo seule, puis que l'on
+   touche « Voir les 4 ensemble ». L'écran annonce pourtant « à droite : garder ».
+   Correction : après un swipe, une photo sans choix reste gardée ; ne réserver
+   « supprimer les autres » qu'à un bouton qui le dit.
+2. **Pincer pour agrandir peut trier.** Deux doigts posés sur deux photos voisines puis
+   écartés : celle de gauche est à supprimer, celle de droite gardée. Un groupe de deux
+   est aussitôt validé. La règle « deux doigts ne choisissent jamais » ne vaut que
+   dans une même case. Correction : compter les doigts pour toute la grille.
+
+Moins pressé :
+
+3. Phrase fausse quand la plus nette est trop sombre et qu'une autre, presque aussi
+   nette, est conseillée : « l'autre est la plus nette ou trop sombre », « les autres sont
+   la plus nettes ». Ne pas citer « la plus nette » parmi les défauts.
+4. Deux images de netteté nulle (toutes unies) : la première est dite « la plus nette ».
+   Exiger un écart réel.
+5. On ne peut plus passer un groupe : « Passer » y a disparu, et `separer` ne sert plus.
+6. Un geste que le téléphone interrompt compte comme un choix, s'il est assez long.
+   Ancien, mais la zone touche maintenant le bord, où Android a son geste « retour ».
+7. La politique publiée (`marketing/politique-confidentialite.md` et sa version anglaise)
+   ne parle pas de la netteté ni de la luminosité ; celle de l'application, si.
+8. Écran de 320 x 568 avec texte doublé : la vue d'ensemble déborde de 10 pixels.
+
+L'avis lui-même est prudent : il donne sa raison, ne coche rien, et dit quand rien ne
+départage. Il ne regarde ni les visages ni les yeux fermés : « la meilleure » peut donc
+être une photo où quelqu'un cligne des yeux. À dire dans le tutoriel.
+
+Les quatre retouches de texte demandées pour la 0.3.6 sont faites.
+
+Pas vérifié : l'application à l'écran, le téléphone simulé étant pris par un autre essai.
+Le swipe sur toute la vignette, bouton compris, est vérifié par les tests seulement.
+Le point 6 n'a pas été reproduit avec le vrai geste « retour ».
