@@ -1,10 +1,10 @@
 # Photolège: sort your photos
 
-*Version anglaise de `fiche-store.md`, valable pour les versions sans publicité, 0.3.6 et suivantes. Ébauche : à faire relire par une personne dont l'anglais est la langue maternelle. Nom provisoire, marque à vérifier. Les mots des boutons sont ceux de l'application en anglais.*
+*Version anglaise de `fiche-store.md`, d'après la version 0.3.12, sans publicité. Ébauche : à faire relire par une personne dont l'anglais est la langue maternelle. Nom provisoire, marque à vérifier. Les mots des boutons sont ceux de l'application en anglais.*
 
 **Description courte :** Keep it or toss it? Sort photos and screenshots to free up space.
 
-*Longueurs vérifiées le 26 décembre 2026 : titre 27 caractères sur 30, description courte 65 sur 80, description environ 2000 sur 4 000.*
+*Longueurs vérifiées le 26 décembre 2026 : titre 27 caractères sur 30, description courte 65 sur 80, description environ 2900 sur 4 000.*
 
 ---
 
@@ -14,13 +14,20 @@ Forty screenshots, the same photo of the dog three times, a video of the inside 
 
 Photolège shows you your photos one by one. Swipe left to put a photo in the list to delete, right to keep it. Not sure? “Skip” leaves it for later. Made a mistake? You can undo it.
 
-Before anything is deleted, you review the list. Tap a photo to enlarge it, or its cross to keep it. Nothing is deleted without your consent. Photos then go to your phone's trash, where you can still get them back for a while.
+Before anything is deleted, you review the list. Tap a photo to enlarge it, or “Keep” to take it off the list. Nothing is deleted without your consent. Photos then go to your phone's trash, where you can still get them back for a while.
 
-IT NOTICES YOUR HABITS
-When you mark almost all your screenshots for deletion, the app notices and asks if it can point out the next ones. It tells you why: “You marked 9 of 10 screenshots for deletion.” It never suggests a favorite, a screenshot less than 30 days old, or an image where it sees a QR code or barcode. You can read and erase what it has learned in “Your habits”.
+“THIS ONE TOO?”
+When you mark almost all your screenshots for deletion, the app notices and asks if it can point out the next ones. It tells you why: “You marked 9 of 10 screenshots for deletion.”
+
+For other photos, it compares the images with those you marked for deletion or kept. It waits until it is sure enough, then asks for your consent before pointing any out. It will sometimes be wrong: you decide, photo by photo.
+
+It never suggests a favorite, a screenshot less than 30 days old, or an image where it sees a QR code or barcode. Apart from screenshots, it also leaves out photos where it sees a face, but it can miss a small face or one in profile. You can erase what it has learned in “Your habits”.
 
 THE SAME DOG, THREE TIMES
-Nearly identical photos taken in a row are grouped. You keep the one where he looks at the camera.
+Nearly identical photos taken in a row come up one after the other, or all together if you prefer. The app gives its opinion when it has one, such as “the sharpest” or “too dark”. You keep the one where he looks at the camera.
+
+MOVE PHOTOS WITHOUT DELETING ANYTHING
+Choose a folder, or create one. Swipe right to put the photo in that folder, left to leave it where it is. You check the list, then your phone asks you to confirm. Moving photos does not free up space, and does not apply to videos or to photos WhatsApp keeps in its own folder. If Google Photos backs up your phone, check that it backs up the new folder too.
 
 VIDEOS, IF YOU WANT
 They have their own list, largest first. You can play them before choosing. The app never suggests one.
