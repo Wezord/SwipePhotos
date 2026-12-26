@@ -9,7 +9,7 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 | `lib/tri.dart` | Tout l'état : paquet en cours, liste d'attente, annulation, suppression |
 | `lib/apprentissage.dart` | Suggestions : comptages, question, ordre du paquet. Dart pur, ne supprime rien |
 | `lib/codes.dart` | Repère codes QR et codes-barres sur une image. Dans le doute, répond oui |
-| `lib/semblables.dart` | Photos semblables : comparaison, groupe, règle de la dernière copie |
+| `lib/semblables.dart` | Photos semblables : comparaison, groupe, avis (la plus nette, la meilleure), règle de la dernière copie |
 | `lib/galerie.dart` | Seul accès à la galerie du téléphone (`photo_manager`) |
 | `android/…/MainActivity.kt` | Deux lectures directes, sans rien modifier : poids des vidéos et date d'effacement de la corbeille |
 | `android/…/res/drawable/icone_*.xml` | Icône de lancement, en couleur et monochrome, d'après `design/google-play/icone.svg` |
@@ -41,7 +41,7 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 8. Une photo revenue de la corbeille est gardée. Une photo introuvable reste suivie 60 jours.
 9. Si l'enregistrement échoue (téléphone plein), l'application prévient, ne supprime rien et garde les choix en cours : la mémoire n'est lue qu'à l'ouverture.
 10. Une capture n'est suggérée qu'après une analyse sans code QR ni code-barres. Analyse en attente ou ratée : pas de suggestion. Un billet sans code n'est pas reconnu.
-11. Une capture semblable à une autre n'est jamais suggérée seule : elle se juge avec son groupe, où rien n'est coché.
+11. Une capture semblable à une autre n'est jamais suggérée seule : elle se juge avec son groupe, où rien n'est coché. Les photos s'y trient une par une comme les autres ; rien n'est enregistré avant le dernier choix.
 12. Si la photo gardée d'un groupe a disparu avant la suppression, une autre est épargnée. Seul un geste sur la photo elle-même, ou « Supprimer les N », peut vider un groupe. La suppression définitive suit la même règle, sauf confirmation à part. Avec plus de 60 photos au même moment, pas de suggestion.
 13. Chaque lot de 500 est relu juste avant sa demande.
 14. Les aperçus gardés par l'application sont effacés à l'ouverture et après une suppression définitive.

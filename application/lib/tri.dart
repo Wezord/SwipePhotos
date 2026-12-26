@@ -530,20 +530,20 @@ class Tri extends ChangeNotifier {
     return groupe.length > 1 ? groupe : null;
   }
 
-  /// La plus nette du groupe, seulement si l'écart est clair. Une copie de plus
-  /// faible définition n'est jamais conseillée.
-  Photo? conseillee(List<Photo> groupe) {
-    int points(Photo p) => p.largeur * p.hauteur;
-    final maximum = groupe.map(points).reduce(max);
-    double nettete(Photo p) => _signatures[p.version]?.nettete ?? 0;
-    final pleines = [
-      for (final p in groupe)
-        if (points(p) >= .9 * maximum) p,
-    ]..sort((a, b) => nettete(b).compareTo(nettete(a)));
-    if (pleines.length > 1 && nettete(pleines[0]) < 1.2 * nettete(pleines[1])) {
-      return null;
+  /// Nul si une photo n'a pas pu être mesurée.
+  Avis? avis(List<Photo> groupe) {
+    final qualites = <Qualite>[];
+    for (final p in groupe) {
+      final s = _signatures[p.version];
+      if (s == null) return null;
+      qualites.add((
+        points: p.largeur * p.hauteur,
+        nettete: s.nettete,
+        clarte: s.clarte,
+        brule: s.brule,
+      ));
     }
-    return pleines.first;
+    return donnerAvis(qualites);
   }
 
   bool _aVoir(Photo p) =>

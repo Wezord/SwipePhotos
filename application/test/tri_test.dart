@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:swipe_photos/apprentissage.dart';
 import 'package:swipe_photos/carte.dart';
 import 'package:swipe_photos/galerie.dart';
+import 'package:swipe_photos/image_photo.dart';
 import 'package:swipe_photos/langue.dart';
 import 'package:swipe_photos/main.dart';
 import 'package:swipe_photos/memoire.dart';
@@ -679,7 +680,10 @@ void main() {
       await images(t);
       await t.tap(find.text('Vérifier'));
       await images(t);
-      expect(find.textContaining('pas encore affichées'), findsOneWidget);
+      expect(
+        find.textContaining('1 photo pas encore affichée :'),
+        findsOneWidget,
+      );
       await t.tap(find.text('Supprimer'), warnIfMissed: false);
       await t.pumpAndSettle();
       expect(galerie.demandes, isEmpty);
@@ -726,6 +730,35 @@ void main() {
       await t.drag(find.byType(Carte), const Offset(-250, 0));
       await t.pumpAndSettle();
       expect(tri.liste, hasLength(1), reason: 'un seul doigt choisit encore');
+    });
+
+    testWidgets('un geste commencé à côté de la photo choisit aussi', (
+      t,
+    ) async {
+      await preparer(3);
+      telephone(t);
+      await t.pumpWidget(application(tri));
+      await images(t);
+      final zone = t.getRect(find.byType(Carte));
+      final image = t.getRect(
+        find.descendant(
+          of: find.byType(Carte),
+          matching: find.byType(ImagePhoto),
+        ),
+      );
+      final dessus = zone.topCenter + const Offset(0, 12);
+      final cote = zone.centerRight - const Offset(4, 0);
+      expect(image.contains(dessus) || image.contains(cote), isFalse);
+      // Un appui à côté n'ouvre rien.
+      await t.tapAt(dessus);
+      await t.pumpAndSettle();
+      expect(find.byType(Carte), findsOneWidget);
+      await t.dragFrom(dessus, const Offset(-200, 0));
+      await t.pumpAndSettle();
+      expect(tri.liste, hasLength(1));
+      await t.dragFrom(cote - const Offset(220, 0), const Offset(200, 0));
+      await t.pumpAndSettle();
+      expect((tri.liste.length, tri.restantes), (1, 1));
     });
 
     testWidgets('écarter deux doigts ne choisit rien', (t) async {
@@ -1113,6 +1146,8 @@ void main() {
       await t.tapAt(bouton);
       await t.pump(const Duration(milliseconds: 400));
       expect(tri.groupe, hasLength(3));
+      await t.tap(find.text('Voir les 3 ensemble'));
+      await t.pump();
       final tout = find.text('Supprimer les 3');
       expect(t.getRect(tout).contains(bouton), isFalse);
       await t.tapAt(bouton);
@@ -1124,6 +1159,83 @@ void main() {
       await t.pump();
       expect(tri.liste, hasLength(4), reason: 'le geste voulu marche encore');
       await t.pumpAndSettle();
+    });
+
+    testWidgets(
+      'un groupe se trie comme le reste, et s’annule photo par photo',
+      (t) async {
+        telephone(t);
+        await t.runAsync(() => serie([1, 1, 1]));
+        await t.pumpWidget(application(tri));
+        await images(t);
+        expect(find.text('Les 3 se valent.'), findsOneWidget);
+        final ordre = ids(tri.groupe!);
+        Future<void> glisser(double dx) async {
+          await t.drag(find.byType(Carte), Offset(dx, 0));
+          await t.pumpAndSettle();
+        }
+
+        await glisser(-200);
+        expect(tri.liste, isEmpty, reason: 'rien avant le dernier choix');
+        expect(find.textContaining('Photo 2 sur 3'), findsOneWidget);
+        expect(find.bySemanticsLabel('Photo 1, à supprimer'), findsOneWidget);
+        await glisser(200);
+        expect(find.bySemanticsLabel('Photo 2, gardée'), findsOneWidget);
+        await t.tap(find.text('Supprimer'));
+        await t.pumpAndSettle();
+        expect(ids(tri.liste), unorderedEquals([ordre[0], ordre[2]]));
+
+        final annuler = find.text('Annuler le dernier choix');
+        await t.tap(annuler);
+        await t.pumpAndSettle();
+        expect(tri.liste, isEmpty);
+        expect(find.textContaining('Photo 3 sur 3'), findsOneWidget);
+        expect(find.bySemanticsLabel('Photo 1, à supprimer'), findsOneWidget);
+        await t.tap(find.byTooltip('Annuler le dernier choix'));
+        await t.pumpAndSettle();
+        expect(find.textContaining('Photo 2 sur 3'), findsOneWidget);
+        expect(find.bySemanticsLabel('Photo 2, gardée'), findsNothing);
+      },
+    );
+
+    testWidgets('chaque photo d’un groupe se glisse à gauche ou à droite', (
+      t,
+    ) async {
+      telephone(t);
+      await t.runAsync(() => serie([1, 1, 1]));
+      await t.pumpWidget(application(tri));
+      await images(t);
+      Future<void> glisser(int numero, double dx) async {
+        await t.drag(
+          find.bySemanticsLabel(RegExp('^Agrandir la photo $numero')),
+          Offset(dx, 0),
+        );
+        await t.pumpAndSettle(); // le retour de la photo à sa place
+      }
+
+      await t.pump(const Duration(seconds: 1));
+      final ordre = ids(tri.groupe!);
+      await t.tap(find.text('Voir les 3 ensemble'));
+      await images(t);
+      await glisser(1, -150);
+      expect(find.text('À supprimer'), findsOneWidget);
+      // Les photos sans choix sont gardées.
+      expect(find.text('Garder 2, supprimer 1'), findsOneWidget);
+      expect(find.text('Supprimer les 3'), findsNothing);
+      await glisser(1, 150); // on peut se raviser
+      expect(find.text('À supprimer'), findsNothing);
+      // Le geste peut commencer sur le bouton « Garder ».
+      await t.drag(find.text('Garder').first, const Offset(-150, 0));
+      await t.pumpAndSettle();
+      expect(tri.liste, isEmpty, reason: 'il reste une photo à choisir');
+      await glisser(3, -150);
+      await t.pumpAndSettle();
+      expect(ids(tri.liste), unorderedEquals(ordre.skip(1)));
+      expect(tri.groupe, isNull);
+      tri.annuler();
+      await t.pumpAndSettle();
+      expect(tri.liste, isEmpty);
+      expect(tri.groupe, hasLength(3));
     });
 
     test('des milliers de photos à la même date : peu de comparaisons, '
@@ -1165,12 +1277,16 @@ void main() {
     });
 
     test('la plus nette est conseillée, jamais une copie réduite', () async {
+      String? conseillee() => switch (tri.avis(tri.groupe!)!.meilleure) {
+        final i? => tri.groupe![i].id,
+        null => null,
+      };
       await serie([1, 1, 1], floues: {0, 2});
-      expect(tri.conseillee(tri.groupe!)?.id, '1');
+      expect(conseillee(), '1');
       await serie([1, 1, 1]);
-      expect(tri.conseillee(tri.groupe!), isNull, reason: 'pas d’écart clair');
+      expect(conseillee(), isNull, reason: 'pas d’écart clair');
       await serie([1, 1, 1], floues: {0, 2}, largeurs: [400, 200, 400]);
-      expect(tri.conseillee(tri.groupe!)?.id, isNot('1'));
+      expect(conseillee(), isNot('1'));
     });
 
     test('une capture semblable à une autre n’est jamais suggérée', () async {
@@ -1194,6 +1310,47 @@ void main() {
       expect(suggerees.where((i) => i < 40), isEmpty);
     });
 
+    test(
+      'l’avis nomme les défauts, et une meilleure seulement si c’est clair',
+      () {
+        Qualite q(
+          double nettete, {
+          int points = 100,
+          double clarte = 120,
+          double brule = 0,
+        }) => (points: points, nettete: nettete, clarte: clarte, brule: brule);
+        var a = donnerAvis([q(10), q(15), q(6)]);
+        expect(a.meilleure, 1);
+        expect(a.remarques, [
+          {Remarque.moinsNette},
+          {Remarque.plusNette},
+          {Remarque.moinsNette},
+        ]);
+        a = donnerAvis([q(10), q(11)]);
+        expect(a.meilleure, isNull);
+        expect(a.remarques, [<Remarque>{}, <Remarque>{}]);
+        // Seule sans défaut, et presque aussi nette que les autres.
+        a = donnerAvis([
+          q(10),
+          q(11, clarte: 20),
+          q(12, points: 50),
+          q(10, brule: .5),
+        ]);
+        expect(a.meilleure, 0);
+        expect(a.remarques.skip(1), [
+          {Remarque.sombre},
+          {Remarque.plusPetite},
+          {Remarque.claire},
+        ]);
+        // Nette mais sombre, ou claire mais floue : à la personne de choisir.
+        expect(donnerAvis([q(20, clarte: 20), q(10)]).meilleure, isNull);
+        // Toutes sombres : la scène l'est, ce n'est pas un défaut.
+        a = donnerAvis([q(10, clarte: 20), q(15, clarte: 22)]);
+        expect(a.meilleure, 1);
+        expect(a.remarques.first, {Remarque.moinsNette});
+      },
+    );
+
     testWidgets(
       'l’écran compare, puis garde une photo et supprime les autres',
       (t) async {
@@ -1202,7 +1359,17 @@ void main() {
         await t.pumpWidget(application(tri));
         await images(t);
         expect(find.text('3 photos semblables'), findsOneWidget);
-        expect(find.text('Semble la plus nette'), findsOneWidget);
+        // Une par une d'abord, avec la raison.
+        expect(find.textContaining('Photo 1 sur 3'), findsOneWidget);
+        await t.tap(find.bySemanticsLabel('Photo 2'));
+        await t.pumpAndSettle();
+        expect(
+          find.text('La meilleure des 3 : c’est la plus nette.'),
+          findsOneWidget,
+        );
+        await t.tap(find.text('Voir les 3 ensemble'));
+        await images(t);
+        expect(find.text('La meilleure, la plus nette'), findsOneWidget);
         expect(find.text('Gardée'), findsNothing, reason: 'rien de coché');
         await t.tap(find.text('Garder').first);
         await t.pump(const Duration(seconds: 1));

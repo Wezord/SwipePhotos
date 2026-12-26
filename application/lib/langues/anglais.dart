@@ -1,5 +1,7 @@
+import '../apparence.dart' show majuscule;
 import '../apprentissage.dart';
 import '../galerie.dart';
+import '../semblables.dart';
 import 'textes.dart';
 
 class Anglais extends Textes {
@@ -138,14 +140,24 @@ class Anglais extends Textes {
       'You marked ${c.supprimees} of ${c.total} ${this.type(type)} for '
       'deletion.';
   @override
-  String get corriger => 'Correct';
+  String get corriger => 'Change';
 
   @override
   String photosSemblables(int n) => '$n similar photos';
   @override
-  String get choisissezGardees => 'Choose the ones you keep';
+  String get glisserChacune => 'Swipe left to delete, right to keep';
   @override
   String get uneParUne => 'See them one by one';
+  @override
+  String voirEnsemble(int n) => 'See all $n together';
+  @override
+  String photoSur(int numero, int total) => 'photo $numero of $total';
+  @override
+  String vignette(int numero, {bool? supprimer}) => switch (supprimer) {
+    null => 'Photo $numero',
+    true => 'Photo $numero, to delete',
+    false => 'Photo $numero, kept',
+  };
   @override
   String supprimerLes(int n) => 'Delete all $n';
   @override
@@ -156,7 +168,53 @@ class Anglais extends Textes {
   @override
   String agrandirNumero(int numero) => 'Enlarge photo $numero';
   @override
-  String get plusNette => 'Looks the sharpest';
+  String get aSupprimer => 'To delete';
+  String _remarque(Remarque r) => switch (r) {
+    Remarque.plusNette => 'the sharpest',
+    Remarque.moinsNette => 'less sharp',
+    Remarque.plusPetite => 'smaller',
+    Remarque.sombre => 'too dark',
+    Remarque.claire => 'too bright',
+  };
+
+  @override
+  String avisPhoto(Set<Remarque> remarques, {required bool meilleure}) =>
+      majuscule(
+        [
+          if (meilleure) 'the best',
+          for (final r in Remarque.values)
+            if (remarques.contains(r)) _remarque(r),
+        ].join(', '),
+      );
+
+  @override
+  String avisPhrase(Avis avis, int place) {
+    if (avis.meilleure == place || avis.remarques.every((r) => r.isEmpty)) {
+      return avisGroupe(avis);
+    }
+    final mots = avis.remarques[place];
+    return mots.isEmpty ? '' : '${avisPhoto(mots, meilleure: false)}.';
+  }
+
+  @override
+  String avisGroupe(Avis avis) {
+    final n = avis.remarques.length;
+    final meilleure = avis.meilleure;
+    if (meilleure == null) {
+      return avis.remarques.every((r) => r.isEmpty)
+          ? 'All $n are about equal.'
+          : 'No clear best one.';
+    }
+    if (avis.remarques[meilleure].contains(Remarque.plusNette)) {
+      return 'The best of $n: it’s the sharpest.';
+    }
+    final defauts = [
+      for (final r in Remarque.values)
+        if (avis.remarques.any((s) => s.contains(r))) _remarque(r),
+    ].join(' or ');
+    return 'The best of $n: '
+        '${n > 2 ? 'the others are' : 'the other is'} $defauts.';
+  }
 
   @override
   String lireDu(DateTime d) => 'Play the video from ${jour(d)}';
@@ -195,9 +253,9 @@ class Anglais extends Textes {
       '${nombre(m, n)} not displayed yet: ${n == 1 ? 'it' : 'they'} will not '
       'be deleted. Scroll up to see ${_les(n)}.';
   @override
-  String get versLaCorbeille =>
-      'They will go to your phone’s trash. You will still be able to get them '
-      'back.';
+  String versLaCorbeille(int n) =>
+      '${n == 1 ? 'It' : 'They'} will go to your phone’s trash. You will still '
+      'be able to get ${_les(n)} back.';
   @override
   String get regardezTout => 'Look through the whole list before deleting.';
   @override
@@ -228,7 +286,7 @@ class Anglais extends Textes {
   @override
   String get bilanRien => 'Nothing was deleted';
   @override
-  String get bilanAVerifier => 'Deletion to check';
+  String get bilanAVerifier => 'Check this deletion';
   @override
   String bilanCorbeille(Media m, int n) =>
       '${nombre(m, n)} you can still get back. The space is not free yet: it '
@@ -263,7 +321,7 @@ class Anglais extends Textes {
       'still get back.';
   @override
   String effacement(int n, {DateTime? premiere, DateTime? derniere}) {
-    final debut = 'Android erases ${_les(n)} by itself';
+    final debut = 'Android erases ${_les(n)} on its own';
     if (premiere == null || derniere == null) {
       return '$debut, usually after 30 days.';
     }
@@ -474,7 +532,7 @@ class Anglais extends Textes {
         'It reads the date, dimensions, size, folder and “favorite” mark, as '
             'well as the length of videos.',
         'Photos are analyzed on the phone to bring together those that look '
-            'alike and to spot a QR code or barcode on a screenshot. The app '
+            'alike, compare their sharpness and brightness, and spot a QR code or barcode on a screenshot. The app '
             'remembers whether the screenshot shows a code, never what it '
             'contains. Videos are not analyzed.',
         'It does not ask for the location saved in your photos.',

@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../apprentissage.dart';
 import '../galerie.dart';
+import '../semblables.dart';
 import 'anglais.dart';
 import 'francais.dart';
 
@@ -85,13 +86,25 @@ abstract class Textes {
 
   // Photos semblables.
   String photosSemblables(int n);
-  String get choisissezGardees;
+  String get glisserChacune;
   String get uneParUne;
+  String voirEnsemble(int n);
+  String photoSur(int numero, int total);
+  String vignette(int numero, {bool? supprimer});
   String supprimerLes(int n);
   String garderLes(int n);
   String garderEtSupprimer(int gardees, int supprimees);
   String agrandirNumero(int numero);
-  String get plusNette;
+
+  /// Sur une photo du groupe.
+  String avisPhoto(Set<Remarque> remarques, {required bool meilleure});
+
+  /// La même chose en une phrase, photo seule à l'écran. Vide sans constat.
+  String avisPhrase(Avis avis, int place);
+
+  /// Sous le groupe : la meilleure et pourquoi, ou aucune.
+  String avisGroupe(Avis avis);
+  String get aSupprimer;
 
   // Grilles et aperçus.
   String lireDu(DateTime d);
@@ -108,7 +121,7 @@ abstract class Textes {
   String supprimerNombre(Media m, int n, int octets);
   String dernieresCopies(int n);
   String pasAffichees(Media m, int n);
-  String get versLaCorbeille;
+  String versLaCorbeille(int n);
   String get regardezTout;
   String sauvegardeTitre(Media m);
   String sauvegardeTexte(Media m);

@@ -15,34 +15,29 @@ int sensDuGeste(double dx, double vitesse) {
   return dx.abs() > 95 || (rapide && dx.abs() > 36) ? dx.sign.toInt() : 0;
 }
 
-double _angle(double dx) => dx / 22 * math.pi / 180;
+double angleDuGeste(double dx) => dx / 22 * math.pi / 180;
 
-/// La photo à trier. Glisser à gauche supprime, à droite garde.
+/// Une zone à faire glisser : à gauche pour supprimer, à droite pour garder. Le
+/// geste peut commencer n'importe où dedans, même à côté de la photo.
 ///
-/// Le choix est enregistré au moment où le doigt se lève, avant l'animation :
-/// aucun autre bouton ne peut s'intercaler.
-class Carte extends StatefulWidget {
-  const Carte({
+/// Le choix est donné au moment où le doigt se lève, avant l'animation : aucun
+/// autre bouton ne peut s'intercaler.
+class Glissable extends StatefulWidget {
+  const Glissable({
     super.key,
-    required this.galerie,
-    required this.photo,
     required this.quandChoisi,
-    required this.quandTouchee,
+    required this.builder,
   });
 
-  final Galerie galerie;
-  final Photo photo;
-
-  /// Pour l'agrandir, ou lire la vidéo.
-  final VoidCallback quandTouchee;
-  final void Function(Photo photo, Offset depart, {required bool supprimer})
-  quandChoisi;
+  final void Function(Offset depart, {required bool supprimer}) quandChoisi;
+  final Widget Function(BuildContext context, Offset position) builder;
 
   @override
-  State<Carte> createState() => _CarteState();
+  State<Glissable> createState() => _GlissableState();
 }
 
-class _CarteState extends State<Carte> with SingleTickerProviderStateMixin {
+class _GlissableState extends State<Glissable>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _retour =
       AnimationController(
         vsync: this,
@@ -90,7 +85,7 @@ class _CarteState extends State<Carte> with SingleTickerProviderStateMixin {
   );
 
   Widget _gestes(BuildContext context) => GestureDetector(
-    onTap: widget.quandTouchee,
+    behavior: HitTestBehavior.opaque,
     // Deux doigts écartés, c'est vouloir agrandir, jamais choisir.
     onScaleStart: (_) => _retour.stop(),
     onScaleUpdate: (d) {
@@ -112,12 +107,54 @@ class _CarteState extends State<Carte> with SingleTickerProviderStateMixin {
       final depart = _position;
       _revenir(); // sans effet visible si la carte est remplacée
       if (sens != 0) {
-        widget.quandChoisi(widget.photo, depart, supprimer: sens < 0);
+        widget.quandChoisi(depart, supprimer: sens < 0);
       }
     },
-    child: _CarteDeplacee(widget.galerie, widget.photo, _position),
+    child: widget.builder(context, _position),
   );
 }
+
+/// La photo à trier. Toute la place autour, [marge] comprise, sert au geste ;
+/// seul un appui sur la photo elle-même l'ouvre.
+class Carte extends StatelessWidget {
+  const Carte({
+    super.key,
+    required this.galerie,
+    required this.photo,
+    required this.quandChoisi,
+    required this.quandTouchee,
+    this.marge = EdgeInsets.zero,
+  });
+
+  final Galerie galerie;
+  final Photo photo;
+  final EdgeInsets marge;
+
+  /// Pour l'agrandir, ou lire la vidéo.
+  final VoidCallback quandTouchee;
+  final void Function(Photo photo, Offset depart, {required bool supprimer})
+  quandChoisi;
+
+  @override
+  Widget build(BuildContext context) => Glissable(
+    quandChoisi: (depart, {required supprimer}) =>
+        quandChoisi(photo, depart, supprimer: supprimer),
+    builder: (_, position) => Padding(
+      padding: marge,
+      child: GestureDetector(
+        onTap: quandTouchee,
+        child: _CarteDeplacee(galerie, photo, position),
+      ),
+    ),
+  );
+}
+
+/// La croix ou le cercle qui se dessine à mesure du geste.
+Widget? marqueDuGeste(double dx) => dx.abs() < 4
+    ? null
+    : CustomPaint(
+        painter: Crayon(croix: dx < 0, trace: math.min(1, dx.abs() / 105)),
+      );
 
 class _CarteDeplacee extends StatelessWidget {
   const _CarteDeplacee(this.galerie, this.photo, this.position);
@@ -132,18 +169,11 @@ class _CarteDeplacee extends StatelessWidget {
     return Transform.translate(
       offset: position,
       child: Transform.rotate(
-        angle: _angle(dx),
+        angle: angleDuGeste(dx),
         child: PhotoEncadree(
           galerie: galerie,
           photo: photo,
-          marque: dx.abs() < 4
-              ? null
-              : CustomPaint(
-                  painter: Crayon(
-                    croix: dx < 0,
-                    trace: math.min(1, dx.abs() / 105),
-                  ),
-                ),
+          marque: marqueDuGeste(dx),
         ),
       ),
     );

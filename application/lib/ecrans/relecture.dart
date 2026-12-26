@@ -193,7 +193,7 @@ class _EcranRelectureState extends State<EcranRelecture> {
                       textAlign: TextAlign.center,
                     ),
                   Text(
-                    _toutVu ? t.versLaCorbeille : t.regardezTout,
+                    _toutVu ? t.versLaCorbeille(n) : t.regardezTout,
                     textAlign: TextAlign.center,
                     style: textes.bodySmall,
                   ),

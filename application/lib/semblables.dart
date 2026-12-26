@@ -11,7 +11,7 @@ const _n = 32;
 
 /// Résumé d'une image, calculé sur le téléphone et jamais enregistré.
 class Signature {
-  Signature._(this._gris, this._teinte, this.nettete);
+  Signature._(this._gris, this._teinte, this.nettete, this.brule);
 
   /// [_n] x [_n] niveaux de gris.
   final Uint8List _gris;
@@ -22,12 +22,20 @@ class Signature {
   /// Contraste des détails. Ne compare que des images d'un même groupe.
   final double nettete;
 
+  /// Part de l'image entièrement blanche, entre 0 et 1.
+  final double brule;
+
+  /// Luminosité moyenne, de 0 à 255.
+  late final double clarte =
+      _gris.fold(0, (somme, g) => somme + g) / _gris.length;
+
   factory Signature.depuisRgba(int largeur, int hauteur, Uint8List rgba) {
     if (largeur < _n || hauteur < _n) throw ArgumentError('image trop petite');
     final sommes = Float64List(_n * _n);
     final nombres = Int32List(_n * _n);
     final gris = Float64List(largeur * hauteur);
     var r = 0.0, v = 0.0, b = 0.0;
+    var blancs = 0;
     for (var y = 0, i = 0; y < hauteur; y++) {
       final ligne = y * _n ~/ hauteur * _n;
       for (var x = 0; x < largeur; x++, i++) {
@@ -37,6 +45,7 @@ class Signature {
         b += rgba[j + 2];
         final g = (rgba[j] + 2 * rgba[j + 1] + rgba[j + 2]) / 4;
         gris[i] = g;
+        if (g > 250) blancs++;
         final c = ligne + x * _n ~/ largeur;
         sommes[c] += g;
         nombres[c]++;
@@ -63,6 +72,7 @@ class Signature {
       Uint8List.fromList([for (final s in sommes) s.round()]),
       [3 * r / total, 3 * v / total, 3 * b / total],
       details / (largeur * hauteur),
+      blancs / (largeur * hauteur),
     );
   }
 
@@ -174,6 +184,57 @@ List<T> formerGroupe<T>(
     if (groupe.every((q) => proche(p, q))) groupe.add(p);
   }
   return groupe;
+}
+
+/// Ce qui se mesure sans savoir ce que montre la photo.
+typedef Qualite = ({int points, double nettete, double clarte, double brule});
+
+enum Remarque { plusNette, moinsNette, plusPetite, sombre, claire }
+
+/// Des conseils sur un groupe, dans l'ordre de ses photos. [meilleure] est nulle
+/// quand rien ne départage clairement : mieux vaut le dire que d'en désigner une.
+typedef Avis = ({int? meilleure, List<Set<Remarque>> remarques});
+
+/// Compare les photos entre elles : une scène sombre n'est pas un défaut si
+/// toutes le sont. Les visages et les yeux ne sont pas regardés.
+Avis donnerAvis(List<Qualite> groupe) {
+  final points = groupe.map((q) => q.points).reduce(math.max);
+  final clarte = groupe.map((q) => q.clarte).reduce(math.max);
+  final brule = groupe.map((q) => q.brule).reduce(math.min);
+  final remarques = [
+    for (final q in groupe)
+      {
+        if (q.points < .9 * points) Remarque.plusPetite,
+        if (q.clarte < 50 && q.clarte < clarte - 30) Remarque.sombre,
+        if (q.brule > .25 && q.brule > brule + .15) Remarque.claire,
+      },
+  ];
+  // Une copie réduite n'est jamais dite la plus nette.
+  final pleines = [
+    for (var i = 0; i < groupe.length; i++)
+      if (!remarques[i].contains(Remarque.plusPetite)) i,
+  ]..sort((a, b) => groupe[b].nettete.compareTo(groupe[a].nettete));
+  final nettete = groupe[pleines.first].nettete;
+  final saines = [
+    for (final i in pleines)
+      if (remarques[i].isEmpty) i,
+  ];
+  final netteClaire =
+      pleines.length > 1 && nettete >= 1.2 * groupe[pleines[1]].nettete;
+  for (final (i, q) in groupe.indexed) {
+    if (netteClaire && i == pleines.first) {
+      remarques[i].add(Remarque.plusNette);
+    } else if (nettete >= 1.5 * q.nettete) {
+      remarques[i].add(Remarque.moinsNette);
+    }
+  }
+  final int? meilleure = switch (saines) {
+    [final seule] when groupe[seule].nettete >= .8 * nettete => seule,
+    [final premiere, _, ...] when netteClaire && premiere == pleines.first =>
+      premiere,
+    _ => null,
+  };
+  return (meilleure: meilleure, remarques: remarques);
 }
 
 /// Les photos à retirer de [lot] pour qu'il reste une copie de chaque groupe.
