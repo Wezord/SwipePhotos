@@ -461,6 +461,20 @@ class Francais extends Textes {
       'galerie avant de supprimer.';
 
   @override
+  String get publicite => 'Publicité';
+  @override
+  String get choixPublicite => 'Choix de publicité';
+  @override
+  String get choixPubliciteDetail => 'Donner ou retirer votre accord';
+  @override
+  String get choixPubliciteInutile =>
+      'Aucun accord n’est demandé là où vous êtes.';
+  @override
+  String get choixPubliciteImpossible =>
+      'Impossible d’ouvrir vos choix. Vérifiez votre connexion à Internet, '
+      'puis réessayez.';
+
+  @override
   String get langue => 'Langue';
   @override
   String get langueDuTelephone => 'Langue du téléphone';
@@ -473,10 +487,13 @@ class Francais extends Textes {
     (
       'En bref',
       [
-        'Vos photos et vos vidéos restent sur votre téléphone. L’application '
-            'ne demande pas l’accès à Internet. Nous ne recevons aucune image '
-            'ni aucune information sur vous. Il n’y a ni compte, ni publicité, '
-            'ni outil de mesure.',
+        'Vos photos et vos vidéos ne sont transmises à personne, ni à nous ni '
+            'à la régie publicitaire. Il n’y a pas de compte.',
+        'L’application affiche une publicité de Google AdMob, sur l’écran de '
+            'fin. Pour cela, elle utilise Internet, et Google reçoit des '
+            'données techniques décrites plus bas. Là où la loi l’exige, comme '
+            'en Europe, votre accord est demandé avant toute publicité. Vous '
+            'pouvez trier même si vous refusez.',
       ],
     ),
     (
@@ -504,7 +521,7 @@ class Francais extends Textes {
         'Vos choix, avec l’identifiant, la date et les dimensions de chaque '
             'photo ou vidéo ; ce qu’elle a retenu de vos habitudes ; les photos '
             'semblables que vous avez triées ensemble ; la liste de ce qu’elle '
-            'a mis à la corbeille ; les vidéos qu’elle n’a pas pu lire ; votre réponse sur l’ajout des vidéos ; la langue choisie.',
+            'a mis à la corbeille ; les vidéos qu’elle n’a pas pu lire ; votre réponse sur l’ajout des vidéos ; la langue choisie ; votre réponse sur la publicité.',
         'Des aperçus temporaires, effacés à l’ouverture de l’application et '
             'après une suppression définitive.',
         'Tout cela se trouve dans l’espace privé de l’application, sans être '
@@ -513,8 +530,33 @@ class Francais extends Textes {
       ],
     ),
     (
-      'Ce qui est partagé',
-      ['L’application n’envoie rien, ni à nous ni à d’autres.'],
+      'La publicité et les données envoyées à Google',
+      [
+        'Ces données ne servent pas au tri. Google les reçoit pour afficher la '
+            'publicité, la mesurer et repérer la fraude : l’adresse IP, qui '
+            'peut indiquer votre position approximative ; vos actions liées à '
+            'la publicité, comme un appui ; des informations techniques, comme '
+            'le modèle du téléphone, sa langue et les plantages ; des '
+            'identifiants de l’appareil ou de l’application. L’identifiant '
+            'publicitaire du téléphone n’est pas utilisé.',
+        'L’application ne transmet à Google ni vos photos, ni vos vidéos, ni '
+            'leurs aperçus, dates ou dossiers, ni vos choix, ni vos habitudes, '
+            'ni le contenu des codes repérés.',
+        'Refuser est aussi simple qu’accepter. Si vous refusez, aucune '
+            'publicité n’est demandée. Vous pouvez changer d’avis à tout '
+            'moment dans « Vos photos », « Choix de publicité ».',
+        'Avant votre réponse, l’application contacte Google pour savoir si la '
+            'fenêtre d’accord doit s’afficher. Google reçoit alors votre '
+            'adresse IP et des informations techniques sur le téléphone et '
+            'l’application.',
+        'L’application demande des publicités non personnalisées : elles ne '
+            'sont pas choisies d’après vos goûts ou votre activité passée.',
+        'Ces données vont à Google et aux partenaires publicitaires cités dans '
+            'la fenêtre d’accord. Elles peuvent être traitées hors de l’Union '
+            'européenne. Nous recevons seulement des statistiques sur les '
+            'publicités et les revenus, sans votre nom et sans lien avec vos '
+            'photos.',
+      ],
     ),
     (
       'Durée et effacement',
@@ -531,10 +573,11 @@ class Francais extends Textes {
             'avez triées ensemble, la liste de la corbeille, les vidéos '
             'impossibles à lire, l’heure '
             'approximative des suppressions, votre réponse sur l’ajout des '
-            'vidéos et la langue choisie.',
-        'Pour tout effacer, désinstallez l’application ou effacez ses données '
+            'vidéos, la langue choisie et votre réponse sur la publicité.',
+        'Pour effacer tout ce que l’application garde, désinstallez l’application ou effacez ses données '
             'dans les réglages d’Android. Vos photos et vos vidéos ne sont pas '
-            'touchées.',
+            'touchées. Cela n’efface pas les données déjà reçues par Google, '
+            'conservées selon ses propres règles.',
       ],
     ),
     (

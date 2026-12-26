@@ -8,6 +8,8 @@ import 'galerie.dart';
 import 'langue.dart';
 import 'langues/textes.dart';
 import 'memoire.dart';
+import 'publicite.dart';
+import 'publicite_google.dart';
 import 'tri.dart';
 import 'videos.dart';
 
@@ -24,15 +26,31 @@ Future<void> main() async {
   final langue = Langue.telephone();
   // Avant le premier écran, pour ne pas l'afficher dans une autre langue.
   await langue.demarrer();
-  runApp(Application(photos, Videos(photos, videos), langue));
+  runApp(
+    Application(
+      photos,
+      Videos(photos, videos),
+      langue,
+      publicite: Publicite(RegieGoogle()),
+    ),
+  );
 }
 
 class Application extends StatefulWidget {
-  const Application(this.tri, this.videos, this.langue, {super.key});
+  const Application(
+    this.tri,
+    this.videos,
+    this.langue, {
+    super.key,
+    this.publicite,
+  });
 
   final Tri tri;
   final Videos videos;
   final Langue langue;
+
+  /// Nulle : aucune annonce.
+  final Publicite? publicite;
 
   @override
   State<Application> createState() => _ApplicationState();
@@ -85,7 +103,10 @@ class _ApplicationState extends State<Application> with WidgetsBindingObserver {
       // Au-dessus de toutes les pages, pour qu'elles le trouvent.
       builder: (_, page) => AccesLangue(
         widget.langue,
-        child: AccesVideos(widget.videos, child: page!),
+        child: AccesPublicite(
+          widget.publicite,
+          child: AccesVideos(widget.videos, child: page!),
+        ),
       ),
       home: EcranSelonEtat(widget.tri, accueil: EcranAccueil(widget.tri)),
     ),

@@ -99,12 +99,13 @@ function Test-Fichier([string]$Fichier) {
     # publicité ou d'achat a les siennes. Le nom suit l'élément qui la demande.
     $demandees = @([regex]::Matches($manifeste, '(?s)uses-permission(?:(?!uses-permission).){0,250}?\x12\x04name\x1a.([\w.]+)') |
         ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
-    $attendues = @('READ_EXTERNAL_STORAGE', 'READ_MEDIA_IMAGES', 'READ_MEDIA_VIDEO', 'READ_MEDIA_VISUAL_USER_SELECTED' |
+    $attendues = @('READ_EXTERNAL_STORAGE', 'READ_MEDIA_IMAGES', 'READ_MEDIA_VIDEO', 'READ_MEDIA_VISUAL_USER_SELECTED', 'INTERNET',
+        'ACCESS_NETWORK_STATE' |
         ForEach-Object { "android.permission.$_" }) +
         'io.github.wezord.photolege.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
     $ecart = Compare-Object $attendues $demandees
     if ($ecart) { Stop-Ici "autorisations inattendues ou manquantes : $($ecart.InputObject)" }
-    Write-Host 'OK : photos et vidéos seulement, pas d''accès à Internet'
+    Write-Host 'OK : photos, vidéos et réseau pour l''annonce, sans identifiant publicitaire'
 
     # Dans ce format, chaque nom est suivi de sa valeur en texte.
     $cible = [regex]::Match($manifeste, 'targetSdkVersion\x1a\x02(\d\d)').Groups[1].Value

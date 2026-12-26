@@ -207,6 +207,13 @@ abstract class Textes {
   String get lectureImpossible;
   String videosPasVues(Media m, int n);
 
+  // Publicité.
+  String get publicite;
+  String get choixPublicite;
+  String get choixPubliciteDetail;
+  String get choixPubliciteInutile;
+  String get choixPubliciteImpossible;
+
   // Réglages.
   String get langue;
   String get langueDuTelephone;

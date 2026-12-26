@@ -1,22 +1,36 @@
 package io.github.wezord.photolege
 
 import android.content.ContentResolver
+import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
+import com.google.android.gms.ads.MobileAds
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.StandardMethodCodec
 
 /**
- * Deux lectures que photo_manager ne propose pas. Lecture seule : rien ici ne
+ * Deux lectures de la galerie que photo_manager ne propose pas, et celle de l'accord
+ * à la publicité. Lecture seule : rien ici ne
  * modifie ni ne supprime quoi que ce soit.
  */
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messager = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(messager, "photolege/accord").setMethodCallHandler { appel, reponse ->
+            when (appel.method) {
+                "lire" -> reponse.success(lireAccord())
+                // Sinon le kit crée un identifiant propre à l'éditeur pour suivre le téléphone.
+                "sansIdentifiantMaison" -> {
+                    MobileAds.putPublisherFirstPartyIdEnabled(false)
+                    reponse.success(null)
+                }
+                else -> reponse.notImplemented()
+            }
+        }
         // Hors du fil de l'écran : une grande galerie peut être lente à lire.
         val file = messager.makeBackgroundTaskQueue()
         MethodChannel(messager, "photolege/galerie", StandardMethodCodec.INSTANCE, file)
@@ -40,6 +54,26 @@ class MainActivity : FlutterActivity() {
                     reponse.error("lecture", null, null)
                 }
             }
+    }
+
+    /**
+     * L'accord que la fenêtre de Google enregistre sur le téléphone, au format
+     * européen TCF. Lecture seule : sert à ne demander aucune annonce après un refus.
+     */
+    private fun lireAccord(): Map<String, Any?> {
+        val accord = getSharedPreferences("${packageName}_preferences", Context.MODE_PRIVATE)
+        fun texte(cle: String) = accord.getString("IABTCF_$cle", null)
+        return mapOf(
+            "rgpd" to if (accord.contains("IABTCF_gdprApplies")) {
+                accord.getInt("IABTCF_gdprApplies", 0)
+            } else {
+                null
+            },
+            "buts" to texte("PurposeConsents"),
+            "interets" to texte("PurposeLegitimateInterests"),
+            "partenaires" to texte("VendorConsents"),
+            "partenairesInterets" to texte("VendorLegitimateInterests"),
+        )
     }
 
     /** Identifiant -> valeur de [colonne], sans les valeurs absentes. */

@@ -1,7 +1,7 @@
 name: swipe_photos
 description: Trier les photos du téléphone d'un geste pour libérer de la place.
 publish_to: none
-version: 0.3.6+5004
+version: 0.4.0+5005
 
 environment:
   sdk: ^3.9.0
@@ -9,6 +9,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Version exacte : les données transmises en dépendent. Refaire la capture
+  # réseau avant d'en changer (securite/rapport-securite.md, section 9).
+  google_mobile_ads: 9.3.0
   material_ui: ^1.14.0
   photo_manager: ^3.12.0
   shared_preferences: ^2.5.0

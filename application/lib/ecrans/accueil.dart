@@ -13,6 +13,7 @@ class PageMessage extends StatelessWidget {
     required this.textes,
     this.entete,
     this.actions = const [],
+    this.pied,
   });
 
   final Widget? entete;
@@ -20,8 +21,12 @@ class PageMessage extends StatelessWidget {
   final List<String> textes;
   final List<Widget> actions;
 
+  /// Sous le message, sans défiler avec lui.
+  final Widget? pied;
+
   @override
   Widget build(BuildContext context) => Scaffold(
+    bottomNavigationBar: pied,
     body: SafeArea(
       child: Center(
         child: SingleChildScrollView(

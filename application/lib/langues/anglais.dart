@@ -444,6 +444,19 @@ class Anglais extends Textes {
       'your gallery before deleting.';
 
   @override
+  String get publicite => 'Advertisement';
+  @override
+  String get choixPublicite => 'Ad choices';
+  @override
+  String get choixPubliciteDetail => 'Give or withdraw your consent';
+  @override
+  String get choixPubliciteInutile => 'No consent is needed where you are.';
+  @override
+  String get choixPubliciteImpossible =>
+      'Your choices can’t be opened. Check your Internet connection, then try '
+      'again.';
+
+  @override
   String get langue => 'Language';
   @override
   String get langueDuTelephone => 'Phone language';
@@ -456,9 +469,13 @@ class Anglais extends Textes {
     (
       'In short',
       [
-        'Your photos and videos stay on your phone. The app does not ask for '
-            'Internet access. We receive no images and no information about '
-            'you. There is no account, no advertising and no analytics.',
+        'Your photos and videos are not sent to anyone, neither to us nor to '
+            'the ad network. There is no account.',
+        'The app shows one ad from Google AdMob, on the final screen. To do '
+            'so, it uses the Internet, and Google receives technical data '
+            'described below. Where the law requires it, as in Europe, your '
+            'consent is requested before any ad. You can sort even if you '
+            'refuse.',
       ],
     ),
     (
@@ -487,7 +504,7 @@ class Anglais extends Textes {
             'or video; what it has learned from your habits; the similar '
             'photos you sorted together; the list of what it moved to the '
             'trash; the videos it could not play; your answer about adding '
-            'videos; the language you chose.',
+            'videos; the language you chose; your answer about ads.',
         'Temporary previews, erased when the app opens and after a permanent '
             'deletion.',
         'All this is stored in the app’s private space, without separate '
@@ -495,8 +512,30 @@ class Anglais extends Textes {
       ],
     ),
     (
-      'What is shared',
-      ['The app sends nothing, neither to us nor to anyone else.'],
+      'Advertising and the data sent to Google',
+      [
+        'This data is not used for sorting. Google receives it to show the ad, '
+            'measure it and detect fraud: the IP address, which can indicate '
+            'your approximate location; your actions related to the ad, such '
+            'as a tap; technical information, such as the phone model, its '
+            'language and crashes; device or app identifiers. The phone’s '
+            'advertising ID is not used.',
+        'The app does not send Google your photos, your videos, their '
+            'previews, dates or folders, your choices, your habits or the '
+            'contents of the codes it spots.',
+        'Refusing is as easy as accepting. If you refuse, no ad is requested. '
+            'You can change your mind at any time in “Your photos”, “Ad '
+            'choices”.',
+        'Before you answer, the app contacts Google to find out whether the '
+            'consent window must be shown. Google then receives your IP '
+            'address and technical information about the phone and the app.',
+        'The app requests non-personalized ads: they are not chosen based on '
+            'your tastes or past activity.',
+        'This data goes to Google and to the advertising partners listed in '
+            'the consent window. It may be processed outside the European '
+            'Union. We only receive statistics about ads and revenue, without '
+            'your name and with no link to your photos.',
+      ],
     ),
     (
       'Retention and erasure',
@@ -511,9 +550,10 @@ class Anglais extends Textes {
             'learned. What remains: your choices, the similar photos you '
             'sorted together, the trash list, the videos that can’t be '
             'played, the approximate time of deletions, your answer about '
-            'adding videos and the language you chose.',
-        'To erase everything, uninstall the app or clear its data in Android '
-            'settings. Your photos and videos are not affected.',
+            'adding videos, the language you chose and your answer about ads.',
+        'To erase everything the app keeps, uninstall the app or clear its data in Android '
+            'settings. Your photos and videos are not affected. This does not '
+            'erase data already received by Google, kept under its own rules.',
       ],
     ),
     (

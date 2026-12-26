@@ -7,6 +7,7 @@ import '../image_photo.dart';
 import '../langue.dart';
 import '../langues/textes.dart';
 import '../lecteur.dart';
+import '../publicite.dart';
 import '../tri.dart';
 import 'confidentialite.dart';
 import 'corbeille.dart';
@@ -77,6 +78,22 @@ class EcranMesPhotos extends StatelessWidget {
       choisir: (s) => tri.changer(video, supprimer: s),
     ),
   );
+
+  Future<void> _choixPublicite(BuildContext context, Publicite p) async {
+    final messages = ScaffoldMessenger.of(context);
+    final t = Textes.de(context);
+    // La réponse de Google peut prendre quelques secondes.
+    messages.showSnackBar(SnackBar(content: Text(t.chargement)));
+    final message = switch (await p.modifierChoix()) {
+      ChoixPublicite.ouvert => null,
+      ChoixPublicite.inutile => t.choixPubliciteInutile,
+      ChoixPublicite.impossible => t.choixPubliciteImpossible,
+    };
+    messages.removeCurrentSnackBar();
+    if (message != null) {
+      messages.showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
 
   List<Widget> _lignes(BuildContext context, List<Photo> gardees) {
     final liste = tri.liste;
@@ -190,6 +207,12 @@ class EcranMesPhotos extends StatelessWidget {
           t.confidentialiteDetail,
           () => ouvrir(const EcranConfidentialite()),
         ),
+        if (AccesPublicite.de(context) case final p?)
+          ligne(
+            t.choixPublicite,
+            t.choixPubliciteDetail,
+            () => _choixPublicite(context, p),
+          ),
       ],
     ];
   }

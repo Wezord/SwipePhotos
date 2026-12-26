@@ -8,8 +8,10 @@ import '../case_photo.dart';
 import '../galerie.dart';
 import '../langues/textes.dart';
 import '../lecteur.dart';
+import '../publicite.dart';
 import '../tri.dart';
 import 'accueil.dart';
+import 'annonce.dart';
 import 'corbeille.dart';
 import 'videos.dart';
 
@@ -257,6 +259,11 @@ class EcranBilan extends StatelessWidget {
         if (bilan.introuvables > 0)
           t.bilanIntrouvables(tri.media, bilan.introuvables),
       ],
+      // Seulement après une suppression réussie.
+      pied: switch (AccesPublicite.de(context)) {
+        final p? when bilan.nombre > 0 => AnnonceDeFin(p),
+        _ => null,
+      },
       actions: [
         FilledButton(
           onPressed: () => Navigator.of(context).pop(),
