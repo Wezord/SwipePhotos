@@ -210,6 +210,8 @@ abstract class Textes {
   String get suggestionsAide;
   String rechercheEnCours(int vues, int total);
   String suggestionsNombre(int n, {required bool encore});
+  String get ecarter;
+  String get ecartee;
   String mettreDansLaListeDu(DateTime d);
   String sortirDeLaListeDu(DateTime d);
 

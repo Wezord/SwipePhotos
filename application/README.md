@@ -55,7 +55,7 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 18. « Écarté » se dit d'une photo mise dans la liste ; « supprimé », seulement quand le téléphone l'a confirmé.
 19. Avant la première suppression réussie de photos, puis de vidéos, l'application prévient qu'un service comme Google Photos peut supprimer aussi sa copie.
 20. Hors captures, une photo n'est suggérée que si l'apprentissage a fait ses preuves sur les choix passés, si la personne a dit oui, et si au moins 5 des 8 photos triées les plus ressemblantes ont été écartées. Jamais un favori, ni une photo où l'un des deux modèles voit un visage. Photo pas encore regardée, ou modèle en panne : pas de suggestion.
-21. L'écran « Suggestions » ne coche rien. Ses choix vont dans la liste à vérifier et n'apprennent rien.
+21. L'écran « Celles-ci aussi ? » (`suggestions.dart`) ne coche rien. Ses choix vont dans la liste à vérifier et n'apprennent rien.
 
 ## Lancer
 

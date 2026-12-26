@@ -143,9 +143,10 @@ class Anglais extends Textes {
       'You marked ${c.supprimees} of ${c.total} ${this.type(type)} for '
       'deletion.';
   @override
-  String suggestionRessemblance(Ressemblance r) =>
-      'Of the ${r.total} sorted photos that look most like it, you marked '
-      '${r.ecartees} for deletion.';
+  String suggestionRessemblance(Ressemblance r) => r.ecartees == r.total
+      ? 'You marked the ${r.total} photos most like it for deletion.'
+      : 'You marked ${r.ecartees} of the ${r.total} photos most like it for '
+            'deletion.';
   @override
   String get corriger => 'Correct';
 
@@ -366,13 +367,17 @@ class Anglais extends Textes {
       n > 0 ? '${nombre(Media.video, n)} to review' : 'None to review';
 
   @override
-  String get suggestions => 'Suggestions';
+  String get suggestions => 'These too?';
   @override
-  String get suggestionsDetail => 'What the app suggests you delete';
+  String get suggestionsDetail => 'What the app suggests you mark';
   @override
   String get suggestionsAide =>
-      'Nothing is chosen in advance. Tap the cross to put a photo in the list '
-      'to review, or the photo to see it larger.';
+      'They look like what you mark for deletion. Nothing is chosen in '
+      'advance.';
+  @override
+  String get ecarter => 'Mark';
+  @override
+  String get ecartee => 'Marked';
   @override
   String rechercheEnCours(int vues, int total) =>
       'Searching: $vues of $total photos looked at. Keep this screen open.';

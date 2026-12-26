@@ -150,9 +150,10 @@ class Francais extends Textes {
   String suggestionRaison(TypePhoto type, Comptage c) =>
       'Vous avez écarté ${c.supprimees} ${this.type(type)} sur ${c.total}.';
   @override
-  String suggestionRessemblance(Ressemblance r) =>
-      'Parmi les ${r.total} photos triées qui lui ressemblent le plus, vous en '
-      'avez écarté ${r.ecartees}.';
+  String suggestionRessemblance(Ressemblance r) => r.ecartees == r.total
+      ? 'Vous avez écarté les ${r.total} photos qui lui ressemblent le plus.'
+      : 'Vous avez écarté ${r.ecartees} des ${r.total} photos qui lui '
+            'ressemblent le plus.';
   @override
   String get corriger => 'Corriger';
 
@@ -381,14 +382,16 @@ class Francais extends Textes {
       n > 0 ? '${nombre(Media.video, n)} à voir' : 'Aucune à voir';
 
   @override
-  String get suggestions => 'Suggestions';
+  String get suggestions => 'Celles-ci aussi ?';
   @override
-  String get suggestionsDetail =>
-      'Ce que l’application vous propose de supprimer';
+  String get suggestionsDetail => 'Ce que l’application vous propose d’écarter';
   @override
   String get suggestionsAide =>
-      'Rien n’est choisi d’avance. Touchez la croix pour mettre une photo dans '
-      'la liste à vérifier, ou la photo pour la voir en grand.';
+      'Elles ressemblent à ce que vous écartez. Rien n’est choisi d’avance.';
+  @override
+  String get ecarter => 'Écarter';
+  @override
+  String get ecartee => 'Écartée';
   @override
   String rechercheEnCours(int vues, int total) =>
       'Recherche en cours : $vues photos regardées sur $total. Gardez cet écran '

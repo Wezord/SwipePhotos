@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../apparence.dart';
-import '../carte.dart';
-import '../case_photo.dart';
+import '../apprentissage.dart';
 import '../galerie.dart';
 import '../gouts.dart';
+import '../image_photo.dart';
 import '../langues/textes.dart';
 import '../tri.dart';
 import 'relecture.dart';
@@ -84,51 +84,11 @@ class _EcranSuggestionsState extends State<EcranSuggestions> {
                 ],
               ),
             ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-              sliver: SliverGrid.builder(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  // Plus haute que les autres grilles, pour la raison.
-                  childAspectRatio: 1 / 2,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 8,
-                ),
-                itemCount: montrees.length,
-                itemBuilder: (context, i) {
-                  final (photo, raison) = montrees[i];
-                  final choisie = tri.aSupprimer(photo);
-                  return Column(
-                    key: ValueKey(photo.id),
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 4,
-                    children: [
-                      Expanded(
-                        child: CasePhoto(
-                          galerie: tri.galerie,
-                          photo: photo,
-                          entouree: choisie,
-                          active: !tri.occupe,
-                          icone: choisie
-                              ? const Icon(Icons.undo)
-                              : const Marque(croix: true, couleur: rouge),
-                          action: choisie
-                              ? t.sortirDeLaListeDu(photo.date)
-                              : t.mettreDansLaListeDu(photo.date),
-                          quandTouchee: () => _toucher(photo),
-                        ),
-                      ),
-                      Text(
-                        t.raison(photo.type, raison),
-                        maxLines: 5,
-                        overflow: TextOverflow.ellipsis,
-                        style: textes.bodySmall,
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ),
+            for (final type in TypePhoto.values)
+              ..._groupe(context, type, [
+                for (final m in montrees)
+                  if (m.$1.type == type) m,
+              ]),
           ],
         ),
         bottomNavigationBar: liste.isEmpty
@@ -155,4 +115,105 @@ class _EcranSuggestionsState extends State<EcranSuggestions> {
       );
     },
   );
+
+  /// Une sorte de photos. Pour les captures, la raison est la même pour toutes :
+  /// elle n'est écrite qu'une fois, sous le titre.
+  List<Widget> _groupe(
+    BuildContext context,
+    TypePhoto type,
+    List<(Photo, Raison)> montrees,
+  ) {
+    if (montrees.isEmpty) return const [];
+    final t = Textes.de(context);
+    final textes = Theme.of(context).textTheme;
+    final commune = type.parComptage;
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+        sliver: SliverList.list(
+          children: [
+            Text(majuscule(t.type(type)), style: textes.titleMedium),
+            if (commune)
+              Text(t.raison(type, montrees.first.$2), style: textes.bodySmall),
+          ],
+        ),
+      ),
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        sliver: SliverLayoutBuilder(
+          builder: (context, place) => SliverGrid.builder(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 8,
+              // Le bouton et la raison grandissent avec le texte.
+              mainAxisExtent:
+                  (place.crossAxisExtent - 8) / 2 * 1.2 +
+                  MediaQuery.textScalerOf(context).scale(commune ? 48 : 124),
+            ),
+            itemCount: montrees.length,
+            itemBuilder: (context, i) =>
+                _case(context, montrees[i].$1, commune ? null : montrees[i].$2),
+          ),
+        ),
+      ),
+    ];
+  }
+
+  Widget _case(BuildContext context, Photo photo, Raison? raison) {
+    final t = Textes.de(context);
+    final choisie = tri.aSupprimer(photo);
+    return Column(
+      key: ValueKey(photo.id),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: Semantics(
+            button: true,
+            label: t.agrandirDu(photo.date),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => agrandir(context, tri.galerie, photo),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ImagePhoto(tri.galerie, photo, cote: 512),
+                  if (choisie)
+                    const ColoredBox(
+                      color: Color(0xB8101113),
+                      child: Icon(
+                        Icons.delete_outline,
+                        color: Colors.white,
+                        size: 52,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Semantics(
+          label: choisie
+              ? t.sortirDeLaListeDu(photo.date)
+              : t.mettreDansLaListeDu(photo.date),
+          button: true,
+          excludeSemantics: true,
+          onTap: tri.occupe ? null : () => _toucher(photo),
+          child: TextButton.icon(
+            onPressed: tri.occupe ? null : () => _toucher(photo),
+            icon: Icon(choisie ? Icons.undo : Icons.delete_outline),
+            label: Text(choisie ? t.ecartee : t.ecarter),
+          ),
+        ),
+        if (raison != null)
+          Text(
+            t.raison(photo.type, raison),
+            textAlign: TextAlign.center,
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+      ],
+    );
+  }
 }

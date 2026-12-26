@@ -1699,19 +1699,28 @@ void main() {
       await images(t);
       await t.tap(find.byIcon(Icons.grid_view));
       await images(t);
-      expect(find.text('Suggestions'), findsNothing, reason: 'pas de oui');
+      expect(
+        find.text('Celles-ci aussi ?'),
+        findsNothing,
+        reason: 'pas de oui',
+      );
       tri.repondre(TypePhoto.autre, Reponse.oui);
       await images(t);
       final avant = tri.liste.length;
-      await t.tap(find.text('Suggestions'));
+      await t.tap(find.text('Celles-ci aussi ?'));
       await images(t);
       await images(t);
       expect(tri.liste, hasLength(avant), reason: 'rien n’est coché');
-      expect(find.textContaining('Parmi les 8 photos triées'), findsWidgets);
+      expect(find.textContaining('qui lui ressemblent le plus'), findsWidgets);
       expect(t.takeException(), isNull);
-      await t.tap(find.byIcon(Icons.close).first);
+      await t.tap(find.text('Écarter').first);
       await images(t);
       expect(tri.liste, hasLength(avant + 1));
+      await t.tap(find.text('Écartée'));
+      await images(t);
+      expect(tri.liste, hasLength(avant));
+      await t.tap(find.text('Écarter').first);
+      await images(t);
       await t.tap(find.text('Vérifier'));
       await images(t);
       expect(find.textContaining('à supprimer'), findsWidgets);
