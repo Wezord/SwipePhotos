@@ -503,9 +503,6 @@ class Tri extends ChangeNotifier {
   @visibleForTesting
   int get signaturesGardees => _signatures.length;
 
-  /// Photos que la personne a préféré voir une par une.
-  final _separees = <String>{};
-
   /// Copie à supprimer -> son groupe (empreintes), quand au moins une photo du
   /// groupe a été gardée. Revérifié juste avant la suppression.
   final _copies = <String, List<String>>{};
@@ -518,15 +515,11 @@ class Tri extends ChangeNotifier {
   List<Photo>? get groupe {
     final photo = courante;
     if (photo == null) return null;
-    final groupe = _groupeDe ??= _separees.contains(photo.id)
-        ? [photo]
-        : formerGroupe(
-            photo,
-            _voisines(
-              photo,
-            ).where((p) => _aVoir(p) && !_separees.contains(p.id)),
-            _proches,
-          );
+    final groupe = _groupeDe ??= formerGroupe(
+      photo,
+      _voisines(photo).where(_aVoir),
+      _proches,
+    );
     return groupe.length > 1 ? groupe : null;
   }
 
@@ -678,17 +671,8 @@ class Tri extends ChangeNotifier {
   bool choisirGroupe(List<Photo> vu, Set<String> gardees) {
     final groupe = this.groupe;
     if (occupe || groupe == null || !listEquals(vu, groupe)) return false;
-    final places = [
-      for (final p in groupe)
-        _paquet.where((q) => q.photo.id == p.id).firstOrNull ??
-            (photo: p, source: Source.recente),
-    ];
-    final ids = {for (final p in groupe) p.id};
-    _paquet.removeWhere((p) => ids.contains(p.photo.id));
-    _reste = [
-      for (final p in _reste)
-        if (!ids.contains(p.id)) p,
-    ];
+    final places = _placesDe(groupe);
+    _retirer(places);
     for (final place in places) {
       final photo = place.photo;
       final supprimer = !gardees.contains(photo.id);
@@ -716,13 +700,20 @@ class Tri extends ChangeNotifier {
     return true;
   }
 
-  /// Montre une par une les photos du groupe affiché.
-  void separer() {
-    final groupe = this.groupe;
-    if (occupe || groupe == null) return;
-    _separees.addAll([for (final p in groupe) p.id]);
-    _groupeDe = null;
-    notifyListeners();
+  /// Un groupe réunit des photos du paquet et d'autres qui n'y sont pas encore.
+  List<Place> _placesDe(List<Photo> photos) => [
+    for (final p in photos)
+      _paquet.where((q) => q.photo.id == p.id).firstOrNull ??
+          (photo: p, source: Source.recente),
+  ];
+
+  void _retirer(List<Place> places) {
+    final ids = {for (final p in places) p.photo.id};
+    _paquet.removeWhere((p) => ids.contains(p.photo.id));
+    _reste = [
+      for (final p in _reste)
+        if (!ids.contains(p.id)) p,
+    ];
   }
 
   /// Parmi [lot], les photos gardées d'un groupe dont toutes les copies sont
@@ -1017,13 +1008,21 @@ class Tri extends ChangeNotifier {
     return true;
   }
 
-  /// La photo revient à la fin et ne compte pas comme un choix.
+  /// Faux s'il ne reste rien d'autre à montrer en attendant.
+  bool get peutPasser => restantes > (groupe?.length ?? 1) && !occupe;
+
+  /// La photo, ou le groupe entier, revient à la fin. Ne compte pas comme un
+  /// choix.
   void passer() {
-    if (restantes < 2 || occupe) return;
-    final place = _paquet.removeAt(0);
-    _passees.add(place.photo.id);
-    _reste = [..._reste, place.photo]..sort(_ordrePassage);
-    _historique.add([place]);
+    if (!peutPasser) return;
+    final places = _placesDe(groupe ?? [courante!]);
+    _retirer(places);
+    for (final place in places) {
+      _passees.add(place.photo.id);
+      _reste.add(place.photo);
+    }
+    _reste.sort(_ordrePassage);
+    _historique.add(places);
     _completer();
     notifyListeners();
     _peser(_paquet.map((p) => p.photo));

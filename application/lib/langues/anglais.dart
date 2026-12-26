@@ -210,7 +210,8 @@ class Anglais extends Textes {
     }
     final defauts = [
       for (final r in Remarque.values)
-        if (avis.remarques.any((s) => s.contains(r))) _remarque(r),
+        if (r != Remarque.plusNette && avis.remarques.any((s) => s.contains(r)))
+          _remarque(r),
     ].join(' or ');
     return 'The best of $n: '
         '${n > 2 ? 'the others are' : 'the other is'} $defauts.';

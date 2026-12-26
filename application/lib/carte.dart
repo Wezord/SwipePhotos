@@ -17,6 +17,31 @@ int sensDuGeste(double dx, double vitesse) {
 
 double angleDuGeste(double dx) => dx / 22 * math.pi / 180;
 
+/// Les doigts posés sur une zone.
+class Doigts {
+  var _poses = 0;
+
+  /// Deux doigts, ou un geste que le téléphone interrompt, ne choisissent
+  /// jamais. Il faut tout relâcher pour que le geste suivant le puisse.
+  bool unSeul = true;
+}
+
+class CompteDoigts extends StatelessWidget {
+  const CompteDoigts(this.doigts, {super.key, required this.child});
+  final Doigts doigts;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) => doigts.unSeul = ++doigts._poses == 1,
+    onPointerUp: (_) => doigts._poses--,
+    onPointerCancel: (_) => doigts
+      .._poses -= 1
+      ..unSeul = false,
+    child: child,
+  );
+}
+
 /// Une zone à faire glisser : à gauche pour supprimer, à droite pour garder. Le
 /// geste peut commencer n'importe où dedans, même à côté de la photo.
 ///
@@ -27,7 +52,11 @@ class Glissable extends StatefulWidget {
     super.key,
     required this.quandChoisi,
     required this.builder,
+    this.doigts,
   });
+
+  /// À partager entre des zones voisines, sous un même [CompteDoigts].
+  final Doigts? doigts;
 
   final void Function(Offset depart, {required bool supprimer}) quandChoisi;
   final Widget Function(BuildContext context, Offset position) builder;
@@ -53,8 +82,7 @@ class _GlissableState extends State<Glissable>
       );
   Offset _position = Offset.zero;
   Offset _depart = Offset.zero;
-  bool _deuxDoigts = false;
-  var _doigts = 0;
+  late final Doigts _doigts = widget.doigts ?? Doigts();
 
   @override
   void dispose() {
@@ -72,24 +100,16 @@ class _GlissableState extends State<Glissable>
   }
 
   @override
-  Widget build(BuildContext context) => Listener(
-    onPointerDown: (_) {
-      _doigts++;
-      // Reste vrai si l'un des doigts se lève : il faut tout relâcher pour que
-      // le geste suivant puisse choisir.
-      _deuxDoigts = _doigts > 1;
-    },
-    onPointerUp: (_) => _doigts--,
-    onPointerCancel: (_) => _doigts--,
-    child: _gestes(context),
-  );
+  Widget build(BuildContext context) => widget.doigts != null
+      ? _gestes(context)
+      : CompteDoigts(_doigts, child: _gestes(context));
 
   Widget _gestes(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
     // Deux doigts écartés, c'est vouloir agrandir, jamais choisir.
     onScaleStart: (_) => _retour.stop(),
     onScaleUpdate: (d) {
-      if (_deuxDoigts) {
+      if (!_doigts.unSeul) {
         if (_position != Offset.zero) setState(() => _position = Offset.zero);
         return;
       }
@@ -101,7 +121,7 @@ class _GlissableState extends State<Glissable>
       );
     },
     onScaleEnd: (d) {
-      final sens = _deuxDoigts
+      final sens = !_doigts.unSeul
           ? 0
           : sensDuGeste(_position.dx, d.velocity.pixelsPerSecond.dx);
       final depart = _position;

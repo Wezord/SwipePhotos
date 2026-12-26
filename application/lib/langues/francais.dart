@@ -216,7 +216,7 @@ class Francais extends Textes {
     }
     final defauts = [
       for (final r in Remarque.values)
-        if (avis.remarques.any((s) => s.contains(r)))
+        if (r != Remarque.plusNette && avis.remarques.any((s) => s.contains(r)))
           n > 2 ? '${_remarque(r)}s' : _remarque(r),
     ].join(' ou ');
     return 'La meilleure des $n : '
