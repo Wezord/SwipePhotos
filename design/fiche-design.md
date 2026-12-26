@@ -1,6 +1,6 @@
 # Fiche design : proposition
 
-24 décembre 2026. Version 7 : corrections après les essais avec vidéos (trois personnes simulées). Elle suit aussi les critiques v1 et v2, le test de l'agent candide et dix essais simulés (quatre du candide, six du critique).
+26 décembre 2026. Version 8 : style sobre, clair et sombre (`anti-ia/regles.md`), photos semblables commentées, rangement dans un dossier. Elle suit aussi les critiques v1 et v2, le test de l'agent candide et dix essais simulés (quatre du candide, six du critique).
 
 **But du projet :** libérer de la place sur le téléphone. Photos d'abord ; les vidéos sont proposées ensuite.
 
@@ -14,25 +14,26 @@ L'étude marketing place la peur de se tromper parmi les principales plaintes. L
 
 | Étape | Ce que voit la personne | Pourquoi |
 |---|---|---|
-| Accueil | Une photo barrée, une photo entourée, un bouton | Le geste se comprend avant de lire |
+| Accueil | Une photo qui tombe dans la corbeille, « On garde ou on jette ? », un bouton « Montrer mes photos » | Le sujet se comprend avant de lire |
 | Accès aux photos | La demande du téléphone, avec accès partiel ou refus | Les trois réponses mènent à un écran utile |
 | Tri | Une photo entière, jamais recadrée | On ne juge pas une photo coupée |
-| Photos presque identiques | Les 3 ensemble, « semble la plus nette » en conseil, **rien de coché** | Des avis sur Swipewipe regrettent de ne pas pouvoir comparer [1] |
-| Suggestion | « Vous avez écarté 3 captures d'écran sur 3 » | La raison est vérifiable |
-| Question | « Voulez-vous être averti quand une photo ressemble à celles-ci ? » | L'application demande avant de conclure |
-| Lot de suggestions | Un lien « Les voir », jamais un écran imposé. Validation possible après avoir tout fait défiler | Gagner du temps sans valider à l'aveugle |
-| Relecture | Photos entières, croix rouge sur celles qui partent, bouton écrit « Garder » sous chacune. Toucher la photo l'agrandit | Dernier filet avant la suppression. Le bouton « Supprimer » n'apparaît qu'après avoir tout fait défiler |
+| Photos semblables | Une par une, avec le même geste, et un commentaire sur chacune. « Voir les 3 ensemble » pour comparer. **Rien de choisi d'avance.** Détail en section 5 ter | Des avis sur Swipewipe regrettent de ne pas pouvoir comparer [1] |
+| Suggestion | « Celle-ci aussi ? Vous avez écarté 3 captures d'écran sur 3. » | La raison est vérifiable |
+| Question | « Vous signaler les captures d'écran à supprimer ? » | L'application demande avant de conclure |
+| Suggestions réunies | « Celles-ci aussi ? » : un lien, jamais un écran imposé. **Rien de choisi d'avance** : chaque photo s'écarte par un toucher | Gagner du temps sans valider à l'aveugle |
+| Relecture | Photos entières, petite corbeille sur celles qui partent, bouton écrit « Garder » sous chacune. Toucher la photo l'agrandit | Dernier filet avant la suppression. Le bouton « Supprimer » n'apparaît qu'après avoir tout fait défiler |
 | Avertissement iCloud, iPhone seulement | « Ces photos partiront aussi de vos autres appareils », avant la première suppression | L'application écrit « si vous utilisez Photos iCloud ». Un rappel figure dès l'accueil et dans la relecture. L'étape revient tant qu'aucune suppression n'a abouti, et « Revoir la liste » ramène à la relecture |
 | Avertissement sauvegarde, Android seulement | « Vos photos sont-elles sauvegardées ? », avant la première suppression, puis avant celle des vidéos | Texte repris de l'application 0.3.1. Il revient tant qu'aucune suppression n'a abouti |
 | Bilan | « Étape 1 faite », puis « Étape 2 : libérer la place ». Un lien à part, « Retrouver une photo regrettée » | La place n'est pas libérée tant que la corbeille est pleine |
 | Vidéos, Android | Proposées après une première suppression confirmée ou quand toutes les photos sont triées. Détail en section 5 bis | Les photos d'abord, puis ce qui pèse le plus |
 | Vidéos, iPhone | Une ligne « Bientôt », sans bouton | Ne rien proposer qui n'existe pas |
-| Vos photos | Compteur de place, rappel de la liste en attente, les plus lourdes d'abord, tri par mois | Une galerie de 5 000 photos se trie par morceaux |
-| Vos habitudes | Ce que l'application a retenu, avec un interrupteur par type | L'apprentissage est visible et réversible |
+| Vos photos | Les photos écartées en tête, puis la reprise du tri, le rangement, le tri par mois | Une galerie de 5 000 photos se trie par morceaux |
+| Vos habitudes | Un décompte en cases, écartées et gardées, et un bouton « Ne plus me les signaler » | L'apprentissage est visible et réversible |
+| Ranger dans un dossier, en option | À droite la photo ira dans le dossier choisi, à gauche elle reste où elle est. Détail en section 5 quater | Demande du porteur du projet |
 
 ## 3. Compter la place honnêtement
 
-Le compteur a deux cases, **à vérifier** et **dans la corbeille**, séparées pour les photos et les vidéos. Dessous, **un seul total libéré**, photos et vidéos ensemble, affiché seulement quand il existe. Après une suppression définitive, l'écran donne d'abord le gain de cette fois, puis ce total. La place n'est jamais annoncée comme libérée tant que les photos sont dans la corbeille.
+La liste **à supprimer** est montrée avec ses photos et son poids. La place **dans la corbeille** s'affiche à part, seulement quand elle existe. Photos et vidéos sont séparées. Dessous, **un seul total libéré**, photos et vidéos ensemble, affiché seulement quand il existe. Après une suppression définitive, l'écran donne d'abord le gain de cette fois, puis ce total. La place n'est jamais annoncée comme libérée tant que les photos sont dans la corbeille.
 
 | | Android | iPhone |
 |---|---|---|
@@ -48,11 +49,11 @@ La maquette joue la version Android, ou iPhone si on l'ouvre sur un iPhone. Un b
 1. **Au début**, aucune suggestion.
 2. **Quand un type est presque toujours supprimé**, l'application demande si elle peut le signaler. Un refus coupe ces suggestions.
 3. **Après un oui**, chaque photo de ce type porte sa suggestion et sa raison. Une seule photo gardée n'arrête pas les suggestions.
-4. **À partir de 4 photos semblables**, un lien propose de les voir ensemble.
-5. **Accepter un lot ne compte pas** dans l'apprentissage, pour qu'il ne se confirme pas lui-même. **Garder une photo suggérée compte.**
+4. **À partir de 4 photos à signaler**, un lien propose de les voir ensemble.
+5. **Chaque photo écartée dans cette liste est un choix à part**, comme dans le code de la branche `ia`. Aucun bouton n'accepte tout. **Garder une photo suggérée compte.** Les choix dans un groupe de photos semblables ne comptent pas.
 
 6. **Jamais suggérées :** les captures de moins de 30 jours (seuil à tester) et les images où un code QR est visible. L'application dit pourquoi elle s'abstient.
-7. **Composition, règle de l'ingénieur :** sur 8 photos, 2 au hasard et 5 suggestions au plus, jamais plus de 3 d'affilée. Le reste va des plus récentes aux plus anciennes. Le lot, ouvert à la demande, échappe à cette règle. Une photo tirée au hasard ne porte jamais de suggestion et ne figure dans aucun lot.
+7. **Composition, règle de l'ingénieur :** sur 8 photos, 2 au hasard et 5 suggestions au plus, jamais plus de 3 d'affilée. Le reste va des plus récentes aux plus anciennes. La liste réunie, ouverte à la demande, échappe à cette règle. Une photo tirée au hasard ne porte jamais de suggestion et ne figure dans aucun lot.
 8. **Tri d'un mois :** les 2 photos au hasard sur 8 sont tirées dans le mois en cours.
 9. **« Les plus lourdes d'abord »** reste un choix de la personne, avec la même part de hasard.
 
@@ -62,19 +63,31 @@ La maquette joue la version Android, ou iPhone si on l'ouvre sur un iPhone. Un b
 
 ## 5. Identité visuelle
 
-**L'idée : le crayon bicolore rouge et bleu**, celui des corrections sur papier. Rouge on barre, bleu on entoure. Il sert de bouton double en bas de l'écran, et ses traits se dessinent sur la photo pendant le geste.
+**Le symbole : une photo tombe dans la corbeille.** Choix du porteur du projet, 26 décembre 2026. Le crayon et le jaune des versions 1 à 7 sont abandonnés. Règles complètes : `anti-ia/regles.md`, sections 1 à 3.
 
-| Élément | Choix |
-|---|---|
-| Supprimer | Rouge `#cf2318`, une croix, toujours à gauche |
-| Garder | Bleu `#1b48c4`, un cercle, toujours à droite |
-| Fond | Blanc `#ffffff` ; sombre `#161719` selon le réglage du téléphone |
-| Texte | `#17181a` ; secondaire `#595d63` |
-| Police | Schibsted Grotesk (Google Fonts) |
-| Titres / texte / petit texte | 32 / 16 / 14 px |
-| Ton | Vouvoiement, phrases courtes, un verbe sur chaque bouton |
+| Élément | Clair | Sombre |
+|---|---|---|
+| Fond | `#ffffff` | `#161719` |
+| Texte / secondaire | `#17181a` / `#595d63` | `#f3f3f1` / `#a9adb3` |
+| Bouton neutre, fond de vignette | `#edeeef` | `#2a2c30` |
+| Action principale | bleu nuit `#24435c`, texte blanc | bleu ciel `#9cc3dc`, texte `#17181a` |
+| Ce qui supprime vraiment | brique `#c2473d` | brique `#c2473d` |
+| Tour d'une photo gardée | `#3e6e94` | `#6f9fc4`, plus clair pour rester visible |
 
-Le bleu remplace le vert habituel : le couple rouge et vert se distingue mal en cas de daltonisme. La forme (croix ou cercle) dit la même chose que la couleur.
+**La brique ne sert que sur deux boutons :** « Supprimer 9 photos » et « Supprimer définitivement ». « Vérifier la liste » ne supprime rien, il reste bleu.
+
+**Les mêmes signes partout :**
+
+| Signe | Sens | Où |
+|---|---|---|
+| Photo assombrie, corbeille blanche | Écartée | Geste, bande et grille des photos semblables, suggestions |
+| Photo claire, coche dans un disque blanc | Gardée | Geste, bande, grilles |
+| Petite corbeille dans le coin, photo claire | Partira à la confirmation | Relecture, où il faut encore bien voir la photo |
+| Dossier dans un disque blanc | Ira dans le dossier | Rangement |
+
+**Icônes :** `icones/`, dessinées avec la corbeille : formes pleines aux coins arrondis, détails découpés, traits de 2,6 sur 24. « Vos photos » est une photo devant une autre, « Annuler » une flèche de retour. Le blanc des fichiers représente la couleur du fond.
+
+Police Schibsted Grotesk, titres de 34 px, texte de 16, petit texte de 14. Coins de 8 px pour les boutons, 2 pour les photos. Vouvoiement, un verbe sur chaque bouton.
 
 ## 5 bis. Les vidéos, sur Android
 
@@ -92,6 +105,42 @@ Mêmes gestes, mêmes écrans, mot « vidéo ». **La file, la liste à vérifie
 | Relecture et corbeille | Durée et poids sur chaque vignette, toujours deux colonnes, lecture au toucher |
 | Vos vidéos | Compteur, liste en attente, reprise du tri, vidéos gardées que l'on peut changer |
 
+## 5 ter. Les photos semblables
+
+1. **Une par une d'abord**, avec le geste et les boutons du tri. Une bande montre tout le groupe : la photo en cours, celles écartées, celles gardées. Toucher une vignette y va directement.
+2. **« Voir les 3 ensemble »** ouvre la grille. On touche celles que l'on garde. Dès la première, les autres s'assombrissent : on voit ce qui va partir avant de toucher « Garder 1, écarter 2 ». Un bouton dans le coin agrandit.
+3. **Un commentaire par photo**, demandé par le porteur du projet. Mot court dans la grille, phrase avec la raison quand la photo est seule.
+
+| Constat mesuré | Dans la grille | Photo seule |
+|---|---|---|
+| Première pour la netteté seulement | La plus nette | La plus nette des 3. |
+| Première sur l'ensemble des mesures | La meilleure | La meilleure des 3 : nette et bien éclairée. |
+| Netteté proche de la première | Nette aussi | Nette aussi, un peu moins que la première. |
+| Nettement plus floue | Floue | La plus floue des 3. |
+| Nettement plus sombre ou plus claire | Plus sombre, Trop claire | Plus sombre que les deux autres. |
+| Visage aux yeux fermés, si l'application sait le voir | Yeux fermés | Une personne a les yeux fermés. |
+| Aucun écart net | rien | Les 3 se valent. |
+
+**« La meilleure » s'écrit toujours avec sa raison**, et une seule fois par groupe. Sans écart net, aucune photo n'est désignée. Le commentaire ne choisit rien et ne dit jamais de supprimer. Il décrit l'image, pas sa cause : « floue », pas « vous avez bougé ».
+
+## 5 quater. Ranger dans un dossier, sur Android
+
+En option, depuis « Vos photos ». Le tri garder ou supprimer reste le parcours principal.
+
+| Étape | Ce que voit la personne |
+|---|---|
+| Choix du dossier | Les dossiers du téléphone avec leur dernière photo, et « Nouveau dossier » |
+| Rangement | Le dossier en titre : « Vers « Vacances » ». À droite, « Déplacer ». À gauche, « Laisser ici ». Annulation sans limite |
+| Vérification | Toutes les photos à déplacer. « Laisser ici » en retire une |
+| Confirmation | Celle du téléphone, une seule fois pour toute la liste. Un refus laisse la liste intacte |
+| Fin | « 4 photos dans « Vacances » », puis continuer ou choisir un autre dossier |
+
+- **Aucune corbeille dans ce mode**, ni photo assombrie : à gauche, rien ne disparaît. C'est la différence à ne pas brouiller avec le tri.
+- **Ranger ne libère pas de place**, et l'écran le dit.
+- Une photo laissée n'est plus proposée pour ce dossier, mais elle l'est pour les autres. Ranger ne remplace pas le tri et ne compte pas dans les habitudes.
+- Une photo écartée ou dans la corbeille n'est pas proposée.
+- **iPhone :** non dessiné. À vérifier, car un album y range sans déplacer.
+
 ## 6. Règles pour le développement
 
 - **Seuil du geste :** 95 px, ou un mouvement rapide d'au moins 36 px. En dessous, la photo revient. À régler sur de vrais téléphones.
@@ -102,7 +151,7 @@ Mêmes gestes, mêmes écrans, mot « vidéo ». **La file, la liste à vérifie
 - **Question sur les suggestions :** elle s'ouvre avec la photo suivante, jamais pendant un geste. Ses deux boutons ont le même poids et attendent 0,7 seconde.
 - **« Écarter » :** mettre dans la liste à supprimer. « Supprimé » ne s'écrit que si le téléphone a confirmé.
 - **« Garder » :** seulement quand la photo reste dans la galerie. Jamais dans la corbeille, où l'on écrit « Reprendre » ou « Laisser dans la corbeille ».
-- **Mots réservés :** « libérer » pour la place, « récupérer » ou « retrouver » pour une photo. La croix rouge veut toujours dire supprimer.
+- **Mots réservés :** « libérer » pour la place, « récupérer » ou « retrouver » pour une photo. La corbeille veut toujours dire supprimer.
 - **Refus de la confirmation système :** retour à la relecture, liste intacte.
 
 ## 7. Pas encore dans la maquette
@@ -113,10 +162,12 @@ Mêmes gestes, mêmes écrans, mot « vidéo ». **La file, la liste à vérifie
 - **Relecture de très longues listes :** les vignettes passent à trois colonnes dès 9 photos. Pour plusieurs centaines, prévoir une relecture par type.
 - **Fin de session :** le rappel existe dans « Vos photos », pas encore de notification.
 - **Favoris jamais suggérés, visages traités avec prudence** (demande du marketing).
-- **Suggestions par ressemblance visuelle** et part de photos au hasard (architecture, section 5). L'écran « Vos habitudes » devra les expliquer sans jargon.
+- **Recherche de suggestions en cours** : la phrase de la branche `ia` (« 120 photos regardées sur 800 ») reste à placer sous le titre de « Celles-ci aussi ? ».
+- **Mesures des photos semblables** : les commentaires de la maquette sont écrits à la main.
+- **Rangement :** dossier plein, stockage sur carte SD, nom déjà pris par un fichier.
 - **Une très grande galerie :** chargement, analyse en cours, découpage en paquets.
-- Albums, carte de partage, écran de paiement, icône.
-- **Nom :** « Swipe Photo » est provisoire. Le marketing conseille d'éviter « Swipe ».
+- Carte de partage, écran de paiement, publicité.
+- **Nom :** « Photolège » est provisoire.
 
 ## 8. Réponses à la critique v1
 
@@ -209,7 +260,20 @@ Mêmes gestes, mêmes écrans, mot « vidéo ». **La file, la liste à vérifie
 21. Remplacer les deux lignes « Libéré » par ce total commun, masqué tant qu'il vaut zéro.
 22. L'avertissement Google Photos est déjà en place. Rien à changer.
 
+### Version 8, à changer dans l'application
+
+23. Photos semblables : section 5 ter. Remplacer les pastilles « Garder » par les signes de la section 5. Le groupe se referme seul après la dernière photo, et l'annulation y revient photo par photo.
+24. Commentaires : seuils à régler sur de vraies photos. Dans le doute, ne rien écrire.
+25. Icônes du tri et des retours : remplacer celles de Material par `icones/`.
+26. « Vos habitudes » : deux grands nombres, puis une case par choix. Au-delà de 24 choix, 24 cases en proportion, avec au moins une case pour chaque côté qui n'est pas à zéro. Le bouton « Ne plus me les signaler » remplace l'interrupteur, et le long texte passe sous « Ce qui compte, ce qui ne compte pas ».
+27. Écran `suggestions.dart` de la branche `ia` : titre « Celles-ci aussi ? », corbeille à la place de la croix rouge, bouton écrit « Écarter » puis « Écartée ». La photo écartée s'assombrit sans quitter sa place. Pour les captures, la raison passe une seule fois sous le titre du groupe. Pour les autres photos, la garder sous chacune.
+28. Raison par ressemblance, plus courte : « Vous avez écarté 7 des 8 photos qui lui ressemblent le plus. »
+29. « Vérifier la liste » en bleu : la brique attend la vraie suppression.
+30. Rangement : section 5 quater. À vérifier sur un vrai téléphone : la demande groupée d'Android pour modifier des photos, le déplacement réel et les dossiers autorisés.
+
 ## 10. Ce qui a été vérifié
+
+Version 8 : tous les parcours de la version 7 rejoués, plus les photos semblables (une par une, ensemble, annulation), les suggestions réunies, « Vos habitudes » et le rangement (dossier existant, nouveau, nom refusé, annulation, refus du téléphone). Joués automatiquement dans Chrome à 360 px. Photos, suggestions, corbeille et rangement regardés en clair et en sombre ; pour les vidéos, seuls deux écrans l'ont été en sombre. 24 gestes rapides, aucun perdu. **Pas encore testé sur un vrai téléphone ni par une personne.**
 
 Version 7 : parcours photos rejoués sur Android et iPhone, et parcours vidéos sur Android (accès total, partiel, refus, réglages, « Pas maintenant », lecture, pause, position, annulation, relecture, corbeille, reprise, avertissement, totaux), joués automatiquement dans Chrome, écran de 360 px de large (393 px en version 2), au doigt simulé et par les boutons. **Pas encore testé sur un vrai téléphone ni par une personne.**
 
