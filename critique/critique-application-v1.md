@@ -261,3 +261,29 @@ Les quatre retouches de texte demandées pour la 0.3.6 sont faites.
 Pas vérifié : l'application à l'écran, le téléphone simulé étant pris par un autre essai.
 Le swipe sur toute la vignette, bouton compris, est vérifié par les tests seulement.
 Le point 6 n'a pas été reproduit avec le vrai geste « retour ».
+
+## Version 0.3.8 : corrections de la 0.3.7
+
+Commit relu : `9c484a1`, corrections seulement. **Avis : fusion approuvée, et essai sur
+un vrai téléphone possible.** Les deux défauts à corriger le sont ; mes essais de la
+0.3.7 rejoués (`verifications/surete_application_v038.dart`) :
+
+| Point de la 0.3.7 | Constat |
+|---|---|
+| 1. Se raviser | « Garder 3, supprimer 1 », puis « Garder les 4 » ; liste vide |
+| 1. Garder une photo seule, puis voir ensemble | « Garder les 4 » |
+| 2. Pincer sur deux photos voisines | rien n'est choisi ; un seul doigt choisit encore ensuite |
+| 3 et 4. Phrases de l'avis | justes ; deux images unies « se valent » |
+| 5. Passer un groupe | il part à la fin, « Annuler » le ramène entier |
+| 6. Geste interrompu par le téléphone | ne choisit plus rien |
+| 8. Petit écran, texte doublé | ne déborde plus |
+
+Le bouton « Garder » de la grille propose toujours « Garder 1, supprimer 3 », en le
+disant. C'est voulu : dès qu'un swipe a lieu, les photos sans choix sont gardées.
+
+Relancés ici : 184 tests réussis, analyse sans remarque, pas de conflit avec `main`.
+À savoir : passer un groupe oublie les choix commencés dedans, sans rien supprimer.
+Reste ouvert : le point 7, politique publiée, avant toute mise en ligne.
+
+Pas vérifié : l'écran, le pincement avec de vrais doigts, et le fichier APK. Le passer
+par `securite/verifier_apk.sh` avant de le donner.
