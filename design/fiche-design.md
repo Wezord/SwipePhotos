@@ -51,7 +51,7 @@ La maquette joue la version Android, ou iPhone si on l'ouvre sur un iPhone. Un b
 2. **Quand un type est presque toujours supprimé**, l'application demande si elle peut le signaler. Un refus coupe ces suggestions.
 3. **Après un oui**, chaque photo de ce type porte sa suggestion et sa raison. Une seule photo gardée n'arrête pas les suggestions.
 4. **À partir de 4 photos à signaler**, un lien propose de les voir ensemble.
-5. **Chaque photo écartée dans cette liste est un choix à part**, comme dans le code de la branche `ia`. Aucun bouton n'accepte tout. **Garder une photo suggérée compte.** Les choix dans un groupe de photos semblables ne comptent pas.
+5. **Chaque photo écartée dans cette liste est un choix à part.** Aucun bouton n'accepte tout. Les choix faits dans cette liste ou dans un groupe de photos semblables ne comptent pas dans les habitudes. Règle de l'application 0.3.11 ; la maquette 8 compte encore ceux de la liste.
 
 6. **Jamais suggérées :** les captures de moins de 30 jours (seuil à tester) et les images où un code QR est visible. L'application dit pourquoi elle s'abstient.
 7. **Composition, règle de l'ingénieur :** sur 8 photos, 2 au hasard et 5 suggestions au plus, jamais plus de 3 d'affilée. Le reste va des plus récentes aux plus anciennes. La liste réunie, ouverte à la demande, échappe à cette règle. Une photo tirée au hasard ne porte jamais de suggestion et ne figure dans aucun lot.
@@ -156,7 +156,7 @@ Demande du porteur du projet : simple, rapide, et toutes les options. Trois morc
 |---|---|
 | Annuler | En haut du tri. Le dernier choix est défait, puis celui d'avant. |
 | Passer | Vous hésitez ? La photo reviendra à la fin. |
-| Photos semblables | Un mot dit laquelle est la plus nette. Vous gardez celles que vous voulez. |
+| Photos semblables | Un mot peut dire laquelle est la plus nette. Il ne tient pas compte des visages ni des yeux fermés. Vous gardez celles que vous voulez. |
 | Celle-ci aussi ? | Quand vous écartez souvent le même genre de photo, les suivantes vous sont signalées. |
 | Vidéos | À ajouter quand vous voulez. Les plus lourdes passent d'abord. |
 | Ranger dans un dossier | Dans « Vos photos ». Vous choisissez un dossier, puis la photo y va à droite et reste ici à gauche. |
@@ -291,7 +291,7 @@ Demande du porteur du projet : simple, rapide, et toutes les options. Trois morc
 28. Raison par ressemblance, plus courte : « Vous avez écarté 7 des 8 photos qui lui ressemblent le plus. »
 29. « Vérifier la liste » en bleu : la brique attend la vraie suppression.
 30. Rangement : section 5 quater. À vérifier sur un vrai téléphone : la demande groupée d'Android pour modifier des photos, le déplacement réel et les dossiers autorisés.
-31. Tutoriel : section 5 quinquies. Enregistrer que l'essai a été vu et quels conseils ont été montrés. Les dessins et les dossiers d'exemple n'entrent ni dans la galerie, ni dans les habitudes, ni dans les compteurs. Une ligne n'apparaît dans « Comment trier » que si l'option existe dans la version installée.
+31. Tutoriel : section 5 quinquies. Enregistrer quels conseils ont été montrés. Rien ne se sert de l'essai vu : ne pas l'enregistrer. Les dessins et les dossiers d'exemple n'entrent ni dans la galerie, ni dans les habitudes, ni dans les compteurs. Une ligne n'apparaît dans « Comment trier » que si l'option existe dans la version installée.
 
 ## 10. Ce qui a été vérifié
 

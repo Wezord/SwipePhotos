@@ -1,0 +1,23 @@
+--- a/application/lib/apparence.dart
++++ b/application/lib/apparence.dart
+@@ -102,6 +102,9 @@
+       style: FilledButton.styleFrom(
+         backgroundColor: accent,
+         foregroundColor: surAccent,
++        // Un bouton en attente porte un compteur : il doit rester lisible.
++        disabledBackgroundColor: neutre,
++        disabledForegroundColor: doux,
+         minimumSize: const Size.fromHeight(54),
+         shape: forme,
+         textStyle: texteBouton,
+--- a/application/lib/case_photo.dart
++++ b/application/lib/case_photo.dart
+@@ -55,6 +55,8 @@
+   static final _style = IconButton.styleFrom(
+     backgroundColor: Colors.white,
+     foregroundColor: const Color(0xFF17181A),
++    disabledBackgroundColor: Colors.white,
++    disabledForegroundColor: const Color(0xFF595D63),
+     minimumSize: const Size(48, 48),
+   );
+ 

@@ -1,6 +1,6 @@
 # Déclarations Google Play : réponses préparées
 
-**Brouillon du 24 décembre 2026. Rien n'est envoyé.** D'après le code de la branche `ingenieur` (cf5c195, après la 0.3.3), `securite/rapport-securite.md` et les pages d'aide de Google. **À relire sur l'APK distribué.**
+**Brouillon du 26 décembre 2026, version 0.3.12 (767da63).** D'après son code, `securite/rapport-securite.md` et les pages d'aide de Google. **À relire sur l'APK distribué.**
 
 ## 1. Sécurité des données
 
@@ -12,7 +12,7 @@
 
 **Preuves :** l'autorisation Internet est retirée du manifeste ; un test automatique le vérifie ; `securite/verifier_apk.sh` le contrôle sur l'APK ; aucune bibliothèque de publicité ou de mesure dans `pubspec.yaml` ; l'application et son lecteur vidéo ne transmettent aucune mesure.
 
-**Ce que l'application garde sur l'appareil ne change pas la réponse :** les choix, les habitudes, la présence d'un code sur une capture (oui ou non, jamais son contenu), les photos semblables triées ensemble, les vidéos impossibles à lire et la réponse sur l'ajout des vidéos ne sont jamais envoyés.
+**Ce que l'application garde sur l'appareil ne change pas la réponse :** les choix, les habitudes, la présence d'un code sur une capture (oui ou non, jamais son contenu), les photos semblables triées ensemble, les vidéos impossibles à lire et la réponse sur l'ajout des vidéos ne sont jamais envoyés. Il en va de même des résumés d'images, de la présence d'un visage et des choix de rangement.
 
 ### Les mesures du lecteur vidéo, coupées
 
@@ -37,9 +37,9 @@ Je n'ai pas pu lire les questions exactes de la Play Console ni leurs limites de
 
 ### Réponse courte, photos
 
-> L'application gère toute la galerie : elle présente chaque photo pour la garder ou la supprimer, regroupe les photos semblables et suit la corbeille. Le sélecteur oblige à choisir les photos d'avance, ce que l'application sert justement à éviter.
+> L'application gère toute la galerie : elle présente chaque photo pour la garder ou la supprimer, déplace des photos dans un dossier, regroupe les photos semblables et suit la corbeille. Le sélecteur oblige à choisir les photos d'avance, ce que l'application sert justement à éviter.
 
-> *English:* The app manages the user's entire gallery: it shows each photo to keep or delete, groups similar shots and tracks trashed items. The photo picker requires choosing photos in advance, which is the very task the app performs.
+> *English:* The app manages the user's entire gallery: it shows each photo to keep or delete, moves photos into folders, groups similar shots and tracks trashed items. The photo picker requires choosing photos in advance, which is the very task the app performs.
 
 ### Réponse courte, vidéos (la 0.3.0 demande `READ_MEDIA_VIDEO`)
 
@@ -61,7 +61,7 @@ Je n'ai pas pu lire les questions exactes de la Play Console ni leurs limites de
 >
 > **Accès limité.** La personne peut ne partager que certaines photos ; le tri fonctionne alors sur celles-ci. En cas de refus, l'application explique pourquoi elle a besoin des photos et ouvre les réglages.
 >
-> **Protection.** Traitement sur l'appareil. L'application ne demande pas l'accès à Internet. Toute suppression passe par la confirmation d'Android.
+> **Protection.** Traitement sur l'appareil. L'application ne demande pas l'accès à Internet. Toute suppression et tout déplacement passent par la confirmation d'Android.
 
 ### Pour réduire le risque de refus
 

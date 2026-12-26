@@ -1,10 +1,10 @@
 # Photolège : trier ses photos
 
-*Ébauche de fiche pour Google Play, valable pour les versions sans publicité, 0.3.6 et suivantes. Nom recommandé, marque à vérifier : voir `inspirations.md`, section 8.*
+*Ébauche de fiche pour Google Play, d'après la version 0.3.12, sans publicité. Nom recommandé, marque à vérifier : voir `inspirations.md`, section 8.*
 
 **Description courte :** On garde ou on jette ? Triez photos et captures pour faire de la place.
 
-*Longueurs vérifiées le 26 décembre 2026 : titre 28 caractères sur 30, description courte 71 sur 80, description environ 2300 sur 4 000 ([limites de Google](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en)).*
+*Longueurs vérifiées le 26 décembre 2026 : titre 28 caractères sur 30, description courte 71 sur 80, description environ 3200 sur 4 000 ([limites de Google](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en)).*
 
 ---
 
@@ -14,13 +14,20 @@ Quarante captures d'écran, trois fois la même photo du chien, une vidéo de la
 
 Photolège vous montre vos photos une par une. Glissez à gauche pour mettre une photo dans la liste à supprimer, à droite pour la garder. Si vous hésitez, « Passer » la remet à plus tard. Si vous vous trompez, vous pouvez annuler.
 
-Avant toute suppression, vous relisez la liste. Touchez une photo pour l'agrandir, ou sa croix pour la garder. Rien n'est supprimé sans votre accord. Les photos vont alors dans la corbeille du téléphone, où elles restent récupérables un temps.
+Avant toute suppression, vous relisez la liste. Touchez une photo pour l'agrandir, ou « Garder » pour la retirer de la liste. Rien n'est supprimé sans votre accord. Les photos vont alors dans la corbeille du téléphone, où elles restent récupérables un temps.
 
-ELLE REMARQUE VOS HABITUDES
-Quand vous écartez presque toutes vos captures d'écran, l'application le voit et demande si elle peut vous signaler les suivantes. Elle dit pourquoi : « Vous avez écarté 9 captures d'écran sur 10. » Elle ne suggère jamais un favori, une capture de moins de 30 jours ou une image où elle voit un code QR ou un code-barres. Ce qu'elle a retenu se lit et s'efface dans « Vos habitudes ».
+« CELLE-CI AUSSI ? »
+Quand vous écartez presque toutes vos captures d'écran, l'application le voit et demande si elle peut vous signaler les suivantes. Elle dit pourquoi : « Vous avez écarté 9 captures d'écran sur 10. »
+
+Pour les autres photos, elle compare les images avec celles que vous avez écartées ou gardées. Elle attend d'être assez sûre, puis demande votre accord avant de vous en signaler. Elle se trompera parfois : c'est vous qui décidez, photo par photo.
+
+Elle ne suggère jamais un favori, une capture de moins de 30 jours ou une image où elle voit un code QR ou un code-barres. Hors captures d'écran, elle laisse aussi de côté les photos où elle voit un visage, mais un visage petit ou de profil peut lui échapper. Ce qu'elle a retenu s'efface dans « Vos habitudes ».
 
 TROIS FOIS LE MÊME CHIEN
-Les photos presque identiques prises à la suite sont regroupées. Vous gardez celle où il regarde l'objectif.
+Les photos presque identiques prises à la suite arrivent l'une après l'autre, ou toutes ensemble si vous préférez. L'application donne son avis quand elle en a un, comme « la plus nette » ou « trop sombre ». Vous, vous gardez celle où il regarde l'objectif.
+
+RANGER SANS RIEN SUPPRIMER
+Choisissez un dossier, ou créez-en un. À droite, la photo ira dans ce dossier. À gauche, elle reste où elle est. Vous vérifiez la liste, puis votre téléphone demande confirmation. Ranger ne libère pas de place et ne concerne ni les vidéos, ni les photos que WhatsApp garde dans son propre dossier. Si Google Photos sauvegarde votre téléphone, vérifiez qu'il sauvegarde aussi le nouveau dossier.
 
 LES VIDÉOS, SI VOUS VOULEZ
 Elles ont leur propre liste, les plus lourdes en premier. Vous pouvez les lire avant de choisir. L'application n'en suggère aucune.
@@ -38,11 +45,12 @@ Photos d'exemple (CC BY 2.0, modifiées) : Jackson West, nyuhuhuu, cloud2013, Up
 
 ## Images de la fiche
 
-Images de `design/google-play/pret/` à refaire avec les écrans et le style de la version publiée.
+Fichiers dans `design/google-play/pret/`. Titres :
 
-1. Une capture d'écran avec « Vous avez écarté 9 captures d'écran sur 10 ». Titre : **Elle apprend quelles captures d'écran vous écartez**
-2. Une vidéo à trier, avec sa durée et son poids. Titre : **Les vidéos les plus lourdes d'abord**
-3. La relecture avant suppression. Titre : **Rien ne part sans vous**
-4. L'écran « Vos habitudes ». Titre : **Vous voyez vos choix sur les captures d'écran**
-5. Trois photos presque identiques. Titre : **Gardez la bonne**
-6. Une photo glissée vers la droite. Titre : **Triez d'un geste**
+1. « Celle-ci aussi ? » Elle a remarqué vos captures d'écran
+2. 3 min 48 de chatons, 1,3 Go
+3. On relit avant de supprimer
+4. 9 écartées, 1 gardée : elle tient les comptes
+5. Trois fois le même chien
+6. À droite, elle reste
+7. La barque va dans « Vacances »

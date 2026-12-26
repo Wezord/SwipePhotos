@@ -287,3 +287,125 @@ Reste ouvert : le point 7, politique publiée, avant toute mise en ligne.
 
 Pas vérifié : l'écran, le pincement avec de vrais doigts, et le fichier APK. Le passer
 par `securite/verifier_apk.sh` avant de le donner.
+
+## Version 0.3.9 : nouveau style et apprentissage par l'image
+
+Commit relu : `19f1242`. **Avis : fusion approuvée. Essai sur le téléphone du porteur du
+projet possible, en le prévenant du point 1.** Aucun défaut trouvé ne supprime une photo.
+
+Garde-fous de l'IA, lus dans le code et testés :
+
+| Garde-fou | Constat |
+|---|---|
+| Accord avant les suggestions | respecté ; après un « non », les images ne sont plus analysées |
+| Favori, code, image illisible | jamais suggérés |
+| Visage vu | jamais suggéré ; un visage petit est manqué une fois sur quatre (mesure de l'ingénieur), l'écran le dit |
+| Dernière copie | 75 paires de photos jumelles au goût de la personne : aucune proposée |
+| Rien de coché d'avance | vrai dans « Celles-ci aussi ? », puis relecture et accord d'Android |
+| Raison affichée | vraie : elle compte les 8 photos triées les plus proches |
+
+À corriger :
+
+1. **Arrêt brutal, à écarter sur un vrai téléphone.** L'APK livré (arm64), sur le
+   téléphone simulé qui traduit ce code, se ferme 4 fois sur 4, en moins de 40 secondes,
+   au chargement des modèles (`libLiteRt.so`, lecture des processeurs). La cause probable
+   est la traduction : la liste des processeurs y est incohérente. Mais ce code n'a jamais
+   tourné sur un vrai processeur ARM, et un tel arrêt échappe aux `try` de Dart. Comme
+   l'analyse part toute seule, l'application se fermerait à chaque ouverture.
+   Correction : noter « essai en cours » avant de charger les modèles, l'effacer après la
+   première photo ; si la note est là à l'ouverture, ne plus analyser les images.
+2. **Consigne trompeuse dans la grille** : « Touchez celles à garder, ou glissez-les »
+   laisse croire que glisser garde, alors qu'à gauche on écarte. Dire les deux sens.
+3. **Lenteur dans une grande galerie** : 10 000 photos, 965 choix, 2 148 suggestions,
+   chaque mise à jour de « Celles-ci aussi ? » prend 0,7 s sur ce PC, à chaque appui et
+   toutes les 20 photos. Garder les avis déjà calculés tant que les goûts ne changent pas.
+4. « Ce qui compte » ne dit pas que les choix faits dans « Celles-ci aussi ? » ne
+   comptent pas non plus.
+
+Relancés ici : 207 tests réussis, analyse sans remarque, mes essais des versions 0.3.7 et
+0.3.8 sans régression, pas de conflit avec `main`. Mes essais sont dans
+`verifications/surete_application_v039.dart`. La grille et ses nouveaux signes, dessinés
+par un test en clair et en sombre, sont lisibles.
+
+APK : pas d'accès à Internet, non débogable, bibliothèques alignées sur 16 Ko. Signé
+avec la **clé de test**, la même que la 0.3.6 : bon pour une mise à jour d'essai, pas pour
+Google Play. Passer ensuite à la version signée demandera de désinstaller.
+
+Pas vérifié : les suggestions à l'écran avec les vrais modèles (à cause du point 1),
+l'icône à thème, et la justesse sur de vrais goûts. L'ingénieur l'estime à trois
+suggestions justes sur quatre au mieux, sur des goûts inventés.
+
+## Version 0.3.11 : ranger, tutoriel et protection de l'IA
+
+Commit relu : `a4bafbb`. **Avis : fusion dans `main` approuvée. Test fermé : pas encore**,
+deux points le bloquent. Aucune photo perdue ni abîmée dans mes essais.
+
+Bloque le test fermé :
+
+1. **Un gros rangement fige l'application.** 500 photos déplacées d'un coup sur le
+   téléphone simulé : écran figé environ 15 s. Avec 374 photos, Android affiche
+   « Photolège ne répond pas », avec « Fermer l'application ». La bibliothèque déplace les
+   fichiers un par un sur le fil de l'écran, environ 40 par seconde. 126 photos passent
+   en 4 s, sans alerte. Correction : garder une seule demande d'accord, mais déplacer hors
+   du fil de l'écran (code Kotlin de l'application), avec un compteur. À défaut, limiter à
+   100 photos par demande.
+2. **Les politiques de confidentialité à publier sont en retard** sur l'application, en
+   français et en anglais : rien sur « Ranger » (fichiers déplacés, noms de dossiers et
+   choix retenus), ni sur les conseils déjà montrés.
+
+Avant d'inviter des testeurs, hors du code : un essai sur un vrai téléphone, où l'IA n'a
+toujours pas tourné, et une version signée par le porteur du projet. L'APK livré porte la
+clé de test.
+
+Essais sur le téléphone simulé :
+
+| Essai | Résultat |
+|---|---|
+| 500 photos vers un dossier | toutes arrivées ; dates, noms et dimensions inchangés |
+| « Fermer l'application » après le gel | à la réouverture, l'état est juste |
+| Tout ramener par l'application | galerie identique au départ, 609 photos |
+| Photo du dossier WhatsApp | Android demande l'accord, puis refuse ; la photo reste en place et dans la liste ; un dossier vide est créé |
+| APK livré (arm64), IA qui s'arrête | fermé aux ouvertures 1 et 3, puis ouvertures 4, 5 et 6 normales, sans IA : la protection marche |
+
+Moins pressé :
+
+3. Si une relecture échoue après un déplacement, l'application dit « Aucune photo n'a été
+   déplacée » alors que certaines l'ont été (lu dans `rangement.dart`, non reproduit).
+   Relire la galerie dans tous les cas.
+4. Fermer soi-même l'application pendant le premier chargement de l'IA compte comme un
+   arrêt. Deux fois sans réussite entre-temps, et l'IA s'éteint pour de bon : prévoir un
+   bouton « Réessayer » dans « Vos habitudes ».
+5. Supposé, à vérifier : Google Photos ne sauvegarde pas d'office les dossiers autres que
+   l'appareil photo. Une photo sortie de « Camera » pourrait ne plus être sauvegardée.
+   Le dire dans l'écran « Ranger » si c'est confirmé.
+
+Vérifié aussi : 232 tests réussis, analyse sans remarque, mes essais des versions 0.3.7 à
+0.3.9 sans régression. « Celles-ci aussi ? » ne ralentit plus (20 ms au lieu de 690 pour
+10 000 photos). Le conseil de la suggestion paraît une seule fois, au bon moment
+(`verifications/surete_application_v0311.dart`). Textes anglais : même sens que les
+français, naturels ; seul « What the app owes to others » sonne traduit, écrire
+« Third-party software and models ». APK : pas d'accès à Internet, non débogable.
+
+Pas vérifié : carte SD, vrai téléphone, conseils du tutoriel à l'écran.
+
+## Version 0.3.12 : fusion et test fermé approuvés
+
+Contrôle des différences `a4bafbb..767da63`, le 26 décembre 2026, sur l'émulateur (version x86_64). Les deux points qui bloquaient la 0.3.11 sont réglés.
+
+| Essai | Résultat |
+|---|---|
+| Tests du projet et analyse du code | 235 réussis, aucun défaut signalé |
+| Mes contrôles de sûreté (`verifications/surete_application_v0312.dart`) | tous réussis |
+| Déplacer 500 photos de deux dossiers vers un seul | environ 15 secondes de déplacement, compteur visible, aucune alerte d'Android |
+| Fermer l'application de force pendant un déplacement de 374 photos | arrêt à 154 photos déplacées, 220 restées dans leur dossier, chaque photo présente une seule fois |
+| Rouvrir puis reprendre | l'application propose exactement les 220 restantes, et les déplace |
+| Galerie après les retours | 608 photos dans leur dossier de départ, mêmes noms, dates et poids |
+| Politique de confidentialité, français et anglais | les parties qui décrivent l'application sont identiques à l'écran « Confidentialité », rangement et conseils compris |
+
+Au départ, l'index d'Android comptait 609 lignes : l'une d'elles, `Screenshot_T097.jpg` dans `Gros`, ne correspondait à aucun fichier (dossier vide). Android l'a retirée pendant l'essai. La vraie photo est toujours là.
+
+**Défaut mineur, sans blocage.** Après la fermeture forcée, les 154 photos déjà déplacées gardent leur note « à déplacer ». Elles ne sont plus proposées tant qu'elles restent dans le dossier. Si la personne les en sort plus tard, l'application proposera de les y remettre, toujours avec confirmation. Il suffit d'oublier, à l'ouverture, les notes des photos déjà arrivées.
+
+**Pas essayé :** un vrai téléphone, l'APK arm64 (contrôlé, pas lancé), le bouton « Réessayer » à l'écran (seulement lu dans le code) et la fermeture par Android de l'écran pendant sa fenêtre de confirmation.
+
+**À faire avant d'envoyer aux testeurs :** l'essai sur un vrai téléphone, la version signée par le porteur du projet (l'APK livré porte la clé de test), et les champs entre crochets de la politique : nom, date, contact, délai.
