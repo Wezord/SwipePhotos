@@ -1,6 +1,6 @@
 # Fiche design : proposition
 
-26 décembre 2026. Version 8 : style sobre, clair et sombre (`anti-ia/regles.md`), photos semblables commentées, rangement dans un dossier. Version 8.1 : tutoriel. Elle suit aussi les critiques v1 et v2, le test de l'agent candide et dix essais simulés (quatre du candide, six du critique).
+26 décembre 2026. Version 8 : style sobre, clair et sombre (`anti-ia/regles.md`), photos semblables commentées, rangement dans un dossier. Versions 8.1 et 8.2 : tutoriel, avec l'essai du rangement. Elle suit aussi les critiques v1 et v2, le test de l'agent candide et dix essais simulés (quatre du candide, six du critique).
 
 **But du projet :** libérer de la place sur le téléphone. Photos d'abord ; les vidéos sont proposées ensuite.
 
@@ -15,7 +15,7 @@ L'étude marketing place la peur de se tromper parmi les principales plaintes. L
 | Étape | Ce que voit la personne | Pourquoi |
 |---|---|---|
 | Accueil | Une photo qui tombe dans la corbeille, « On garde ou on jette ? », « Essayer le geste » ou « Montrer mes photos » | Le sujet se comprend avant de lire |
-| Essai du geste, facultatif | Deux dessins : le flou à gauche, le net à droite. Détail en section 5 quinquies | Le geste s'apprend en le faisant, sans risque pour les vraies photos |
+| Essai du geste, facultatif | Trois dessins : le flou à gauche, le net à droite, puis un à ranger dans un dossier. Détail en section 5 quinquies | Le geste s'apprend en le faisant, sans risque pour les vraies photos |
 | Accès aux photos | La demande du téléphone, avec accès partiel ou refus | Les trois réponses mènent à un écran utile |
 | Tri | Une photo entière, jamais recadrée | On ne juge pas une photo coupée |
 | Photos semblables | Une par une, avec le même geste, et un commentaire sur chacune. « Voir les 3 ensemble » pour comparer. **Rien de choisi d'avance.** Détail en section 5 ter | Des avis sur Swipewipe regrettent de ne pas pouvoir comparer [1] |
@@ -146,9 +146,11 @@ En option, depuis « Vos photos ». Le tri garder ou supprimer reste le parcours
 
 Demande du porteur du projet : simple, rapide, et toutes les options. Trois morceaux, pour ne rien faire lire d'un bloc.
 
-1. **L'essai du geste**, depuis l'accueil, avant la demande d'accès. Deux gestes sur la photo dessinée de l'icône, floue puis nette. Un geste dans le mauvais sens ne compte pas et rappelle le bon côté. Puis un écran de trois lignes : la liste, « Annuler », « Passer ». « Passer » en haut permet de sortir à tout moment.
-2. **Trois conseils au bon moment**, une seule fois chacun, à la place de la barre du bas : première photo écartée, premier groupe de photos semblables, première suggestion. Ils n'arrêtent rien et partent au choix suivant.
-3. **« Comment trier »**, en bas de « Vos photos » : une phrase par option, et l'essai à refaire.
+1. **L'essai du geste**, depuis l'accueil, avant la demande d'accès. Deux gestes sur la photo dessinée de l'icône, floue puis nette. **Puis le rangement :** on touche un dossier d'exemple et on y glisse un dessin de bateau. Un geste dans le mauvais sens ne compte pas et rappelle le bon côté. Puis un écran de quatre lignes : la liste, « Annuler », « Passer », et où trouver le rangement. « Passer » en haut permet de sortir à tout moment.
+2. **Quatre conseils au bon moment**, une seule fois chacun, à la place de la barre du bas : première photo écartée, premier groupe de photos semblables, première suggestion, et « Des photos à ranger ? » après cinq photos gardées, avec un lien « Ranger ». Ils n'arrêtent rien et partent au choix suivant.
+3. **« Comment trier »**, en bas de « Vos photos » : une phrase par option, et deux essais à refaire, « Trier » et « Ranger ». Le second finit sur « Ranger mes photos ».
+
+**Le rangement se trouve aussi** dans « Vos photos », juste sous le tri, avec l'icône du dossier, et sur l'écran de fin du tri. Sur iPhone, où il n'existe pas, l'essai s'arrête après deux dessins.
 
 | Option | Phrase |
 |---|---|
@@ -157,7 +159,7 @@ Demande du porteur du projet : simple, rapide, et toutes les options. Trois morc
 | Photos semblables | Un mot dit laquelle est la plus nette. Vous gardez celles que vous voulez. |
 | Celle-ci aussi ? | Quand vous écartez souvent le même genre de photo, les suivantes vous sont signalées. |
 | Vidéos | À ajouter quand vous voulez. Les plus lourdes passent d'abord. |
-| Ranger dans un dossier | À droite, la photo ira dans le dossier choisi. Rien n'est supprimé. |
+| Ranger dans un dossier | Dans « Vos photos ». Vous choisissez un dossier, puis la photo y va à droite et reste ici à gauche. |
 | Supprimer | Vous relisez la liste, puis vous confirmez. La place se libère quand la corbeille est vidée. |
 
 ## 6. Règles pour le développement
@@ -289,7 +291,7 @@ Demande du porteur du projet : simple, rapide, et toutes les options. Trois morc
 28. Raison par ressemblance, plus courte : « Vous avez écarté 7 des 8 photos qui lui ressemblent le plus. »
 29. « Vérifier la liste » en bleu : la brique attend la vraie suppression.
 30. Rangement : section 5 quater. À vérifier sur un vrai téléphone : la demande groupée d'Android pour modifier des photos, le déplacement réel et les dossiers autorisés.
-31. Tutoriel : section 5 quinquies. Enregistrer que l'essai a été vu et quels conseils ont été montrés. Les deux dessins n'entrent ni dans la galerie, ni dans les habitudes, ni dans les compteurs. Une ligne n'apparaît dans « Comment trier » que si l'option existe dans la version installée.
+31. Tutoriel : section 5 quinquies. Enregistrer que l'essai a été vu et quels conseils ont été montrés. Les dessins et les dossiers d'exemple n'entrent ni dans la galerie, ni dans les habitudes, ni dans les compteurs. Une ligne n'apparaît dans « Comment trier » que si l'option existe dans la version installée.
 
 ## 10. Ce qui a été vérifié
 
