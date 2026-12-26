@@ -98,9 +98,14 @@ class Rangement extends ChangeNotifier {
     return chemin;
   }
 
-  /// Une photo écartée ou à la corbeille n'est pas à ranger.
-  Iterable<Photo> _candidates(String chemin) =>
-      tri.toutes.where((p) => p.dossier != chemin && !tri.aSupprimer(p));
+  /// Une photo écartée ou à la corbeille n'est pas à ranger. Android interdit de
+  /// sortir une photo du dossier d'une application, comme celui de WhatsApp.
+  Iterable<Photo> _candidates(String chemin) => tri.toutes.where(
+    (p) =>
+        p.dossier != chemin &&
+        !p.dossier.toLowerCase().startsWith('android/') &&
+        !tri.aSupprimer(p),
+  );
 
   List<Photo> aVoir(String chemin) {
     final choix = _choix[chemin] ?? const {};

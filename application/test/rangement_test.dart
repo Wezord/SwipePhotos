@@ -52,7 +52,7 @@ void main() {
   test(
     'rien ne bouge avant la confirmation, puis seulement la liste',
     () async {
-      expect(ids(rangement.aVoir(vacances)), ['0', '1', '2', '3', '5', '6']);
+      expect(ids(rangement.aVoir(vacances)), ['0', '1', '2', '3', '5']);
       final [a, b, ...] = rangement.aVoir(vacances);
       rangement.choisir(vacances, a, deplacer: true);
       rangement.choisir(vacances, b, deplacer: false);
@@ -67,7 +67,7 @@ void main() {
       expect(galerie.deplacements.single.$1, vacances);
       expect(galerie.deplacements.single.$2, ['0']);
       expect(rangement.liste(vacances), isEmpty);
-      expect(ids(rangement.aVoir(vacances)), ['2', '3', '5', '6']);
+      expect(ids(rangement.aVoir(vacances)), ['2', '3', '5']);
       // Laissée pour ce dossier, elle est proposée pour un autre.
       expect(ids(rangement.aVoir(famille)), contains('1'));
       // Le tri n'en sait rien : ni choix, ni corbeille, ni habitude.
@@ -145,7 +145,7 @@ void main() {
     expect(rangement.annuler(vacances)!.id, '1');
     expect(rangement.annuler(vacances)!.id, '0');
     expect(rangement.annuler(vacances), isNull);
-    expect(rangement.aVoir(vacances), hasLength(6));
+    expect(rangement.aVoir(vacances), hasLength(5));
   });
 
   test('90 jours après, une photo disparue ne laisse plus de trace', () async {

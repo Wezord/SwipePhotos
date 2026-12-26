@@ -4,7 +4,6 @@ import 'apparence.dart';
 import 'galerie.dart';
 import 'image_photo.dart';
 import 'langues/textes.dart';
-import 'symbole.dart';
 
 const grillePhotos = SliverGridDelegateWithFixedCrossAxisCount(
   crossAxisCount: 2,
@@ -28,7 +27,7 @@ class CasePhoto extends StatelessWidget {
     this.octets,
     this.quandOuverte,
     this.mot,
-    this.partira = false,
+    this.coin,
   });
 
   final Galerie galerie;
@@ -49,9 +48,9 @@ class CasePhoto extends StatelessWidget {
   /// Écrit à côté de l'icône.
   final String? mot;
 
-  /// Une petite corbeille dans le coin : la photo reste claire, il faut encore
-  /// bien la voir.
-  final bool partira;
+  /// Un petit signe en haut à droite, corbeille ou dossier : ce que devient la
+  /// photo. Elle reste claire, il faut encore bien la voir.
+  final Widget? coin;
 
   static final _style = IconButton.styleFrom(
     backgroundColor: Colors.white,
@@ -102,23 +101,21 @@ class CasePhoto extends StatelessWidget {
               ),
             ),
           ),
-          if (partira)
-            const Positioned(
+          if (coin case final coin?)
+            Positioned(
               right: 8,
               top: 8,
               child: IgnorePointer(
                 child: DecoratedBox(
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     color: Colors.white,
                     shape: BoxShape.circle,
                   ),
                   child: Padding(
-                    padding: EdgeInsets.all(6),
-                    child: Marque(
-                      supprimer: true,
-                      couleur: encreClaire,
-                      fond: Colors.white,
-                      taille: 18,
+                    padding: const EdgeInsets.all(6),
+                    child: IconTheme(
+                      data: const IconThemeData(color: encreClaire, size: 18),
+                      child: coin,
                     ),
                   ),
                 ),

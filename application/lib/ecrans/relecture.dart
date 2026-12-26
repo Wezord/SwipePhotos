@@ -213,7 +213,14 @@ class _EcranRelectureState extends State<EcranRelecture> {
       photo: photo,
       active: !tri.occupe,
       entouree: !supprimer,
-      partira: supprimer,
+      coin: supprimer
+          ? const Marque(
+              supprimer: true,
+              couleur: encreClaire,
+              fond: Colors.white,
+              taille: 18,
+            )
+          : null,
       icone: supprimer
           ? null
           : const Marque(supprimer: false, couleur: bleu, fond: Colors.white),

@@ -531,7 +531,7 @@ class _EcranVerifierRangementState extends State<EcranVerifierRangement> {
                       galerie: _rangement.galerie,
                       photo: p,
                       active: !occupe,
-                      icone: part ? const Icone(Dessin.dossier) : null,
+                      coin: part ? const Icone(Dessin.dossier) : null,
                       mot: part ? t.laisserIci : t.resteIci,
                       action: part
                           ? t.laisserIciDu(p.date)
