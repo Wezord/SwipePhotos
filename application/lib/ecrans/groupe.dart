@@ -11,16 +11,20 @@ import '../langues/textes.dart';
 import '../semblables.dart';
 import '../symbole.dart';
 
-/// Les photos à garder. Tant que rien n'est marqué à supprimer, seules celles
-/// marquées « Garder » restent. Dès qu'une l'est, une photo sans choix est
-/// gardée. Dans [choix], vrai veut dire à supprimer.
-Set<String> gardeesDuGroupe(List<Photo> groupe, Map<String, bool> choix) {
-  final marquees = choix.containsValue(true);
-  return {
+/// Les photos à garder. Dans [choix], vrai veut dire à supprimer. Sans aucun
+/// choix, rien n'est encore gardé.
+///
+/// [seulement] : la personne n'a fait que désigner celles qu'elle garde, donc
+/// les autres partent. Sinon, une photo sans choix est gardée.
+Set<String> gardeesDuGroupe(
+  List<Photo> groupe,
+  Map<String, bool> choix, {
+  required bool seulement,
+}) => {
+  if (choix.isNotEmpty)
     for (final p in groupe)
-      if (!(choix[p.id] ?? !marquees)) p.id,
-  };
-}
+      if (!(choix[p.id] ?? seulement)) p.id,
+};
 
 /// Des photos semblables côte à côte. Rien n'est coché d'avance. Chacune se
 /// glisse comme dans le tri ; la toucher la garde.
@@ -33,6 +37,7 @@ class VueGroupe extends StatefulWidget {
     required this.quandChoisi,
     required this.quandSepare,
     required this.choix,
+    required this.seulement,
     required this.quandGlissee,
     required this.quandMarquee,
   });
@@ -47,6 +52,9 @@ class VueGroupe extends StatefulWidget {
 
   /// Vrai : à supprimer. Absente : pas encore choisie.
   final Map<String, bool> choix;
+
+  /// Voir [gardeesDuGroupe].
+  final bool seulement;
   final void Function(Photo photo, {required bool supprimer}) quandGlissee;
 
   /// Faux : touchée pour la garder. Nul : touchée encore, sans choix.
@@ -61,6 +69,7 @@ class _VueGroupeState extends State<VueGroupe> {
   /// pas décider pour toutes celles-ci.
   static const delai = Duration(seconds: 1);
   bool _pret = false;
+  final _doigts = Doigts();
   Textes get t => Textes.de(context);
   late final Timer _arrivee = Timer(delai, () => _pret = true);
 
@@ -83,34 +92,52 @@ class _VueGroupeState extends State<VueGroupe> {
   @override
   Widget build(BuildContext context) {
     final total = widget.groupe.length;
-    final gardees = gardeesDuGroupe(widget.groupe, widget.choix);
+    final gardees = gardeesDuGroupe(
+      widget.groupe,
+      widget.choix,
+      seulement: widget.seulement,
+    );
     final n = gardees.length;
     final tout = {for (final p in widget.groupe) p.id};
     return Column(
       children: [
         Expanded(
-          child: GridView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-            gridDelegate: grillePhotos,
-            itemCount: total,
-            itemBuilder: (_, i) => _case(
-              widget.groupe[i],
-              i + 1,
-              // Dès qu'une est gardée, on voit ce qui va partir.
-              partira: n > 0 && !gardees.contains(widget.groupe[i].id),
+          child: CompteDoigts(
+            _doigts,
+            child: CustomScrollView(
+              slivers: [
+                // Un conseil seulement : rien n'est choisi à la place de la
+                // personne.
+                if (widget.avis case final avis?)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Text(
+                        t.avisGroupe(avis),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 8,
+                  ),
+                  sliver: SliverGrid.builder(
+                    gridDelegate: grillePhotos,
+                    itemCount: total,
+                    itemBuilder: (_, i) => _case(
+                      widget.groupe[i],
+                      i + 1,
+                      // Dès qu'une est gardée, on voit ce qui va partir.
+                      partira: n > 0 && !gardees.contains(widget.groupe[i].id),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
-        // Un conseil seulement : rien n'est choisi à la place de la personne.
-        if (widget.avis case final avis?)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Text(
-              t.avisGroupe(avis),
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
         Wrap(
           alignment: WrapAlignment.center,
           children: [
@@ -166,6 +193,7 @@ class _VueGroupeState extends State<VueGroupe> {
     // Toute la case se glisse, bouton compris.
     return Glissable(
       key: ValueKey(photo.id),
+      doigts: _doigts,
       quandChoisi: (_, {required supprimer}) =>
           widget.quandGlissee(photo, supprimer: supprimer),
       builder: (context, position) => DecoratedBox(

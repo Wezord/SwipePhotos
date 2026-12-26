@@ -198,10 +198,13 @@ abstract class Textes {
   String get habitudes;
   String get habitudesDetail;
   String get habitudesAide;
+  String get ceQuiCompte;
+  String get ceQuiCompteTexte;
   String type(TypePhoto type);
   String get signaler;
-  String get aucunChoix;
-  String choixFaits(Comptage c);
+  String get nePlusSignaler;
+  String ecartees(int n);
+  String gardees(int n);
   String encoreDesChoix(int n);
   String get choixVarient;
   String get pasEncoreSur;

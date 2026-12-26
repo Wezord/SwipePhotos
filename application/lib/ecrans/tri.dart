@@ -40,6 +40,9 @@ class _EcranTriState extends State<EcranTri> {
   String? _cleGroupe;
   var _choixGroupe = <String, bool>{};
   String? _visee;
+
+  /// Un premier swipe suffit : les photos sans choix restent alors gardées.
+  bool _swipe = false;
   bool _ensemble = false;
 
   /// Le dernier groupe terminé : « Annuler » y revient photo par photo.
@@ -59,7 +62,7 @@ class _EcranTriState extends State<EcranTri> {
         if (ids.contains(key)) key: value,
     };
     _visee = null;
-    if (_choixGroupe.isEmpty) _ensemble = false;
+    if (_choixGroupe.isEmpty) _ensemble = _swipe = false;
   }
 
   /// Autour de la photo, comprise dans la zone à faire glisser.
@@ -107,11 +110,16 @@ class _EcranTriState extends State<EcranTri> {
       ..remove(photo.id) // le plus récent en dernier, pour « Annuler »
       ..[photo.id] = supprimer;
     if (choix.length == groupe.length) {
-      return _enregistrerGroupe(groupe, gardeesDuGroupe(groupe, choix), choix);
+      return _enregistrerGroupe(
+        groupe,
+        gardeesDuGroupe(groupe, choix, seulement: false),
+        choix,
+      );
     }
     setState(() {
       _choixGroupe = choix;
       _visee = null;
+      _swipe = true;
     });
     return true;
   }
@@ -133,6 +141,7 @@ class _EcranTriState extends State<EcranTri> {
         final derniere = _choixGroupe.keys.last;
         _choixGroupe = {..._choixGroupe}..remove(derniere);
         _visee = derniere;
+        if (_choixGroupe.isEmpty) _swipe = false;
       });
     }
     tri.annuler();
@@ -144,6 +153,7 @@ class _EcranTriState extends State<EcranTri> {
       if (fini.choix.isEmpty) return;
       _visee = fini.choix.keys.last;
       _choixGroupe = {...fini.choix}..remove(_visee);
+      _swipe = true;
     });
   }
 
@@ -255,6 +265,9 @@ class _EcranTriState extends State<EcranTri> {
         : _aChoisir(groupe).where((p) => p.id != photo.id).firstOrNull;
     final avis = groupe == null ? null : tri.avis(groupe);
     final raison = groupe == null ? tri.suggestion : null;
+    final serre =
+        MediaQuery.sizeOf(context).height <
+        MediaQuery.textScalerOf(context).scale(520);
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -324,6 +337,7 @@ class _EcranTriState extends State<EcranTri> {
                   quandChoisi: (gardees) => _choisirGroupe(groupe, gardees),
                   quandSepare: () => setState(() => _ensemble = false),
                   choix: _choixGroupe,
+                  seulement: !_swipe,
                   quandGlissee: (p, {required supprimer}) {
                     if (_marquer(groupe, p, supprimer: supprimer)) {
                       HapticFeedback.selectionClick();
@@ -396,8 +410,9 @@ class _EcranTriState extends State<EcranTri> {
                   quandTouchee: (p) => setState(() => _visee = p.id),
                 ),
                 // Un conseil seulement : rien n'est choisi à la place de la
-                // personne.
-                if (avis != null)
+                // personne. Sur un petit écran en grand texte, il cède la place
+                // à la photo et reste sur la vue d'ensemble.
+                if (avis != null && !serre)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Text(
@@ -431,8 +446,8 @@ class _EcranTriState extends State<EcranTri> {
                     TextButton(
                       onPressed: () => setState(() => _ensemble = true),
                       child: Text(t.voirEnsemble(groupe.length)),
-                    )
-                  else if (tri.restantes > 1)
+                    ),
+                  if (tri.peutPasser)
                     TextButton(onPressed: tri.passer, child: Text(t.passer)),
                   if (tri.partiel)
                     TextButton(

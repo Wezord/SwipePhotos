@@ -219,12 +219,15 @@ Avis donnerAvis(List<Qualite> groupe) {
     for (final i in pleines)
       if (remarques[i].isEmpty) i,
   ];
+  // Deux images sans détail (ciel, mur) ne se départagent pas.
   final netteClaire =
-      pleines.length > 1 && nettete >= 1.2 * groupe[pleines[1]].nettete;
+      nettete > 0 &&
+      pleines.length > 1 &&
+      nettete >= 1.2 * groupe[pleines[1]].nettete;
   for (final (i, q) in groupe.indexed) {
     if (netteClaire && i == pleines.first) {
       remarques[i].add(Remarque.plusNette);
-    } else if (nettete >= 1.5 * q.nettete) {
+    } else if (nettete > 0 && nettete >= 1.5 * q.nettete) {
       remarques[i].add(Remarque.moinsNette);
     }
   }

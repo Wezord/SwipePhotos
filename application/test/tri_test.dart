@@ -5,14 +5,16 @@ import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:swipe_photos/apprentissage.dart';
 import 'package:swipe_photos/carte.dart';
 import 'package:swipe_photos/galerie.dart';
 import 'package:swipe_photos/gouts.dart';
 import 'package:swipe_photos/image_photo.dart';
 import 'package:swipe_photos/langue.dart';
+import 'package:swipe_photos/langues/anglais.dart';
+import 'package:swipe_photos/langues/francais.dart';
 import 'package:swipe_photos/main.dart';
+import 'langue_test.dart' show chargerPolices;
 import 'package:swipe_photos/memoire.dart';
 import 'package:swipe_photos/semblables.dart';
 import 'package:swipe_photos/tri.dart';
@@ -941,16 +943,19 @@ void main() {
       expect(groupe(), {'0', '1', '2'});
     });
 
-    test('les voir une par une', () async {
-      await serie([1, 1, 1]);
-      tri.separer();
-      expect(tri.groupe, isNull);
-      for (var i = 0; i < 3; i++) {
-        expect(tri.groupe, isNull);
-        swipe(true);
-      }
-      final bilan = await toutSupprimer();
-      expect(bilan.nombre, 3, reason: 'trois gestes explicites');
+    test('passer un groupe : il revient à la fin, sans aucun choix', () async {
+      await serie([1, 1, 2]);
+      expect(groupe(), {'0', '1'});
+      tri.passer();
+      expect(tri.courante!.id, '2');
+      expect(tri.restantes, 3);
+      tri.annuler();
+      expect(groupe(), {'0', '1'});
+      tri.passer();
+      swipe(false);
+      expect(groupe(), {'0', '1'});
+      expect(tri.peutPasser, isFalse, reason: 'plus rien d’autre à montrer');
+      expect(tri.liste, isEmpty);
     });
 
     test('tout supprimer reste possible, par un geste explicite', () async {
@@ -1264,6 +1269,119 @@ void main() {
       await t.pumpAndSettle();
       expect(tri.liste, isEmpty);
       expect(tri.groupe, hasLength(3));
+    });
+
+    Future<void> grille(WidgetTester t, int n) async {
+      telephone(t);
+      await t.runAsync(() => serie(List.filled(n, 1)));
+      await t.pumpWidget(application(tri));
+      await images(t);
+      await t.tap(find.text('Voir les $n ensemble'));
+      await images(t);
+    }
+
+    Finder tuile(int n) => find.bySemanticsLabel(RegExp('^Photo $n'));
+
+    testWidgets('se raviser en glissant à droite ne condamne pas les autres', (
+      t,
+    ) async {
+      await grille(t, 4);
+      await t.drag(tuile(1), const Offset(-150, 0));
+      await t.pumpAndSettle();
+      expect(find.text('Garder 3, supprimer 1'), findsOneWidget);
+      await t.drag(tuile(1), const Offset(150, 0));
+      await t.pumpAndSettle();
+      expect(find.text('Garder les 4'), findsOneWidget);
+      expect(find.textContaining(', supprimer'), findsNothing);
+    });
+
+    testWidgets('garder une photo puis voir ensemble : les autres restent', (
+      t,
+    ) async {
+      telephone(t);
+      await t.runAsync(() => serie([1, 1, 1, 1]));
+      await t.pumpWidget(application(tri));
+      await images(t);
+      await t.drag(find.byType(Carte), const Offset(200, 0));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Voir les 4 ensemble'));
+      await images(t);
+      expect(find.text('Garder les 4'), findsOneWidget);
+    });
+
+    testWidgets('pincer sur deux photos voisines ne choisit rien', (t) async {
+      await grille(t, 2);
+      final a = await t.startGesture(t.getCenter(tuile(1)), pointer: 11);
+      final b = await t.startGesture(t.getCenter(tuile(2)), pointer: 12);
+      for (var i = 0; i < 12; i++) {
+        await a.moveBy(const Offset(-15, 0));
+        await b.moveBy(const Offset(15, 0));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      await a.up();
+      await b.up();
+      await t.pumpAndSettle();
+      expect(tri.liste, isEmpty);
+      expect(tri.groupe, hasLength(2));
+      expect(
+        find.text('Supprimer les 2'),
+        findsOneWidget,
+        reason: 'aucun choix',
+      );
+      await t.drag(tuile(1), const Offset(-150, 0)); // un doigt : ça marche
+      await t.pumpAndSettle();
+      expect(find.text('Garder 1, supprimer 1'), findsOneWidget);
+    });
+
+    testWidgets('un geste interrompu par le téléphone ne choisit rien', (
+      t,
+    ) async {
+      telephone(t);
+      await preparer(3);
+      await t.pumpWidget(application(tri));
+      await images(t);
+      final g = await t.startGesture(t.getCenter(find.byType(Carte)));
+      for (var i = 0; i < 6; i++) {
+        await g.moveBy(const Offset(-25, 0));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      await g.cancel();
+      await t.pumpAndSettle();
+      expect(tri.liste, isEmpty);
+      await t.drag(find.byType(Carte), const Offset(-150, 0));
+      await t.pumpAndSettle();
+      expect(tri.liste, hasLength(1));
+    });
+
+    testWidgets('petit écran et texte doublé : rien ne déborde', (t) async {
+      t.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(320, 568);
+      t.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(t.view.reset);
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await t.runAsync(chargerPolices);
+      await t.runAsync(() => serie([1, 1, 1, 2], floues: {0, 2}));
+      await t.pumpWidget(application(tri));
+      await images(t);
+      expect(t.takeException(), isNull);
+      expect(t.getSize(find.byType(Carte)).height, greaterThan(90));
+      await t.tap(find.text('Voir les 3 ensemble'));
+      await images(t);
+      expect(t.takeException(), isNull);
+    });
+
+    test('avis : « la plus nette » n’est pas un défaut, et rien ne départage '
+        'deux images unies', () {
+      Qualite q(double n, {double clarte = 120}) =>
+          (points: 100, nettete: n, clarte: clarte, brule: 0);
+      final sombre = donnerAvis([q(100, clarte: 20), q(82)]);
+      expect(
+        const Francais().avisGroupe(sombre),
+        'La meilleure des 2 : l’autre est trop sombre.',
+      );
+      expect(const Anglais().avisGroupe(sombre), isNot(contains('sharpest')));
+      expect(donnerAvis([q(0), q(0)]).remarques, everyElement(isEmpty));
     });
 
     test('des milliers de photos à la même date : peu de comparaisons, '
@@ -2033,7 +2151,7 @@ void main() {
     await t.tap(find.text('Corriger'));
     await t.pumpAndSettle();
     expect(find.text('Oublier ces choix'), findsOneWidget);
-    expect(find.textContaining('Écartées : '), findsOneWidget);
+    expect(find.text('écartées'), findsOneWidget);
     expect(find.textContaining('upprimées'), findsNothing);
   });
 

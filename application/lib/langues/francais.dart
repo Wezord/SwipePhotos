@@ -225,7 +225,7 @@ class Francais extends Textes {
     }
     final defauts = [
       for (final r in Remarque.values)
-        if (avis.remarques.any((s) => s.contains(r)))
+        if (r != Remarque.plusNette && avis.remarques.any((s) => s.contains(r)))
           n > 2 ? '${_remarque(r)}s' : _remarque(r),
     ].join(' ou ');
     return 'La meilleure des $n : '
@@ -477,23 +477,28 @@ class Francais extends Textes {
   String get habitudesDetail => 'Ce que l’application a retenu de vos choix';
   @override
   String get habitudesAide =>
-      'L’application apprend de vos choix, sur ce téléphone seulement. Pour '
-      'les captures d’écran, elle les compte. Pour les autres photos, elle '
-      'compare les images avec celles que vous avez écartées ou gardées. '
-      'Écarter une photo, c’est la mettre dans la liste à supprimer. Les choix '
-      'faits dans un groupe de photos semblables ne comptent pas.';
+      'L’application apprend de vos choix, sur ce téléphone seulement.';
+  @override
+  String get ceQuiCompte => 'Ce qui compte, ce qui ne compte pas';
+  @override
+  String get ceQuiCompteTexte =>
+      'Écarter une photo, c’est la mettre dans la liste à supprimer. Les '
+      'captures d’écran sont comptées. Les autres photos sont comparées à '
+      'celles que vous avez écartées ou gardées. Les choix faits dans un '
+      'groupe de photos semblables ne comptent pas.';
   @override
   String type(TypePhoto type) => switch (type) {
     TypePhoto.capture => 'captures d’écran',
     TypePhoto.autre => 'autres photos',
   };
   @override
-  String get signaler => 'Me signaler celles à supprimer';
+  String get signaler => 'Me les signaler';
   @override
-  String get aucunChoix => 'Aucun choix pour l’instant.';
+  String get nePlusSignaler => 'Ne plus me les signaler';
   @override
-  String choixFaits(Comptage c) =>
-      'Écartées : ${c.supprimees}. Gardées : ${c.gardees}.';
+  String ecartees(int n) => n > 1 ? 'écartées' : 'écartée';
+  @override
+  String gardees(int n) => n > 1 ? 'gardées' : 'gardée';
   @override
   String encoreDesChoix(int n) =>
       'Encore $n choix avant de pouvoir vous les signaler.';

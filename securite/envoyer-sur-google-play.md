@@ -7,7 +7,7 @@
 | Élément | Aujourd'hui | Ensuite |
 |---|---|---|
 | Identifiant | `io.github.wezord.photolege` | **Ne change plus jamais.** Il est visible dans l'adresse de la fiche et contient votre pseudonyme GitHub. Pour un autre, le dire avant le premier envoi |
-| Numéro de version | `0.3.7+5005` dans `application/pubspec.yaml` | Le nombre après `+` doit augmenter à chaque envoi. Un numéro envoyé ne se réutilise pas. Le texte avant `+` est libre |
+| Numéro de version | `0.3.9+5007` dans `application/pubspec.yaml` | Le nombre après `+` doit augmenter à chaque envoi. Un numéro envoyé ne se réutilise pas. Le texte avant `+` est libre |
 | Clé | À créer, étape 2 | C'est la clé d'envoi. Avec la signature gérée par Google, elle peut être remplacée si elle est perdue |
 
 Le nom affiché, l'icône et les textes restent modifiables.

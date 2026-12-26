@@ -149,7 +149,7 @@ class _EcranSuggestionsState extends State<EcranSuggestions> {
               crossAxisSpacing: 8,
               // Le bouton et la raison grandissent avec le texte.
               mainAxisExtent:
-                  (place.crossAxisExtent - 8) / 2 * 1.2 +
+                  (place.crossAxisExtent - 8) / 2 * 1.1 +
                   MediaQuery.textScalerOf(context).scale(commune ? 48 : 124),
             ),
             itemCount: montrees.length,
@@ -178,6 +178,12 @@ class _EcranSuggestionsState extends State<EcranSuggestions> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
+                  // Une photo en largeur garde son fond, sans vide autour.
+                  ColoredBox(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.surfaceContainerHighest,
+                  ),
                   ImagePhoto(tri.galerie, photo, cote: 512),
                   if (choisie) const Verdict(supprimer: true, taille: 56),
                 ],

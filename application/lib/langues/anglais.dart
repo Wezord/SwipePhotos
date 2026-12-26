@@ -210,7 +210,9 @@ class Anglais extends Textes {
     final meilleure = avis.meilleure;
     if (meilleure == null) {
       return avis.remarques.every((r) => r.isEmpty)
-          ? 'All $n are about equal.'
+          ? n == 2
+                ? 'Both are about equal.'
+                : 'All $n are about equal.'
           : 'No clear best one.';
     }
     if (avis.remarques[meilleure].contains(Remarque.plusNette)) {
@@ -218,7 +220,8 @@ class Anglais extends Textes {
     }
     final defauts = [
       for (final r in Remarque.values)
-        if (avis.remarques.any((s) => s.contains(r))) _remarque(r),
+        if (r != Remarque.plusNette && avis.remarques.any((s) => s.contains(r)))
+          _remarque(r),
     ].join(' or ');
     return 'The best of $n: '
         '${n > 2 ? 'the others are' : 'the other is'} $defauts.';
@@ -458,10 +461,14 @@ class Anglais extends Textes {
   String get habitudesDetail => 'What the app has learned from your choices';
   @override
   String get habitudesAide =>
-      'The app learns from your choices, on this phone only. For screenshots, '
-      'it counts them. For other photos, it compares the images with the ones '
-      'you marked for deletion or kept. Marking a photo for deletion puts '
-      'it in the list to delete. Choices made in a group of similar photos '
+      'The app learns from your choices, on this phone only.';
+  @override
+  String get ceQuiCompte => 'What counts and what doesn’t';
+  @override
+  String get ceQuiCompteTexte =>
+      'Marking a photo for deletion puts it in the list to delete. '
+      'Screenshots are counted. Other photos are compared with the ones you '
+      'marked for deletion or kept. Choices made in a group of similar photos '
       'don’t count.';
   @override
   String type(TypePhoto type) => switch (type) {
@@ -469,12 +476,13 @@ class Anglais extends Textes {
     TypePhoto.autre => 'other photos',
   };
   @override
-  String get signaler => 'Point out the ones to delete';
+  String get signaler => 'Point them out to me';
   @override
-  String get aucunChoix => 'No choices yet.';
+  String get nePlusSignaler => 'Stop pointing them out';
   @override
-  String choixFaits(Comptage c) =>
-      'Marked for deletion: ${c.supprimees}. Kept: ${c.gardees}.';
+  String ecartees(int n) => 'marked for deletion';
+  @override
+  String gardees(int n) => 'kept';
   @override
   String encoreDesChoix(int n) =>
       '$n more ${n == 1 ? 'choice' : 'choices'} before the app can point them '
