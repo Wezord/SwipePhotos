@@ -241,8 +241,17 @@ class Tri extends ChangeNotifier {
       _paquet.length = 1;
     }
     _completer();
+    _ecrireAnalyses();
     _enregistrer();
     notifyListeners();
+  }
+
+  /// Quand tout est trié, plus rien ne lance l'analyse, qui écrit aussi ses
+  /// fichiers : sans ceci, ce que l'on vient d'oublier y resterait.
+  void _ecrireAnalyses() {
+    if (media == Media.photo && (_regardsAEcrire || _codesAEcrire)) {
+      unawaited(_analyser());
+    }
   }
 
   /// Prépare le paquet suivant quand il ne reste qu'une photo d'avance.
@@ -1135,6 +1144,7 @@ class Tri extends ChangeNotifier {
       _paquet.clear();
       _historique.clear();
       _completer();
+      _ecrireAnalyses();
       _enregistrer();
       await _preparerLaPremiere();
       _groupeDe = null;

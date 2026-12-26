@@ -1941,6 +1941,35 @@ void main() {
       expect((memoire.regards! as Map).length, lessThan(10));
     });
 
+    test(
+      '« Tout oublier » efface aussi les résumés quand tout est trié',
+      () async {
+        await galerieVariee(30);
+        await trier(30);
+        await pumpEventQueue();
+        expect(tri.courante, isNull);
+        expect(memoire.regards! as Map, isNotEmpty);
+        tri.toutOublier();
+        await pumpEventQueue();
+        expect(memoire.regards! as Map, isEmpty);
+        expect(memoire.codes ?? {}, isEmpty);
+      },
+    );
+
+    test('le résumé d’une photo partie s’efface à l’ouverture suivante, même '
+        'si tout est trié', () async {
+      await galerieVariee(30);
+      await trier(30);
+      await pumpEventQueue();
+      final partie = galerie.contenu.first;
+      expect((memoire.regards! as Map).keys, contains(partie.version));
+      galerie.contenu = galerie.contenu.skip(1).toList();
+      await nouveau().demarrer();
+      await pumpEventQueue();
+      expect((memoire.regards! as Map).keys, isNot(contains(partie.version)));
+      expect(memoire.regards! as Map, isNotEmpty);
+    });
+
     test('90 jours après, plus rien ne relie un goût à sa photo', () async {
       await galerieVariee(200);
       await trier(30);
