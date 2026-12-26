@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../apprentissage.dart';
 import '../galerie.dart';
+import '../gouts.dart';
 import '../semblables.dart';
 import 'anglais.dart';
 import 'francais.dart';
@@ -81,6 +82,14 @@ abstract class Textes {
   String get questionNon;
   String get suggestion;
   String suggestionRaison(TypePhoto type, Comptage c);
+  String suggestionRessemblance(Ressemblance r);
+
+  /// La raison affichée avec une suggestion, quelle qu'elle soit.
+  String raison(TypePhoto type, Raison raison) => switch (raison) {
+    final Ressemblance r => suggestionRessemblance(r),
+    final Comptage c => suggestionRaison(type, c),
+    _ => '',
+  };
   String get corriger;
 
   // Photos semblables.
@@ -195,14 +204,27 @@ abstract class Textes {
   String choixFaits(Comptage c);
   String encoreDesChoix(int n);
   String get choixVarient;
+  String get pasEncoreSur;
+  String get imagesIllisibles;
   String get suggestionsPossibles;
-  String get suggestionsActives;
-  String get suggestionsEnPause;
+  String suggestionsActives(TypePhoto type);
+  String suggestionsEnPause(TypePhoto type);
   String get suggestionsCoupees;
   String get oublierChoix;
   String get toutOublier;
   String get toutOublierTitre;
   String get toutOublierTexte;
+
+  // Suggestions de toute la galerie.
+  String get suggestions;
+  String get suggestionsDetail;
+  String get suggestionsAide;
+  String rechercheEnCours(int vues, int total);
+  String suggestionsNombre(int n, {required bool encore});
+  String get ecarter;
+  String get ecartee;
+  String mettreDansLaListeDu(DateTime d);
+  String sortirDeLaListeDu(DateTime d);
 
   // Ajout des vidéos et lecteur.
   String get videosQuestion;

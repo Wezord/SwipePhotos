@@ -1,6 +1,7 @@
 import '../apparence.dart' show majuscule;
 import '../apprentissage.dart';
 import '../galerie.dart';
+import '../gouts.dart';
 import '../semblables.dart';
 import 'textes.dart';
 
@@ -123,12 +124,16 @@ class Anglais extends Textes {
   String get verifierEtSupprimer => 'Review and delete';
 
   @override
-  String questionTitre(TypePhoto type) =>
-      'Point out ${this.type(type)} to delete?';
+  String questionTitre(TypePhoto type) => type.parComptage
+      ? 'Point out ${this.type(type)} to delete?'
+      : 'Point out other photos to delete?';
   @override
-  String questionTexte(TypePhoto type, Comptage c) =>
-      '${suggestionRaison(type, c)} The app can point out the next ones. You '
-      'will decide every time.';
+  String questionTexte(TypePhoto type, Comptage c) => !type.parComptage
+      ? 'After ${c.total} choices, the app is starting to recognize the photos '
+            'you mark for deletion. It can point out the ones that look like '
+            'them. It will sometimes be wrong: you will decide every time.'
+      : '${suggestionRaison(type, c)} The app can point out the next ones. You '
+            'will decide every time.';
   @override
   String get questionOui => 'Yes, point them out';
   @override
@@ -139,6 +144,11 @@ class Anglais extends Textes {
   String suggestionRaison(TypePhoto type, Comptage c) =>
       'You marked ${c.supprimees} of ${c.total} ${this.type(type)} for '
       'deletion.';
+  @override
+  String suggestionRessemblance(Ressemblance r) => r.ecartees == r.total
+      ? 'You marked the ${r.total} photos most like it for deletion.'
+      : 'You marked ${r.ecartees} of the ${r.total} photos most like it for '
+            'deletion.';
   @override
   String get corriger => 'Change';
 
@@ -413,13 +423,44 @@ class Anglais extends Textes {
       n > 0 ? '${nombre(Media.video, n)} to review' : 'None to review';
 
   @override
+  String get suggestions => 'These too?';
+  @override
+  String get suggestionsDetail => 'What the app suggests you mark';
+  @override
+  String get suggestionsAide =>
+      'They look like what you mark for deletion. Nothing is chosen in '
+      'advance.';
+  @override
+  String get ecarter => 'Mark';
+  @override
+  String get ecartee => 'Marked';
+  @override
+  String rechercheEnCours(int vues, int total) =>
+      'Searching: $vues of $total photos looked at. Keep this screen open.';
+  @override
+  String suggestionsNombre(int n, {required bool encore}) => n == 0
+      ? encore
+            ? 'No suggestions yet.'
+            : 'No suggestions. They will come with your next choices.'
+      : n == 1
+      ? '1 suggestion'
+      : '$n suggestions';
+  @override
+  String mettreDansLaListeDu(DateTime d) =>
+      'Put the photo from ${jour(d)} in the list';
+  @override
+  String sortirDeLaListeDu(DateTime d) =>
+      'Take the photo from ${jour(d)} out of the list';
+
+  @override
   String get habitudes => 'Your habits';
   @override
   String get habitudesDetail => 'What the app has learned from your choices';
   @override
   String get habitudesAide =>
-      'The app counts your choices by type of photo, on this phone only. For '
-      'now, it only recognizes screenshots. Marking a photo for deletion puts '
+      'The app learns from your choices, on this phone only. For screenshots, '
+      'it counts them. For other photos, it compares the images with the ones '
+      'you marked for deletion or kept. Marking a photo for deletion puts '
       'it in the list to delete. Choices made in a group of similar photos '
       'don’t count.';
   @override
@@ -441,14 +482,24 @@ class Anglais extends Textes {
   @override
   String get choixVarient => 'Your choices vary, so no suggestions.';
   @override
+  String get pasEncoreSur =>
+      'The app checks its predictions against your choices. It is not sure '
+      'enough yet to point out photos.';
+  @override
+  String get imagesIllisibles => 'Image analysis does not work on this phone.';
+  @override
   String get suggestionsPossibles => 'Suggestions available, if you want them.';
   @override
-  String get suggestionsActives =>
-      'Suggestions on, except for favorites, screenshots less than 30 days old '
-      'and those with a QR code or barcode, such as a ticket.';
+  String suggestionsActives(TypePhoto type) => !type.parComptage
+      ? 'Suggestions on, except for favorites, photos where the app sees a face '
+            'and those with a QR code or barcode. It can miss a small face or '
+            'one seen from the side.'
+      : 'Suggestions on, except for favorites, screenshots less than 30 days old '
+            'and those with a QR code or barcode, such as a ticket.';
   @override
-  String get suggestionsEnPause =>
-      'You are keeping more and more of them: suggestions paused.';
+  String suggestionsEnPause(TypePhoto type) => !type.parComptage
+      ? 'The app is no longer sure enough: suggestions paused.'
+      : 'You are keeping more and more of them: suggestions paused.';
   @override
   String get suggestionsCoupees => 'You turned these suggestions off.';
   @override
@@ -530,9 +581,13 @@ class Anglais extends Textes {
         'It reads the date, dimensions, size, folder and “favorite” mark, as '
             'well as the length of videos.',
         'Photos are analyzed on the phone to bring together those that look '
-            'alike, compare their sharpness and brightness, and spot a QR code or barcode on a screenshot. The app '
-            'remembers whether the screenshot shows a code, never what it '
-            'contains. Videos are not analyzed.',
+            'alike and compare their sharpness and brightness, to recognize '
+            'those that look like the photos you mark for deletion, and to spot a QR code or barcode. The app remembers '
+            'whether a photo shows a code, never what it contains. Videos are '
+            'not analyzed.',
+        'It also checks whether there is a face, so as not to suggest deleting '
+            'that photo. It does not recognize people and does not compare '
+            'faces.',
         'It does not ask for the location saved in your photos.',
       ],
     ),
@@ -540,7 +595,9 @@ class Anglais extends Textes {
       'What it keeps on your phone',
       [
         'Your choices, with the identifier, date and dimensions of each photo '
-            'or video; what it has learned from your habits; the similar '
+            'or video; what it has learned from your habits; for analyzed '
+            'photos, a summary of 64 numbers, too short to see the picture '
+            'again, and whether there is a face; the similar '
             'photos you sorted together; the list of what it moved to the '
             'trash; the videos it could not play; your answer about adding '
             'videos; the language you chose.',
@@ -558,7 +615,9 @@ class Anglais extends Textes {
       'Retention and erasure',
       [
         'Once a photo or video has been gone from the phone for 90 days, its '
-            'choices can no longer identify it. If the app moved it to the '
+            'choices are no longer linked to it: not its identifier, date or '
+            'dimensions. The summary of its image can remain in what the app '
+            'has learned, with the last 1,000 choices at most. If the app moved it to the '
             'trash, allow about five months after that moment. The cleanup '
             'takes place when the app opens. Totals and the approximate time '
             'of deletions remain. With access limited to certain photos, this '

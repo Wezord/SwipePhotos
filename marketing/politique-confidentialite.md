@@ -19,13 +19,15 @@ Si vous avez déjà autorisé l’accès à toutes vos photos, Android donne acc
 
 Elle lit la date, les dimensions, le poids, le dossier et la marque « favori », ainsi que la durée des vidéos.
 
-Les photos sont analysées sur le téléphone pour rapprocher celles qui se ressemblent et repérer un code QR ou un code-barres sur une capture d’écran. L’application retient si la capture montre un code, jamais ce qu’il contient. Les vidéos ne sont pas analysées.
+Les photos sont analysées sur le téléphone pour rapprocher celles qui se ressemblent, reconnaître celles qui ressemblent aux photos que vous écartez, et repérer un code QR ou un code-barres. L’application retient si une photo montre un code, jamais ce qu’il contient. Les vidéos ne sont pas analysées.
+
+Elle regarde aussi s’il y a un visage, pour ne pas vous proposer de supprimer cette photo. Elle ne reconnaît pas les personnes et ne compare pas les visages.
 
 Elle ne demande pas la position enregistrée dans vos photos.
 
 ## Ce qu’elle garde sur votre téléphone
 
-Vos choix, avec l’identifiant, la date et les dimensions de chaque photo ou vidéo ; ce qu’elle a retenu de vos habitudes ; les photos semblables que vous avez triées ensemble ; la liste de ce qu’elle a mis à la corbeille ; les vidéos qu’elle n’a pas pu lire ; votre réponse sur l’ajout des vidéos ; la langue choisie.
+Vos choix, avec l’identifiant, la date et les dimensions de chaque photo ou vidéo ; ce qu’elle a retenu de vos habitudes ; pour les photos analysées, un résumé de 64 nombres, trop court pour revoir l’image, et la présence ou non d’un visage ; les photos semblables que vous avez triées ensemble ; la liste de ce qu’elle a mis à la corbeille ; les vidéos qu’elle n’a pas pu lire ; votre réponse sur l’ajout des vidéos ; la langue choisie.
 
 Des aperçus temporaires, effacés à l’ouverture de l’application et après une suppression définitive.
 
@@ -37,7 +39,7 @@ L’application n’envoie rien, ni à nous ni à d’autres.
 
 ## Durée et effacement
 
-Quand une photo ou une vidéo a disparu du téléphone depuis 90 jours, ses choix ne permettent plus de l’identifier. Si l’application l’a mise à la corbeille, comptez environ cinq mois après ce moment. Le nettoyage se fait à l’ouverture de l’application. Restent des totaux et l’heure approximative des suppressions. Avec un accès limité à certaines photos, ce délai ne court pas.
+Quand une photo ou une vidéo a disparu du téléphone depuis 90 jours, ses choix ne sont plus liés à elle : ni son identifiant, ni sa date, ni ses dimensions. Le résumé de son image peut rester dans ce que l’application a appris, avec les 1 000 derniers choix au plus. Si l’application l’a mise à la corbeille, comptez environ cinq mois après ce moment. Le nettoyage se fait à l’ouverture de l’application. Restent des totaux et l’heure approximative des suppressions. Avec un accès limité à certaines photos, ce délai ne court pas.
 
 « Tout oublier », dans « Vos habitudes », efface ce que l’application a appris. Restent vos choix, les photos semblables que vous avez triées ensemble, la liste de la corbeille, les vidéos impossibles à lire, l’heure approximative des suppressions, votre réponse sur l’ajout des vidéos et la langue choisie.
 

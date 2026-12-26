@@ -5,9 +5,11 @@ import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:swipe_photos/apprentissage.dart';
 import 'package:swipe_photos/carte.dart';
 import 'package:swipe_photos/galerie.dart';
+import 'package:swipe_photos/gouts.dart';
 import 'package:swipe_photos/image_photo.dart';
 import 'package:swipe_photos/langue.dart';
 import 'package:swipe_photos/main.dart';
@@ -15,6 +17,8 @@ import 'package:swipe_photos/memoire.dart';
 import 'package:swipe_photos/semblables.dart';
 import 'package:swipe_photos/tri.dart';
 import 'package:swipe_photos/videos.dart';
+
+import 'gouts_test.dart' show regard;
 
 final maintenant = DateTime(2026, 6, 1);
 
@@ -138,6 +142,16 @@ class FausseGalerie implements Galerie {
     return avecCode.contains(photo.id);
   }
 
+  /// Identifiant -> ce que voient les modèles. Sinon, l'analyse échoue.
+  final regards = <String, Regard>{};
+  final regardees = <String>[];
+
+  @override
+  Future<Regard> regard(Photo photo) async {
+    regardees.add(photo.id);
+    return regards[photo.id] ?? (throw StateError('modèle'));
+  }
+
   /// Identifiant -> image. Sans image, la comparaison échoue.
   final images = <String, Signature>{};
   final signees = <String>[];
@@ -215,7 +229,18 @@ class FausseMemoire implements Memoire {
   bool pleine = false;
   Object? corbeille;
   Object? codes;
+  Object? gouts;
+  Object? regards;
   bool? reponse;
+  @override
+  Future<Object?> lireGouts() async => gouts;
+  @override
+  Future<void> ecrireGouts(Object g) async => gouts = jsonDecode(jsonEncode(g));
+  @override
+  Future<Object?> lireRegards() async => regards;
+  @override
+  Future<void> ecrireRegards(Object r) async =>
+      regards = jsonDecode(jsonEncode(r));
   @override
   Future<bool?> lireReponse() async => reponse;
   @override
@@ -1611,6 +1636,269 @@ void main() {
       expect(tri.comptage(TypePhoto.capture).total, 7);
       tri.changer(tri.liste.first, supprimer: false);
       expect(tri.comptage(TypePhoto.capture).gardees, 1);
+    });
+  });
+
+  group('suggestions par l’image', () {
+    /// Une photo sur quatre montre le sujet que la personne écarte.
+    bool ecartee(String id) => int.parse(id) % 4 == 0;
+
+    Future<void> galerieVariee(int nombre, {void Function()? regler}) async {
+      final r = Random(5);
+      await preparer(
+        nombre,
+        regler: () {
+          for (var i = 0; i < nombre; i++) {
+            galerie.regards['$i'] = regard(i % 4, r);
+          }
+          regler?.call();
+        },
+      );
+      await pumpEventQueue();
+    }
+
+    /// Trie [n] photos selon le goût ; rend les photos suggérées en chemin.
+    Future<Set<String>> trier(int n) async {
+      final suggerees = <String>{};
+      for (var i = 0; i < n && tri.courante != null; i++) {
+        final id = tri.courante!.id;
+        if (tri.suggestion != null) {
+          expect(tri.suggestion, isA<Ressemblance>());
+          suggerees.add(id);
+        }
+        swipe(ecartee(id));
+        await pumpEventQueue();
+      }
+      return suggerees;
+    }
+
+    Future<void> jusquALaQuestion() async {
+      while (tri.question == null) {
+        expect(tri.suggestion, isNull);
+        expect(await trier(1), isEmpty);
+      }
+      expect(tri.question, TypePhoto.autre);
+    }
+
+    test('la question attend les preuves, puis les suggestions sont '
+        'justes', () async {
+      await galerieVariee(400);
+      await jusquALaQuestion();
+      tri.repondre(TypePhoto.autre, Reponse.oui);
+      await pumpEventQueue();
+      final suggerees = await trier(150);
+      expect(suggerees.length, greaterThan(15));
+      expect(suggerees.where((id) => !ecartee(id)), isEmpty);
+      expect(galerie.demandes, isEmpty, reason: 'rien ne part tout seul');
+    });
+
+    test('visage, favori, code, image illisible : jamais suggérés', () async {
+      final r = Random(6);
+      await galerieVariee(
+        400,
+        regler: () {
+          for (var i = 0; i < 400; i += 20) {
+            galerie.regards['$i'] = regard(0, r, visage: true);
+            galerie.avecCode.add('${i + 4}');
+            galerie.regards.remove('${i + 8}');
+          }
+          galerie.contenu = [
+            for (final p in galerie.contenu)
+              int.parse(p.id) % 20 == 12
+                  ? Photo(
+                      id: p.id,
+                      date: p.date,
+                      largeur: p.largeur,
+                      hauteur: p.hauteur,
+                      favori: true,
+                    )
+                  : p,
+          ];
+        },
+      );
+      await jusquALaQuestion();
+      tri.repondre(TypePhoto.autre, Reponse.oui);
+      await pumpEventQueue();
+      final suggerees = await trier(400);
+      expect(suggerees, isNotEmpty);
+      expect({for (final id in suggerees) int.parse(id) % 20}, {16});
+    });
+
+    test('un non arrête aussi l’analyse des images', () async {
+      await galerieVariee(300);
+      await jusquALaQuestion();
+      tri.repondre(TypePhoto.autre, Reponse.non);
+      await pumpEventQueue();
+      galerie.regardees.clear();
+      expect(await trier(60), isEmpty);
+      expect(galerie.regardees, isEmpty);
+    });
+
+    test(
+      'l’analyse prend un peu d’avance, sans lire toute la galerie',
+      () async {
+        await galerieVariee(1500);
+        expect(galerie.regardees.length, lessThan(10), reason: 'le paquet');
+        await jusquALaQuestion();
+        tri.repondre(TypePhoto.autre, Reponse.oui);
+        await pumpEventQueue(times: 2000);
+        final lues = galerie.regardees.length;
+        expect(lues, lessThan(400));
+
+        // À la demande, toute la galerie.
+        tri.chercherPartout(true);
+        while (tri.recherche.vues < tri.recherche.total) {
+          await pumpEventQueue(times: 500);
+        }
+        await pumpEventQueue(times: 5000);
+        final trouvees = tri.suggestionsTrouvees;
+        expect(trouvees.length, greaterThan(200));
+        expect(trouvees.keys.where((p) => !ecartee(p.id)), isEmpty);
+        expect(tri.liste.where((p) => trouvees.containsKey(p)), isEmpty);
+        expect(galerie.regardees.toSet(), hasLength(galerie.regardees.length));
+
+        // Mettre dans la liste n'apprend rien et se défait.
+        final p = trouvees.keys.last;
+        final avant = tri.comptage(TypePhoto.autre).total;
+        final reste = tri.restantes;
+        expect(tri.mettreDansLaListe(p), isTrue);
+        expect(tri.mettreDansLaListe(p), isFalse);
+        expect((tri.aSupprimer(p), tri.restantes), (true, reste - 1));
+        tri.sortirDeLaListe(p);
+        expect((tri.aSupprimer(p), tri.restantes), (false, reste));
+        expect(tri.comptage(TypePhoto.autre).total, avant);
+        tri.mettreDansLaListe(p);
+        tri.annuler();
+        expect((tri.aSupprimer(p), tri.courante!.id), (false, p.id));
+      },
+    );
+
+    test('annuler, changer d’avis et l’ouverture suivante', () async {
+      await galerieVariee(200);
+      await trier(30);
+      expect(tri.comptage(TypePhoto.autre).total, 30);
+      tri.annuler();
+      expect(tri.comptage(TypePhoto.autre).total, 29);
+      final ecartees = tri.comptage(TypePhoto.autre).supprimees;
+      tri.changer(tri.liste.first, supprimer: false);
+      expect(tri.comptage(TypePhoto.autre).supprimees, ecartees - 1);
+      await pumpEventQueue();
+      final deja = {...galerie.regardees};
+      galerie.regardees.clear();
+      final suivant = nouveau();
+      await suivant.demarrer();
+      await pumpEventQueue();
+      expect(suivant.comptage(TypePhoto.autre).total, 29);
+      expect(suivant.comptage(TypePhoto.autre).supprimees, ecartees - 1);
+      expect(deja.intersection(galerie.regardees.toSet()), isEmpty);
+    });
+
+    test('un choix plus rapide que l’analyse est appris ensuite', () async {
+      await preparer(30);
+      final r = Random(5);
+      for (var i = 0; i < 30; i++) {
+        galerie.regards['$i'] = regard(i % 4, r);
+      }
+      tri = nouveau();
+      await tri.demarrer();
+      final a = swipe(true);
+      swipe(false);
+      tri.changer(
+        galerie.contenu.firstWhere((p) => p.id == a),
+        supprimer: false,
+      );
+      await pumpEventQueue();
+      final c = tri.comptage(TypePhoto.autre);
+      expect((c.gardees, c.supprimees), (2, 0));
+    });
+
+    test('« Tout oublier » efface goûts et résumés du téléphone', () async {
+      await galerieVariee(200);
+      await trier(30);
+      tri.toutOublier();
+      await pumpEventQueue();
+      expect(tri.comptage(TypePhoto.autre).total, 0);
+      expect(jsonEncode(memoire.gouts), isNot(contains('|')));
+      // Seules les photos à l'écran sont regardées de nouveau.
+      expect((memoire.regards! as Map).length, lessThan(10));
+    });
+
+    test('90 jours après, plus rien ne relie un goût à sa photo', () async {
+      await galerieVariee(200);
+      await trier(30);
+      await pumpEventQueue();
+      final triees = {...ids(tri.liste), ...ids(tri.gardees)};
+      galerie.contenu = [
+        for (final p in galerie.contenu)
+          if (!triees.contains(p.id)) p,
+      ];
+      await (tri = nouveau()).demarrer();
+      await pumpEventQueue();
+      final plusTard = Tri(
+        galerie,
+        memoire,
+        hasard: Random(1),
+        horloge: () => maintenant.add(Tri.conservation),
+      );
+      await plusTard.demarrer();
+      await pumpEventQueue();
+      expect(plusTard.comptage(TypePhoto.autre).total, 30);
+      expect(jsonEncode(memoire.gouts), isNot(contains('|')));
+    });
+
+    test(
+      'sans modèle d’image, le tri marche et l’application le dit',
+      () async {
+        await preparer(60);
+        await pumpEventQueue();
+        for (var i = 0; i < 20; i++) {
+          swipe(true);
+          await pumpEventQueue();
+        }
+        expect(tri.imagesIllisibles, isTrue);
+        expect(tri.question, isNull);
+        expect(tri.liste, hasLength(20));
+      },
+    );
+
+    testWidgets('l’écran des suggestions : rien de coché, puis la liste', (
+      t,
+    ) async {
+      telephone(t);
+      await t.runAsync(() async {
+        await galerieVariee(300);
+        await jusquALaQuestion();
+      });
+      await t.pumpWidget(application(tri));
+      await images(t);
+      await t.tap(find.byTooltip('Vos photos'));
+      await images(t);
+      expect(
+        find.text('Celles-ci aussi ?'),
+        findsNothing,
+        reason: 'pas de oui',
+      );
+      tri.repondre(TypePhoto.autre, Reponse.oui);
+      await images(t);
+      final avant = tri.liste.length;
+      await t.tap(find.text('Celles-ci aussi ?'));
+      await images(t);
+      await images(t);
+      expect(tri.liste, hasLength(avant), reason: 'rien n’est coché');
+      expect(find.textContaining('qui lui ressemblent le plus'), findsWidgets);
+      expect(t.takeException(), isNull);
+      await t.tap(find.text('Écarter').first);
+      await images(t);
+      expect(tri.liste, hasLength(avant + 1));
+      await t.tap(find.text('Écartée'));
+      await images(t);
+      expect(tri.liste, hasLength(avant));
+      await t.tap(find.text('Écarter').first);
+      await images(t);
+      await t.tap(find.text('Vérifier'));
+      await images(t);
+      expect(find.textContaining('à supprimer'), findsWidgets);
+      expect(galerie.demandes, isEmpty);
     });
   });
 

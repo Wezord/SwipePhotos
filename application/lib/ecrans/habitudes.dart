@@ -23,8 +23,7 @@ class EcranHabitudes extends StatelessWidget {
             Text(t.habitudes, style: Theme.of(context).textTheme.headlineLarge),
             const SizedBox(height: 10),
             Text(t.habitudesAide),
-            for (final type in TypePhoto.values)
-              if (type.suggerable) _type(context, type),
+            for (final type in TypePhoto.values) _type(context, type),
             const Divider(height: 48),
             Align(
               alignment: Alignment.centerLeft,
@@ -65,6 +64,7 @@ class EcranHabitudes extends StatelessWidget {
     final t = Textes.de(context);
     final c = tri.comptage(type);
     final etat = tri.etatType(type);
+    final minimum = Apprentissage.choixAvant(type);
     return Padding(
       padding: const EdgeInsets.only(top: 24),
       child: Column(
@@ -86,13 +86,17 @@ class EcranHabitudes extends StatelessWidget {
           ),
           Text(c.total == 0 ? t.aucunChoix : t.choixFaits(c)),
           Text(switch (etat) {
-            EtatType.apprend when c.total < Apprentissage.choixMinimum =>
-              t.encoreDesChoix(Apprentissage.choixMinimum - c.total),
-            EtatType.apprend => t.choixVarient,
-            EtatType.aDemander => t.suggestionsPossibles,
-            EtatType.actif => t.suggestionsActives,
-            EtatType.enPause => t.suggestionsEnPause,
             EtatType.coupe => t.suggestionsCoupees,
+            _ when !type.parComptage && tri.imagesIllisibles =>
+              t.imagesIllisibles,
+            EtatType.apprend when c.total < minimum => t.encoreDesChoix(
+              minimum - c.total,
+            ),
+            EtatType.apprend =>
+              type.parComptage ? t.choixVarient : t.pasEncoreSur,
+            EtatType.aDemander => t.suggestionsPossibles,
+            EtatType.actif => t.suggestionsActives(type),
+            EtatType.enPause => t.suggestionsEnPause(type),
           }, style: Theme.of(context).textTheme.bodySmall),
           if (c.total > 0)
             TextButton(

@@ -17,13 +17,15 @@ If you have already allowed access to all your photos, Android grants access to 
 
 It reads the date, dimensions, size, folder and “favorite” mark, as well as the length of videos.
 
-Photos are analyzed on the phone to bring together those that look alike and to spot a QR code or barcode on a screenshot. The app remembers whether the screenshot shows a code, never what it contains. Videos are not analyzed.
+Photos are analyzed on the phone to bring together those that look alike, to recognize those that look like the photos you mark for deletion, and to spot a QR code or barcode. The app remembers whether a photo shows a code, never what it contains. Videos are not analyzed.
+
+It also checks whether there is a face, so as not to suggest deleting that photo. It does not recognize people and does not compare faces.
 
 It does not ask for the location saved in your photos.
 
 ## What it keeps on your phone
 
-Your choices, with the identifier, date and dimensions of each photo or video; what it has learned from your habits; the similar photos you sorted together; the list of what it moved to the trash; the videos it could not play; your answer about adding videos; the language you chose.
+Your choices, with the identifier, date and dimensions of each photo or video; what it has learned from your habits; for analyzed photos, a summary of 64 numbers, too short to see the picture again, and whether there is a face; the similar photos you sorted together; the list of what it moved to the trash; the videos it could not play; your answer about adding videos; the language you chose.
 
 Temporary previews, erased when the app opens and after a permanent deletion.
 
@@ -35,7 +37,7 @@ The app sends nothing, neither to us nor to anyone else.
 
 ## Retention and erasure
 
-Once a photo or video has been gone from the phone for 90 days, its choices can no longer identify it. If the app moved it to the trash, allow about five months after that moment. The cleanup takes place when the app opens. Totals and the approximate time of deletions remain. With access limited to certain photos, this period does not run.
+Once a photo or video has been gone from the phone for 90 days, its choices are no longer linked to it: not its identifier, date or dimensions. The summary of its image can remain in what the app has learned, with the last 1,000 choices at most. If the app moved it to the trash, allow about five months after that moment. The cleanup takes place when the app opens. Totals and the approximate time of deletions remain. With access limited to certain photos, this period does not run.
 
 “Forget everything”, in “Your habits”, erases what the app has learned. What remains: your choices, the similar photos you sorted together, the trash list, the videos that can’t be played, the approximate time of deletions, your answer about adding videos and the language you chose.
 

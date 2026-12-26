@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Garde les choix entre deux ouvertures (empreinte de la photo -> à supprimer)
@@ -19,6 +21,14 @@ abstract class Memoire {
   /// Captures déjà analysées -> montre un code. Peut se perdre sans danger.
   Future<Object?> lireCodes();
   Future<void> ecrireCodes(Object codes);
+
+  /// Ce que les images ont appris des choix.
+  Future<Object?> lireGouts();
+  Future<void> ecrireGouts(Object gouts);
+
+  /// Photos déjà regardées -> leur résumé. Peut se perdre sans danger.
+  Future<Object?> lireRegards();
+  Future<void> ecrireRegards(Object regards);
 
   /// La réponse à « Ajouter vos vidéos ? ». Nulle si la question est à poser.
   Future<bool?> lireReponse();
@@ -84,6 +94,43 @@ class MemoireTelephone implements Memoire {
   @override
   Future<void> ecrireCodes(Object codes) =>
       _prefs.setString(_cleCodes, jsonEncode(codes));
+
+  // Dans des fichiers : les réglages du téléphone sont réécrits en entier à
+  // chaque choix, et ceci peut peser plus d'un mégaoctet.
+  Future<File> _fichier(String nom) async =>
+      File('${(await getApplicationSupportDirectory()).path}/$_prefixe$nom');
+
+  Future<Object?> _lireFichier(String nom) async {
+    final fichier = await _fichier(nom);
+    if (!await fichier.exists()) return null;
+    try {
+      return jsonDecode(await fichier.readAsString());
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// Le nouveau fichier ne remplace l'ancien qu'une fois complet.
+  Future<void> _ecrireFichier(String nom, Object contenu) async {
+    final fichier = await _fichier(nom);
+    final brouillon = File('${fichier.path}.tmp');
+    await brouillon.writeAsString(jsonEncode(contenu), flush: true);
+    await brouillon.rename(fichier.path);
+  }
+
+  @override
+  Future<Object?> lireGouts() => _lireFichier('gouts_v1.json');
+
+  @override
+  Future<void> ecrireGouts(Object gouts) =>
+      _ecrireFichier('gouts_v1.json', gouts);
+
+  @override
+  Future<Object?> lireRegards() => _lireFichier('regards_v1.json');
+
+  @override
+  Future<void> ecrireRegards(Object regards) =>
+      _ecrireFichier('regards_v1.json', regards);
 
   @override
   Future<bool?> lireReponse() => _prefs.getBool(_cleReponse);

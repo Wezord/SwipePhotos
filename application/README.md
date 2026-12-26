@@ -8,6 +8,9 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 |---|---|
 | `lib/tri.dart` | Tout l'état : paquet en cours, liste d'attente, annulation, suppression |
 | `lib/apprentissage.dart` | Suggestions : comptages, question, ordre du paquet. Dart pur, ne supprime rien |
+| `lib/gouts.dart` | Ressemblance avec les photos écartées : apprend à chaque choix, ne se prononce qu'après avoir fait ses preuves. Dart pur |
+| `lib/vision.dart` | Modèles d'image, sur un autre fil : résumé de 64 nombres et présence d'un visage |
+| `assets/ia/` | Les modèles, livrés avec l'application ; origine et licences dans `assets/CREDITS.md` |
 | `lib/codes.dart` | Repère codes QR et codes-barres sur une image. Dans le doute, répond oui |
 | `lib/semblables.dart` | Photos semblables : comparaison, groupe, avis (la plus nette, la meilleure), règle de la dernière copie |
 | `lib/galerie.dart` | Seul accès à la galerie du téléphone (`photo_manager`) |
@@ -21,13 +24,14 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 | `lib/symbole.dart` | La photo dans la corbeille, la coche et la croix |
 | `lib/image_photo.dart` | Image d'une photo et plein écran |
 | `lib/case_photo.dart` | Case d'une grille, et « a-t-on tout vu ? » |
-| `lib/ecrans/` | Accueil, tri, relecture et bilan, corbeille, vos photos ou vidéos, habitudes, groupe, ajout des vidéos, confidentialité, langue |
+| `lib/ecrans/` | Accueil, tri, suggestions de toute la galerie, relecture et bilan, corbeille, vos photos ou vidéos, habitudes, groupe, ajout des vidéos, confidentialité, langue |
 | `lib/langue.dart` | Langue choisie, gardée sur le téléphone ; sans choix, celle du téléphone |
 | `lib/langues/` | Tous les textes, une classe par langue. **Ajouter une langue** : copier `anglais.dart`, la traduire, la nommer dans `langues` (`textes.dart`). Aucune phrase dans les écrans ; les textes sur la suppression gardent exactement le même sens |
 | `test/tri_test.dart` | Sûreté de la suppression et parcours, avec une fausse galerie |
 | `test/videos_test.dart` | Ordre, ajout, refus et protections des vidéos |
 | `test/lecteur_test.dart` | Lecteur : vidéo abîmée, attente de 20 secondes, choix, application quittée |
 | `test/apprentissage_test.dart` | Règles des suggestions |
+| `test/gouts_test.dart`, `test/vision_test.dart` | Apprentissage par l'image, et les vrais modèles sur les photos de la maquette |
 | `test/confidentialite_test.dart` | Autorisations, Internet et sauvegarde dans le manifeste |
 
 ## Règles de sûreté
@@ -41,8 +45,8 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 7. Chaque demande est notée avant d'être faite. Après une fermeture brutale, le démarrage compare avec le téléphone.
 8. Une photo revenue de la corbeille est gardée. Une photo introuvable reste suivie 60 jours.
 9. Si l'enregistrement échoue (téléphone plein), l'application prévient, ne supprime rien et garde les choix en cours : la mémoire n'est lue qu'à l'ouverture.
-10. Une capture n'est suggérée qu'après une analyse sans code QR ni code-barres. Analyse en attente ou ratée : pas de suggestion. Un billet sans code n'est pas reconnu.
-11. Une capture semblable à une autre n'est jamais suggérée seule : elle se juge avec son groupe, où rien n'est coché. Les photos s'y trient une par une comme les autres ; rien n'est enregistré avant le dernier choix.
+10. Une photo n'est suggérée qu'après une analyse sans code QR ni code-barres. Analyse en attente ou ratée : pas de suggestion. Un billet sans code n'est pas reconnu.
+11. Une photo semblable à une autre n'est jamais suggérée seule : elle se juge avec son groupe, où rien n'est coché. Les photos s'y trient une par une comme les autres ; rien n'est enregistré avant le dernier choix.
 12. Si la photo gardée d'un groupe a disparu avant la suppression, une autre est épargnée. Seul un geste sur la photo elle-même, ou « Supprimer les N », peut vider un groupe. La suppression définitive suit la même règle, sauf confirmation à part. Avec plus de 60 photos au même moment, pas de suggestion.
 13. Chaque lot de 500 est relu juste avant sa demande.
 14. Les aperçus gardés par l'application sont effacés à l'ouverture et après une suppression définitive.
@@ -51,6 +55,8 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 17. Une vidéo que le lecteur n'a pas pu lire est signalée dans la relecture et dans la corbeille.
 18. « Écarté » se dit d'une photo mise dans la liste ; « supprimé », seulement quand le téléphone l'a confirmé.
 19. Avant la première suppression réussie de photos, puis de vidéos, l'application prévient qu'un service comme Google Photos peut supprimer aussi sa copie.
+20. Hors captures, une photo n'est suggérée que si l'apprentissage a fait ses preuves sur les choix passés, si la personne a dit oui, et si au moins 5 des 8 photos triées les plus ressemblantes ont été écartées. Jamais un favori, ni une photo où l'un des deux modèles voit un visage. Photo pas encore regardée, ou modèle en panne : pas de suggestion.
+21. L'écran « Celles-ci aussi ? » (`suggestions.dart`) ne coche rien. Ses choix vont dans la liste à vérifier et n'apprennent rien.
 
 ## Lancer
 
@@ -70,7 +76,7 @@ Fichier pour Google Play : `../securite/envoyer-sur-google-play.md`. Augmenter l
 
 ## Pas encore là
 
-Tri d'un mois choisi, détection des visages (une capture avec un visage peut donc être suggérée), iPhone. Seules les captures d'écran sont reconnues.
+Tri d'un mois choisi, iPhone. Les captures d'écran restent suggérées par comptage : une capture avec un visage peut donc l'être.
 
 ## Essayé sur un émulateur Android 16
 
@@ -82,6 +88,7 @@ Vidéos : accord accordé en silence si les photos le sont déjà, accès partie
 
 - Temps d'ouverture avec beaucoup de vidéos lourdes : au plus deux secondes d'attente pour les poids manquants, après leur lecture d'un coup.
 - Lecture de vraies vidéos : 4K, HDR, longues, avec le son.
+- **Modèles d'image : jamais essayés sur Android, ni compilés pour lui.** Vérifier qu'ils s'ouvrent (sinon « Vos habitudes » dit que l'analyse ne fonctionne pas), le temps par photo, la batterie et le poids de l'APK.
 - Android 11 à 15, accès partiel, grande galerie réelle.
 - Noms des dossiers de captures selon les marques.
 - Effet sur Google Photos quand la sauvegarde est active : l'émulateur n'a pas de compte Google.

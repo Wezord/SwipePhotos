@@ -1,7 +1,7 @@
 name: swipe_photos
 description: Trier les photos du téléphone d'un geste pour libérer de la place.
 publish_to: none
-version: 0.3.7+5005
+version: 0.3.8+5006
 
 environment:
   sdk: ^3.9.0
@@ -9,7 +9,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_litert: ^4.5.0
   material_ui: ^1.14.0
+  path_provider: ^2.1.7
   photo_manager: ^3.12.0
   shared_preferences: ^2.5.0
   video_player: ^2.14.1
@@ -24,6 +26,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/ia/
     - polices/OFL.txt
   fonts:
     - family: Schibsted Grotesk
