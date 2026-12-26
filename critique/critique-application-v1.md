@@ -387,3 +387,25 @@ français, naturels ; seul « What the app owes to others » sonne traduit, écr
 « Third-party software and models ». APK : pas d'accès à Internet, non débogable.
 
 Pas vérifié : carte SD, vrai téléphone, conseils du tutoriel à l'écran.
+
+## Version 0.3.12 : fusion et test fermé approuvés
+
+Contrôle des différences `a4bafbb..767da63`, le 26 décembre 2026, sur l'émulateur (version x86_64). Les deux points qui bloquaient la 0.3.11 sont réglés.
+
+| Essai | Résultat |
+|---|---|
+| Tests du projet et analyse du code | 235 réussis, aucun défaut signalé |
+| Mes contrôles de sûreté (`verifications/surete_application_v0312.dart`) | tous réussis |
+| Déplacer 500 photos de deux dossiers vers un seul | environ 15 secondes de déplacement, compteur visible, aucune alerte d'Android |
+| Fermer l'application de force pendant un déplacement de 374 photos | arrêt à 154 photos déplacées, 220 restées dans leur dossier, chaque photo présente une seule fois |
+| Rouvrir puis reprendre | l'application propose exactement les 220 restantes, et les déplace |
+| Galerie après les retours | 608 photos dans leur dossier de départ, mêmes noms, dates et poids |
+| Politique de confidentialité, français et anglais | les parties qui décrivent l'application sont identiques à l'écran « Confidentialité », rangement et conseils compris |
+
+Au départ, l'index d'Android comptait 609 lignes : l'une d'elles, `Screenshot_T097.jpg` dans `Gros`, ne correspondait à aucun fichier (dossier vide). Android l'a retirée pendant l'essai. La vraie photo est toujours là.
+
+**Défaut mineur, sans blocage.** Après la fermeture forcée, les 154 photos déjà déplacées gardent leur note « à déplacer ». Elles ne sont plus proposées tant qu'elles restent dans le dossier. Si la personne les en sort plus tard, l'application proposera de les y remettre, toujours avec confirmation. Il suffit d'oublier, à l'ouverture, les notes des photos déjà arrivées.
+
+**Pas essayé :** un vrai téléphone, l'APK arm64 (contrôlé, pas lancé), le bouton « Réessayer » à l'écran (seulement lu dans le code) et la fermeture par Android de l'écran pendant sa fenêtre de confirmation.
+
+**À faire avant d'envoyer aux testeurs :** l'essai sur un vrai téléphone, la version signée par le porteur du projet (l'APK livré porte la clé de test), et les champs entre crochets de la politique : nom, date, contact, délai.
