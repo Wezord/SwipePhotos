@@ -130,3 +130,22 @@ Contrôle du 26 décembre 2026 : commit `19f1242` comparé à `5800d6d`, avec l'
 - La compilation télécharge LiteRT depuis Google sans vérifier son empreinte. Avant une distribution, comparer `libLiteRt.so` à celle du fichier officiel.
 - Un résumé ne permet pas de revoir la photo, mais peut trahir son genre de sujet à qui accède aux données privées de l'application.
 - Un choix de plus de 90 jours garde le résumé de l'image sans lien avec la photo. La politique le dit.
+
+## 10. Version 0.3.11 : rangement, arrêt de l'IA, licences
+
+Contrôle du 26 décembre 2026 : commit `a4bafbb` et l'APK livré. **Fusion approuvée. Envoi sur Google Play pas encore** : corriger d'abord les trois points ci-dessous, puis recompiler. Les 232 tests passent. Aucun essai sur téléphone ni émulateur pendant ce contrôle ; le comportement d'Android est lu dans son code (versions 11 et 14).
+
+**Défauts confirmés dans le code, à corriger avant l'envoi**
+1. **Traces des photos disparues (moyen)** : `rangement_v1.json` garde leur identifiant, leur date et leurs dimensions. Le tri ne se fait qu'en ouvrant « Ranger », et le fichier n'est réécrit qu'au choix suivant. La politique promet un effacement après 90 jours, à l'ouverture de l'application. Signalé par Marketing.
+2. **Photos de WhatsApp (moyen, sans perte)** : « Ranger » les propose, mais Android interdit de sortir un fichier de `Android/media/<application>/`. Elles resteraient toujours dans la liste. Ne pas proposer les photos dont le dossier commence par `Android/`.
+3. **Politique web en retard** : `marketing/politique-confidentialite.md` et sa version anglaise ne parlent ni du rangement, ni des conseils, ni du résultat de l'essai de l'IA. L'écran de l'application les cite. Les deux doivent être égaux avant publication.
+
+**Risque supposé (moyen), à mesurer**
+- Le module `photo_manager` déplace jusqu'à 500 photos d'un coup sur le fil principal. L'écran peut se figer et Android proposer de fermer l'application. Une coupure en route ne perdrait rien : chaque photo est soit à l'ancienne place, soit à la nouvelle. Essayer avec 500 photos.
+
+**Points contrôlés et bons**
+- **Déplacement** : rien ne bouge sans la fenêtre d'Android. Android renomme une photo si son nom existe déjà dans le dossier ; il n'écrase rien. Il refuse de changer de carte mémoire. L'application relit ensuite la place de chaque photo avant de la dire déplacée.
+- **Nom de dossier** : `/`, `..` et les signes interdits sont refusés. On reste dans `Pictures/`.
+- **Arrêt de l'IA** (`essai_ia.dart`) : après un arrêt, une ouverture sans les modèles ; après deux de suite, plus d'essai jusqu'à un changement de modèles. En cas de doute, pas de suggestion. Android peut aussi fermer l'application pendant l'essai : les suggestions par l'image seraient alors coupées à tort, sans autre effet.
+- **Licences** : l'avis de LiteRT affiché est identique à celui de Google, et les modèles sont cités. Le manque relevé en section 9 est réglé.
+- **APK** : autorisations inchangées, sans Internet, non débogable, sans sauvegarde automatique. Modèles identiques au dépôt, `libLiteRt.so` identique à celle de Google. Bibliothèques inchangées depuis la section 9. Seul échec de `verifier_apk.sh` : la clé de test, attendue.
