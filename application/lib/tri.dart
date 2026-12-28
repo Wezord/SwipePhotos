@@ -192,8 +192,13 @@ class Tri extends ChangeNotifier {
 
   void _tirerDepart() {
     if (!departAuHasard) return;
-    final photos = _photos.values.where(_aVoir).toList();
-    if (photos.isEmpty) return;
+    // Un mois d'abord : sinon, les jours de mille photos reviendraient toujours.
+    final mois = <(int, int), List<Photo>>{};
+    for (final p in _photos.values.where(_aVoir)) {
+      (mois[(p.date.year, p.date.month)] ??= []).add(p);
+    }
+    if (mois.isEmpty) return;
+    final photos = mois.values.elementAt(_hasard.nextInt(mois.length));
     _depart = photos[_hasard.nextInt(photos.length)].date;
   }
 
