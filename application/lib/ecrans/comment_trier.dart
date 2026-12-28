@@ -73,6 +73,8 @@ class EcranCommentTrier extends StatelessWidget {
           for (final (icone, (titre, texte)) in [
             (const Icone(Dessin.annuler), t.aideAnnuler),
             (const Icone(Dessin.passer), t.aidePasser),
+            (const Icone(Dessin.melanger), t.aideMelanger),
+            (const Icone(Dessin.periode), t.aidePeriode),
             (const Icone(Dessin.vosPhotos), t.aideSemblables),
             (const Icon(Icons.play_arrow), t.aideVideos),
             (const Icone(Dessin.dossier), t.aideRanger),

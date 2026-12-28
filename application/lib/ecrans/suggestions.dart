@@ -72,6 +72,8 @@ class _EcranSuggestionsState extends State<EcranSuggestions> {
                   Text(t.suggestions, style: textes.headlineLarge),
                   const SizedBox(height: 10),
                   Text(t.suggestionsAide),
+                  if (tri.periode case final p?)
+                    Text(t.suggestionsPeriode(t.nomPeriode(p))),
                   const SizedBox(height: 10),
                   Text(
                     t.suggestionsNombre(montrees.length, encore: encore),

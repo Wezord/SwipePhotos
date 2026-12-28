@@ -17,7 +17,11 @@ Future<void> main() async {
   // téléphone une fois l'application publiée.
   if (kReleaseMode) debugPrint = (_, {wrapWidth}) {};
   WidgetsFlutterBinding.ensureInitialized();
-  final photos = Tri(GalerieTelephone(), MemoireTelephone());
+  final photos = Tri(
+    GalerieTelephone(),
+    MemoireTelephone(),
+    departAuHasard: true,
+  );
   final videos = Tri(
     GalerieTelephone(Media.video),
     MemoireTelephone('videos_'),

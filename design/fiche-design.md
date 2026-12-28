@@ -162,6 +162,17 @@ Demande du porteur du projet : simple, rapide, et toutes les options. Trois morc
 | Ranger dans un dossier | Dans « Vos photos ». Vous choisissez un dossier, puis la photo y va à droite et reste ici à gauche. |
 | Supprimer | Vous relisez la liste, puis vous confirmez. La place se libère quand la corbeille est vidée. |
 
+## 5 sexies. L'ordre et la période
+
+Sous la photo, à côté de « Passer », deux boutons de texte, pour les photos seulement :
+
+- **« Mélanger »** fait passer les photos dans le désordre. Le même bouton dit ensuite « Par date » et revient à l'ordre, autour de la photo affichée. Des photos prises à moins de deux minutes d'écart se suivent encore.
+- **« Période »** ouvre la liste des années, puis des mois, avec le nombre de photos à trier. Le bouton porte ensuite le nom de la période, « Août 2025 » : la personne voit toujours qu'elle ne trie pas toute sa galerie.
+
+Une période finie ne dit jamais « Tout est trié » seul : elle annonce ce qui reste ailleurs. Sans rien choisir, chaque ouverture commence à un moment au hasard, puis remonte le temps. Ordre et période s'oublient à la fermeture : rien de nouveau n'est gardé sur le téléphone.
+
+Les deux boutons disparaissent dès qu'une photo d'un groupe a été glissée, car ses choix ne sont pas encore enregistrés.
+
 ## 6. Règles pour le développement
 
 - **Seuil du geste :** 95 px, ou un mouvement rapide d'au moins 36 px. En dessous, la photo revient. À régler sur de vrais téléphones.

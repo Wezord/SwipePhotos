@@ -5,6 +5,7 @@ import '../galerie.dart';
 import '../gouts.dart';
 import '../rangement.dart';
 import '../semblables.dart';
+import '../tri.dart' show Periode;
 import 'textes.dart';
 
 class Anglais extends Textes {
@@ -152,6 +153,15 @@ class Anglais extends Textes {
   @override
   (String, String) get aidePasser =>
       ('Skip', 'Not sure? The photo will come back at the end.');
+  @override
+  (String, String) get aideMelanger => (
+    'Shuffle',
+    'Your photos come up in random order. Those taken one after another stay '
+        'close together. “By date” restores the order.',
+  );
+  @override
+  (String, String) get aidePeriode =>
+      ('Dates', 'To sort a single year or month.');
   @override
   (String, String) get aideSemblables => (
     'Similar photos',
@@ -333,6 +343,10 @@ class Anglais extends Textes {
   @override
   String get passer => 'Skip';
   @override
+  String get melanger => 'Shuffle';
+  @override
+  String get parDate => 'By date';
+  @override
   String get rienSansConfirmation => 'Nothing is deleted until you confirm.';
   @override
   String listeEnCours(Media m, int n, int octets) =>
@@ -348,6 +362,37 @@ class Anglais extends Textes {
       : 'No ${_un(m)} is waiting for your decision.';
   @override
   String get verifierEtSupprimer => 'Review and delete';
+
+  @override
+  String get periode => 'Dates';
+  @override
+  String nomPeriode(Periode p) => switch (p.mois) {
+    final m? => '${_mois[m - 1]} ${p.annee}',
+    null => '${p.annee}',
+  };
+  @override
+  String get periodeTitre => 'Which dates do you want to sort?';
+  @override
+  String get periodeAide =>
+      'Only photos from these dates will come up. The choices you already made '
+      'do not change.';
+  @override
+  String get touteLaGalerie => 'Whole gallery';
+  @override
+  String touteLAnnee(int annee) => 'All of $annee';
+  @override
+  String resteATrier(int n) => '${nombre(Media.photo, n)} to sort';
+  @override
+  String periodeTriee(String periode) => '$periode: all sorted';
+  @override
+  String resteAilleurs(int n) =>
+      '${nombre(Media.photo, n)} left to sort in the rest of your gallery.';
+  @override
+  String get autrePeriode => 'Choose other dates';
+  @override
+  String get trierToute => 'Sort the whole gallery';
+  @override
+  String suggestionsPeriode(String periode) => 'Dates chosen: $periode.';
 
   @override
   String questionTitre(TypePhoto type) => type.parComptage

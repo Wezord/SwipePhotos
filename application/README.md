@@ -18,6 +18,7 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 | `android/…/MainActivity.kt` | Deux lectures directes (poids des vidéos, date d'effacement de la corbeille), et le déplacement vers un dossier : une demande d'Android pour toute la liste, puis 20 photos à la fois hors du fil de l'écran |
 | `android/…/res/drawable/icone_*.xml` | Icône de lancement, en couleur et monochrome, d'après `design/google-play/icone.svg` |
 | `android/…/SansMesures.kt` | Cache au lecteur de vidéos le service de mesures d'Android |
+| `lib/ecrans/periode.dart` | Ne trier qu'une année ou un mois. L'ordre et la période sont dans `lib/tri.dart`, et ne sont pas gardés à la fermeture |
 | `lib/videos.dart` | Ajout des vidéos : quand le proposer, réponse retenue, second `Tri` à part |
 | `lib/rangement.dart` | Ranger dans un dossier, à côté du tri : choix par dossier, déplacement après la confirmation d'Android |
 | `lib/conseils.dart` | Quatre phrases montrées une seule fois pendant le tri, à la place de la barre du bas |
@@ -31,6 +32,7 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 | `lib/langue.dart` | Langue choisie, gardée sur le téléphone ; sans choix, celle du téléphone |
 | `lib/langues/` | Tous les textes, une classe par langue. **Ajouter une langue** : copier `anglais.dart`, la traduire, la nommer dans `langues` (`textes.dart`). Aucune phrase dans les écrans ; les textes sur la suppression gardent exactement le même sens |
 | `test/tri_test.dart` | Sûreté de la suppression et parcours, avec une fausse galerie |
+| `test/ordre_test.dart` | Départ au hasard, ordre mélangé, période |
 | `test/videos_test.dart` | Ordre, ajout, refus et protections des vidéos |
 | `test/lecteur_test.dart` | Lecteur : vidéo abîmée, attente de 20 secondes, choix, application quittée |
 | `test/apprentissage_test.dart` | Règles des suggestions |
@@ -62,6 +64,7 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 21. L'écran « Celles-ci aussi ? » (`suggestions.dart`) ne coche rien. Ses choix vont dans la liste à vérifier et n'apprennent rien.
 22. « Ranger » ne supprime rien et ne compte pas dans les habitudes. Rien ne change de dossier avant la confirmation d'Android ; ensuite, seules les photos relues dans le bon dossier sont dites déplacées. Android n'accepte des images que sous `DCIM` et `Pictures`.
 23. L'essai du geste n'utilise que des dessins : ni galerie, ni habitudes, ni compteurs. « Comment trier » ne cite que des options qui existent.
+24. L'ordre et la période ne changent que ce qui passe à l'écran, pour les photos seulement. La liste à vérifier, la corbeille et « Ranger » portent toujours sur toute la galerie. Un groupe semblable reste entier, même mélangé ou à cheval sur deux mois.
 
 ## Lancer
 
@@ -81,7 +84,7 @@ Fichier pour Google Play : `../securite/envoyer-sur-google-play.md`. Augmenter l
 
 ## Pas encore là
 
-Tri d'un mois choisi, iPhone. Les captures d'écran restent suggérées par comptage : une capture avec un visage peut donc l'être.
+iPhone. Les captures d'écran restent suggérées par comptage : une capture avec un visage peut donc l'être.
 
 ## Essayé sur un émulateur Android 16
 

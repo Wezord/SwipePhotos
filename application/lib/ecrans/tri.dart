@@ -17,6 +17,7 @@ import 'accueil.dart';
 import 'groupe.dart';
 import 'habitudes.dart';
 import 'mes_photos.dart';
+import 'periode.dart';
 import 'ranger.dart';
 import 'relecture.dart';
 import 'videos.dart';
@@ -176,6 +177,11 @@ class _EcranTriState extends State<EcranTri> {
     tri.passer();
   }
 
+  void _melanger() {
+    _avancer();
+    tri.melangees ? tri.remettreParDate() : tri.melanger();
+  }
+
   void _annuler() {
     _avancer();
     if (tri.groupe != null && _choixGroupe.isNotEmpty) {
@@ -279,7 +285,13 @@ class _EcranTriState extends State<EcranTri> {
     _suivreGroupe(groupe);
     final photo = groupe == null ? tri.courante : _photoDuGroupe(groupe);
     final liste = tri.liste;
-    if (photo == null) return _fini(liste.length);
+    if (photo == null) {
+      final ailleurs = tri.aTrierEnTout;
+      return switch (_nomPeriode) {
+        final p? when ailleurs > 0 => _periodeFinie(liste.length, p, ailleurs),
+        _ => _fini(liste.length),
+      };
+    }
     // Cet écran ne défile pas : au-delà, le texte chasserait la photo.
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: (MediaQuery.sizeOf(context).height / 500).clamp(1.3, 2),
@@ -492,6 +504,21 @@ class _EcranTriState extends State<EcranTri> {
                     ),
                   if (tri.peutPasser)
                     TextButton(onPressed: _passer, child: Text(t.passer)),
+                  // Un groupe commencé se termine d'abord : ses choix ne sont
+                  // pas encore enregistrés.
+                  if (tri.media == Media.photo &&
+                      _choixGroupe.isEmpty &&
+                      (groupe == null || !serre)) ...[
+                    if (tri.peutPasser)
+                      TextButton(
+                        onPressed: _melanger,
+                        child: Text(tri.melangees ? t.parDate : t.melanger),
+                      ),
+                    TextButton(
+                      onPressed: () => ouvrirPeriode(context, tri),
+                      child: Text(_nomPeriode ?? t.periode),
+                    ),
+                  ],
                   if (tri.partiel)
                     TextButton(
                       onPressed: tri.choisirPhotos,
@@ -610,6 +637,44 @@ class _EcranTriState extends State<EcranTri> {
               ],
             ),
     ),
+  );
+
+  /// « Août 2025 », ou nul si toute la galerie est à trier.
+  String? get _nomPeriode => switch (tri.periode) {
+    null => null,
+    final p => majuscule(t.nomPeriode(p)),
+  };
+
+  /// La période choisie est triée, mais pas le reste de la galerie.
+  Widget _periodeFinie(int nombre, String periode, int ailleurs) => PageMessage(
+    titre: t.periodeTriee(periode),
+    textes: [
+      if (nombre > 0) t.triFiniTexte(tri.media, nombre),
+      t.resteAilleurs(ailleurs),
+    ],
+    actions: [
+      if (nombre > 0)
+        FilledButton(onPressed: _relire, child: Text(t.verifierEtSupprimer)),
+      FilledButton(
+        style: nombre > 0
+            ? FilledButton.styleFrom(
+                backgroundColor: Theme.of(
+                  context,
+                ).colorScheme.surfaceContainerHighest,
+                foregroundColor: Theme.of(context).colorScheme.onSurface,
+              )
+            : null,
+        onPressed: () => ouvrirPeriode(context, tri),
+        child: Text(t.autrePeriode),
+      ),
+      TextButton(
+        onPressed: () => tri.choisirPeriode(null),
+        child: Text(t.trierToute),
+      ),
+      TextButton(onPressed: _mesPhotos, child: Text(t.vos(tri.media))),
+      if (tri.peutAnnuler)
+        TextButton(onPressed: _annuler, child: Text(t.annulerDernier)),
+    ],
   );
 
   Widget _fini(int nombre) => PageMessage(

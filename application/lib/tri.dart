@@ -46,6 +46,9 @@ class Bilan {
   final bool memoireEnPanne;
 }
 
+/// Une année entière, ou un seul de ses mois.
+typedef Periode = ({int annee, int? mois});
+
 /// Une photo du paquet et la raison de sa place.
 typedef Place = ({Photo photo, Source source});
 
@@ -55,6 +58,7 @@ class Tri extends ChangeNotifier {
   Tri(
     this.galerie,
     this.memoire, {
+    this.departAuHasard = false,
     Random? hasard,
     DateTime Function()? horloge,
   }) : _hasard = hasard ?? Random(),
@@ -62,6 +66,10 @@ class Tri extends ChangeNotifier {
 
   final Galerie galerie;
   final Memoire memoire;
+
+  /// À chaque ouverture, commencer à un moment au hasard de la galerie plutôt
+  /// que par les photos les plus récentes.
+  final bool departAuHasard;
   final Random _hasard;
   final DateTime Function() _horloge;
 
@@ -77,7 +85,7 @@ class Tri extends ChangeNotifier {
   /// Les prochaines photos, déjà ordonnées.
   final _paquet = <Place>[];
 
-  /// Les autres photos à voir, de la plus récente à la plus ancienne.
+  /// Les autres photos à voir dans la période choisie, dans l'ordre de passage.
   var _reste = <Photo>[];
 
   /// Identifiants des photos passées, qui reviennent après toutes les autres.
@@ -127,11 +135,124 @@ class Tri extends ChangeNotifier {
 
   Media get media => galerie.media;
 
-  /// L'ordre de passage : photos de la plus récente à la plus ancienne, vidéos
-  /// de la plus lourde à la plus légère.
+  // L'ordre et la période. Rien n'en est gardé à la fermeture.
+
+  /// Le tri commence ici et remonte le temps ; les photos plus récentes viennent
+  /// après les plus anciennes. Nul : de la plus récente à la plus ancienne.
+  DateTime? _depart;
+
+  /// La place de chaque photo en ordre mélangé. Nul : par date.
+  Map<String, int>? _melange;
+  bool get melangees => _melange != null;
+
+  /// La seule période à trier, ou nul pour toute la galerie.
+  Periode? get periode => _periode;
+  Periode? _periode;
+
+  bool _dansLaPeriode(Photo p) => switch (_periode) {
+    null => true,
+    (:final annee, :final mois) =>
+      p.date.year == annee && (mois == null || p.date.month == mois),
+  };
+
+  /// Combien de photos restent à trier par année, puis par mois, des plus
+  /// récents aux plus anciens. Vide pour les vidéos.
+  Map<int, Map<int, int>> get aTrierParMois {
+    final annees = <int, Map<int, int>>{};
+    for (final p in _ordre) {
+      if (!_aVoir(p)) continue;
+      (annees[p.date.year] ??= {}).update(
+        p.date.month,
+        (n) => n + 1,
+        ifAbsent: () => 1,
+      );
+    }
+    return annees;
+  }
+
+  /// Toutes les photos encore à trier, même hors de la période.
+  int get aTrierEnTout => _photos.values.where(_aVoir).length;
+
+  Future<void> melanger() => _reprendre(_tirerMelange);
+
+  /// Revient à l'ordre des dates, autour de la photo affichée.
+  Future<void> remettreParDate() => _reprendre(() {
+    _melange = null;
+    _depart = courante?.date ?? _depart;
+  });
+
+  Future<void> choisirPeriode(Periode? periode) async {
+    if (periode == _periode) return;
+    await _reprendre(() {
+      _periode = periode;
+      _depart = null;
+      if (periode == null) _tirerDepart();
+    });
+  }
+
+  void _tirerDepart() {
+    if (!departAuHasard) return;
+    final photos = _photos.values.where(_aVoir).toList();
+    if (photos.isEmpty) return;
+    _depart = photos[_hasard.nextInt(photos.length)].date;
+  }
+
+  /// Mélange des moments, pas des photos : celles prises à la suite se suivent
+  /// encore, qu'elles forment un groupe ou non.
+  void _tirerMelange() {
+    final moments = <List<Photo>>[];
+    for (final p in _ordre) {
+      final dernier = moments.lastOrNull;
+      if (dernier == null ||
+          // Des milliers de photos à la même date se mélangent quand même.
+          dernier.length >= voisinesMax ||
+          dernier.last.date.difference(p.date) > ecartMaximal) {
+        moments.add([p]);
+      } else {
+        dernier.add(p);
+      }
+    }
+    moments.shuffle(_hasard);
+    _melange = {for (final (i, p) in moments.expand((m) => m).indexed) p.id: i};
+  }
+
+  /// Change l'ordre ou la période. Les choix et « Annuler » restent.
+  Future<void> _reprendre(void Function() regler) async {
+    if (occupe || media == Media.video || etat != Etat.pret) return;
+    occupe = true;
+    try {
+      regler();
+      _paquet.clear();
+      _reclasser(_photos.values.where(_aVoir));
+      _completer();
+      await _preparerLaPremiere();
+      _groupeDe = null;
+    } finally {
+      occupe = false;
+      notifyListeners();
+    }
+    _peser(_paquet.map((p) => p.photo));
+  }
+
+  /// Remplit [_reste] avec celles des [photos] qui sont dans la période.
+  void _reclasser(Iterable<Photo> photos) =>
+      _reste = photos.where(_dansLaPeriode).toList()..sort(_ordrePassage);
+
+  /// Photos dans l'ordre choisi, vidéos de la plus lourde à la plus légère.
   int _ordrePassage(Photo a, Photo b) {
     final date = b.date.compareTo(a.date);
-    if (media == Media.photo) return date;
+    if (media == Media.photo) {
+      if (_melange case final places?) {
+        final fin = places.length;
+        final place = (places[a.id] ?? fin).compareTo(places[b.id] ?? fin);
+        if (place != 0) return place;
+      } else if (_depart case final depart?) {
+        final apres = a.date.isAfter(depart);
+        if (apres != b.date.isAfter(depart)) return apres ? 1 : -1;
+      }
+      // À la même date, toujours le même ordre.
+      return date != 0 ? date : (_rangs[a.id] ?? 0) - (_rangs[b.id] ?? 0);
+    }
     final poids = (_poids[b.id] ?? 0).compareTo(_poids[a.id] ?? 0);
     return poids == 0 ? date : poids;
   }
@@ -141,7 +262,7 @@ class Tri extends ChangeNotifier {
       etat == Etat.pret &&
       (_corbeille.isNotEmpty ||
           octetsLiberes > 0 ||
-          _choix.isNotEmpty && courante == null);
+          _choix.isNotEmpty && courante == null && aTrierEnTout == 0);
 
   Photo? get courante => _paquet.firstOrNull?.photo;
   Photo? get suivante => _paquet.length > 1 ? _paquet[1].photo : null;
@@ -240,8 +361,7 @@ class Tri extends ChangeNotifier {
   void _apresHabitudes() {
     // La photo affichée ne change pas ; les suivantes sont réordonnées.
     if (_paquet.length > 1) {
-      _reste = [..._reste, for (final p in _paquet.skip(1)) p.photo]
-        ..sort(_ordrePassage);
+      _reclasser([..._reste, for (final p in _paquet.skip(1)) p.photo]);
       _paquet.length = 1;
     }
     _completer();
@@ -260,20 +380,27 @@ class Tri extends ChangeNotifier {
 
   /// Prépare le paquet suivant quand il ne reste qu'une photo d'avance.
   ///
-  /// Le tri avance mois par mois : récentes, hasard et suggestions viennent
-  /// toutes du mois en cours.
+  /// Par date, le tri avance mois par mois : récentes, hasard et suggestions
+  /// viennent toutes du mois en cours. En ordre mélangé, des [_fenetreMelange]
+  /// prochaines.
   void _completer() {
     _groupeDe = null;
     if (_paquet.length > 1 || _reste.isEmpty) return;
     if (media == Media.video) return _completerVideos();
-    final premiere = _reste.where((p) => !_passees.contains(p.id)).firstOrNull;
+    final nouvelles = _reste.where((p) => !_passees.contains(p.id));
+    final premiere = nouvelles.firstOrNull;
     final candidates = {
-      for (final p in _reste)
-        if (premiere == null ||
-            !_passees.contains(p.id) &&
-                p.date.year == premiere.date.year &&
-                p.date.month == premiere.date.month)
-          p.id: p,
+      for (final p
+          in premiere == null
+              ? _reste
+              : melangees
+              ? nouvelles.take(_fenetreMelange)
+              : nouvelles.where(
+                  (p) =>
+                      p.date.year == premiere.date.year &&
+                      p.date.month == premiere.date.month,
+                ))
+        p.id: p,
     };
     _noterMoments();
     final places = _habitudes
@@ -300,6 +427,9 @@ class Tri extends ChangeNotifier {
     if (_paquet.length < 2) _completer();
     unawaited(_analyser());
   }
+
+  /// Environ un mois de photos.
+  static const _fenetreMelange = 120;
 
   /// Les plus lourdes d'abord, sans hasard ni suggestion. Celles que l'on a
   /// passées reviennent à la fin.
@@ -587,7 +717,7 @@ class Tri extends ChangeNotifier {
   /// Toute la galerie est regardée, au lieu de prendre un peu d'avance.
   bool _partout = false;
 
-  /// Cherche des photos à suggérer, des plus récentes aux plus anciennes.
+  /// Cherche des photos à suggérer, dans l'ordre de passage.
   /// Rien tant que l'apprentissage n'a pas fait ses preuves.
   Future<void> Function()? _aChercher() {
     if (media != Media.photo ||
@@ -708,7 +838,7 @@ class Tri extends ChangeNotifier {
     _choix.remove(photo.id);
     _habitudes.annuler(photo.empreinte);
     _historique.removeWhere((l) => l.any((p) => p.photo.id == photo.id));
-    _reste = [..._reste, photo]..sort(_ordrePassage);
+    _reclasser([..._reste, photo]);
     _completer();
     _groupeDe = null;
     _enregistrer();
@@ -1245,13 +1375,13 @@ class Tri extends ChangeNotifier {
         }
       });
       await _lireCorbeille(corbeille);
+      final premiereLecture = !_memoireLue;
       _memoireLue = true;
       _oublierDejaRangees();
       _oublierDisparues();
-      _reste = [
-        for (final p in photos)
-          if (_aVoir(p)) p,
-      ];
+      if (premiereLecture) _tirerDepart();
+      if (melangees) _tirerMelange();
+      _reclasser(photos.where(_aVoir));
       if (media == Media.video) {
         await _peserLesVideos(photos);
       }
@@ -1426,7 +1556,17 @@ class Tri extends ChangeNotifier {
   }
 
   /// Faux s'il ne reste rien d'autre à montrer en attendant.
-  bool get peutPasser => restantes > (groupe?.length ?? 1) && !occupe;
+  bool get peutPasser {
+    if (occupe) return false;
+    // Un groupe peut déborder de la période choisie.
+    final affichees = {
+      for (final p in groupe ?? [?courante]) p.id,
+    };
+    return _paquet
+        .map((p) => p.photo)
+        .followedBy(_reste)
+        .any((p) => !affichees.contains(p.id));
+  }
 
   /// La photo, ou le groupe entier, revient à la fin. Ne compte pas comme un
   /// choix.
@@ -1434,11 +1574,8 @@ class Tri extends ChangeNotifier {
     if (!peutPasser) return;
     final places = _placesDe(groupe ?? [courante!]);
     _retirer(places);
-    for (final place in places) {
-      _passees.add(place.photo.id);
-      _reste.add(place.photo);
-    }
-    _reste.sort(_ordrePassage);
+    _passees.addAll([for (final place in places) place.photo.id]);
+    _reclasser([..._reste, for (final place in places) place.photo]);
     _historique.add(places);
     _completer();
     notifyListeners();

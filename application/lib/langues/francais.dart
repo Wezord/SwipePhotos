@@ -5,6 +5,7 @@ import '../galerie.dart';
 import '../gouts.dart';
 import '../rangement.dart';
 import '../semblables.dart';
+import '../tri.dart' show Periode;
 import 'textes.dart';
 
 class Francais extends Textes {
@@ -160,6 +161,15 @@ class Francais extends Textes {
   @override
   (String, String) get aidePasser =>
       ('Passer', 'Vous hésitez ? La photo reviendra à la fin.');
+  @override
+  (String, String) get aideMelanger => (
+    'Mélanger',
+    'Vos photos passent dans le désordre. Celles prises à la suite restent '
+        'proches. « Par date » remet l’ordre.',
+  );
+  @override
+  (String, String) get aidePeriode =>
+      ('Période', 'Pour ne trier qu’une année ou qu’un mois.');
   @override
   (String, String) get aideSemblables => (
     'Photos semblables',
@@ -353,6 +363,10 @@ class Francais extends Textes {
   @override
   String get passer => 'Passer';
   @override
+  String get melanger => 'Mélanger';
+  @override
+  String get parDate => 'Par date';
+  @override
   String get rienSansConfirmation =>
       'Rien n’est supprimé tant que vous n’avez pas confirmé.';
   @override
@@ -369,6 +383,37 @@ class Francais extends Textes {
       : 'Aucune ${_un(m)} n’attend votre avis.';
   @override
   String get verifierEtSupprimer => 'Vérifier et supprimer';
+
+  @override
+  String get periode => 'Période';
+  @override
+  String nomPeriode(Periode p) => switch (p.mois) {
+    final m? => '${_mois[m - 1]} ${p.annee}',
+    null => '${p.annee}',
+  };
+  @override
+  String get periodeTitre => 'Quelle période trier ?';
+  @override
+  String get periodeAide =>
+      'Seules les photos de cette période passeront. Vos choix déjà faits ne '
+      'changent pas.';
+  @override
+  String get touteLaGalerie => 'Toute la galerie';
+  @override
+  String touteLAnnee(int annee) => 'Toute l’année $annee';
+  @override
+  String resteATrier(int n) => '${nombre(Media.photo, n)} à trier';
+  @override
+  String periodeTriee(String periode) => '$periode : tout est trié';
+  @override
+  String resteAilleurs(int n) =>
+      '${nombre(Media.photo, n)} à trier dans le reste de votre galerie.';
+  @override
+  String get autrePeriode => 'Choisir une autre période';
+  @override
+  String get trierToute => 'Trier toute la galerie';
+  @override
+  String suggestionsPeriode(String periode) => 'Période choisie : $periode.';
 
   @override
   String questionTitre(TypePhoto type) => type.parComptage

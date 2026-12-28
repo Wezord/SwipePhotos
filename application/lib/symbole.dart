@@ -238,6 +238,8 @@ enum Dessin {
   dossier,
   nouveau,
   agrandir,
+  melanger,
+  periode,
 }
 
 /// Prend la taille et la couleur du bouton qui la porte, comme [Icon].
@@ -354,6 +356,36 @@ class _Icone extends CustomPainter {
         ligne(const [Offset(10, 20), Offset(4, 20), Offset(4, 14)]);
         ligne(const [Offset(20, 4), Offset(14, 10)]);
         ligne(const [Offset(4, 20), Offset(10, 14)]);
+      case Dessin.melanger:
+        ligne(const [
+          Offset(3, 7),
+          Offset(7, 7),
+          Offset(15, 17),
+          Offset(20, 17),
+        ]);
+        ligne(const [Offset(17, 13.8), Offset(20.4, 17), Offset(17, 20.2)]);
+        ligne(const [Offset(3, 17), Offset(7, 17), Offset(8.6, 15)]);
+        ligne(const [Offset(13.4, 9), Offset(15, 7), Offset(20, 7)]);
+        ligne(const [Offset(17, 3.8), Offset(20.4, 7), Offset(17, 10.2)]);
+      case Dessin.periode:
+        canvas
+          ..drawRRect(
+            RRect.fromLTRBAndCorners(
+              3,
+              5,
+              21,
+              9.6,
+              topLeft: _rond,
+              topRight: _rond,
+            ),
+            plein,
+          )
+          ..drawRRect(
+            RRect.fromLTRBR(4.2, 6.2, 19.8, 19.8, _rond),
+            _trait(couleur, 2.4),
+          );
+        ligne(const [Offset(8, 3.4), Offset(8, 6)]);
+        ligne(const [Offset(16, 3.4), Offset(16, 6)]);
     }
   }
 

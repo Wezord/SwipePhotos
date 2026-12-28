@@ -7,6 +7,7 @@ import '../galerie.dart';
 import '../gouts.dart';
 import '../rangement.dart';
 import '../semblables.dart';
+import '../tri.dart' show Periode;
 import 'anglais.dart';
 import 'francais.dart';
 
@@ -91,6 +92,8 @@ abstract class Textes {
   /// Le nom de l'option, puis une phrase ou deux.
   (String, String) get aideAnnuler;
   (String, String) get aidePasser;
+  (String, String) get aideMelanger;
+  (String, String) get aidePeriode;
   (String, String) get aideSemblables;
   (String, String) get aideVideos;
   (String, String) get aideRanger;
@@ -158,12 +161,32 @@ abstract class Textes {
   String encoreAVoir(int n);
   String mediaDu(Media m, DateTime d);
   String get passer;
+  String get melanger;
+
+  /// Le retour à l'ordre des dates, sur le même bouton.
+  String get parDate;
   String get rienSansConfirmation;
   String listeEnCours(Media m, int n, int octets);
   String get verifier;
   String triFini(Media m);
   String triFiniTexte(Media m, int aConfirmer);
   String get verifierEtSupprimer;
+
+  // La période à trier.
+  String get periode;
+
+  /// « août 2025 » ou « 2025 ».
+  String nomPeriode(Periode p);
+  String get periodeTitre;
+  String get periodeAide;
+  String get touteLaGalerie;
+  String touteLAnnee(int annee);
+  String resteATrier(int n);
+  String periodeTriee(String periode);
+  String resteAilleurs(int n);
+  String get autrePeriode;
+  String get trierToute;
+  String suggestionsPeriode(String periode);
 
   // Suggestions.
   String questionTitre(TypePhoto type);
