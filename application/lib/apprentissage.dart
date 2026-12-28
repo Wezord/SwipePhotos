@@ -251,7 +251,7 @@ class Apprentissage {
 
   /// Avant ce nombre de choix, rien ne peut être suggéré.
   static int choixAvant(TypePhoto type) =>
-      type.parComptage ? choixMinimum : Gouts.debut;
+      type.parComptage ? choixMinimum : Gouts.choixMinimum;
 
   Reponse reponse(TypePhoto type) => _reponses[type] ?? Reponse.aucune;
 
@@ -266,7 +266,9 @@ class Apprentissage {
         (Reponse.aucune, null) => EtatType.apprend,
         (Reponse.aucune, _) => EtatType.aDemander,
         (_, null) =>
-          gouts.total < Gouts.debut ? EtatType.apprend : EtatType.enPause,
+          gouts.total < Gouts.choixMinimum
+              ? EtatType.apprend
+              : EtatType.enPause,
         _ => EtatType.actif,
       };
     }

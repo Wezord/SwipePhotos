@@ -189,8 +189,8 @@ class Francais extends Textes {
   @override
   String get iaApprend =>
       'À chaque photo écartée ou gardée, elle retient ce que vous écartez '
-      'd’habitude. Il lui faut au moins 8 captures d’écran '
-      'ou 20 autres photos triées.';
+      'd’habitude. Il lui faut au moins 8 captures d’écran, '
+      'ou 30 autres photos et souvent plus, pour être assez sûre.';
   @override
   String get iaSignale =>
       'Elle vous demande si elle peut vous aider. Si oui, elle signale des '

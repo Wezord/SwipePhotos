@@ -179,8 +179,8 @@ class Anglais extends Textes {
   @override
   String get iaApprend =>
       'Each time you keep a photo or mark it for deletion, it learns what you '
-      'usually delete. It needs at least 8 screenshots or 20 other '
-      'photos sorted.';
+      'usually delete. It needs at least 8 screenshots, or 30 other '
+      'photos and often more, to be sure enough.';
   @override
   String get iaSignale =>
       'It asks if it can help. If you say yes, it points out photos with '

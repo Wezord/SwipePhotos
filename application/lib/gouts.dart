@@ -85,6 +85,9 @@ class Gouts {
   /// dépassé, au moins [_justesse] ont été écartées, marge d'erreur comprise.
   static const _fenetre = 40;
   static const _preuvesMin = 10;
+
+  /// Avant, rien ne peut être suggéré : il faut apprendre, puis faire ses preuves.
+  static const choixMinimum = debut + _preuvesMin;
   static const _justesse = .7;
   static const _seuils = [.5, .55, .6, .65, .7, .75, .8, .85, .9, .95];
 
