@@ -2,19 +2,25 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 // Photos semblables : prises presque en même temps et montrant la même chose.
-// Seuils réglés sur les séries de la maquette : à revoir sur de vraies galeries.
+// Réglages mesurés par ingenieur/simulation/mesure_semblables.dart.
 
 /// Écart maximal entre deux photos d'un même groupe.
 const ecartMaximal = Duration(minutes: 2);
 
 const _n = 32;
 
+/// Côté de la grille fine, où se vérifient les détails.
+const _f = 64;
+
 /// Résumé d'une image, calculé sur le téléphone et jamais enregistré.
 class Signature {
-  Signature._(this._gris, this._teinte, this.nettete, this.brule);
+  Signature._(this._gris, this._fin, this._teinte, this.nettete, this.brule);
 
   /// [_n] x [_n] niveaux de gris.
   final Uint8List _gris;
+
+  /// [_f] x [_f] niveaux de gris.
+  final Uint8List _fin;
 
   /// Part de rouge, de vert et de bleu, insensible à la luminosité.
   final List<double> _teinte;
@@ -70,18 +76,200 @@ class Signature {
     final total = math.max(1, r + v + b);
     return Signature._(
       Uint8List.fromList([for (final s in sommes) s.round()]),
+      _grille(gris, largeur, hauteur),
       [3 * r / total, 3 * v / total, 3 * b / total],
       details / (largeur * hauteur),
       blancs / (largeur * hauteur),
     );
   }
 
+  /// Moyennes de l'image sur [_f] x [_f] cases. Une image très allongée relit
+  /// les mêmes pixels au lieu de laisser des cases vides.
+  static Uint8List _grille(Float64List gris, int largeur, int hauteur) {
+    final grille = Uint8List(_f * _f);
+    for (var y = 0; y < _f; y++) {
+      final y0 = y * hauteur ~/ _f;
+      final y1 = math.max(y0 + 1, (y + 1) * hauteur ~/ _f);
+      for (var x = 0; x < _f; x++) {
+        final x0 = x * largeur ~/ _f;
+        final x1 = math.max(x0 + 1, (x + 1) * largeur ~/ _f);
+        var somme = 0.0;
+        for (var j = y0; j < y1; j++) {
+          for (var i = j * largeur + x0; i < j * largeur + x1; i++) {
+            somme += gris[i];
+          }
+        }
+        grille[y * _f + x] = (somme / ((x1 - x0) * (y1 - y0))).round();
+      }
+    }
+    return grille;
+  }
+
+  /// Vrai si les deux photos montrent la même vue, détails compris. Sert à les
+  /// proposer ensemble : dans le doute, non.
+  ///
+  /// Deux paysages différents ont souvent la même répartition de clair et de
+  /// sombre, ciel en haut et sol en bas : [ressembleA] ne les distingue pas.
+  bool memeVue(Signature autre) =>
+      _teinteProche(autre, .1) && _retrouve(autre) && autre._retrouve(this);
+
+  /// Côté d'un carreau de la grille fine.
+  static const _c = 8;
+
+  /// Déplacement cherché autour du cadrage commun, en cases.
+  static const _jeu = 3;
+
+  /// Il faut assez de carreaux avec du détail pour conclure.
+  static const _carreauxMin = 12;
+
+  static const _zooms = [.84, .92, 1.0, 1.09, 1.19];
+
+  /// Aligne les images, puis cherche chaque carreau détaillé de celle-ci au même
+  /// endroit de [autre]. Plus de la moitié doit s'y trouver.
+  bool _retrouve(Signature autre) {
+    final cadrage = _aligner(autre);
+    if (cadrage == null) return false;
+    final (zoom, dx, dy) = cadrage;
+    int place(int i, int decalage) =>
+        (((i + .5) / _f - .5) * zoom * _f + _f / 2 - .5 + 2 * decalage).round();
+    final xs = [for (var i = 0; i < _f; i++) place(i, dx)];
+    final ys = [for (var i = 0; i < _f; i++) place(i, dy)];
+    final a = Float64List(_c * _c), b = Float64List(_c * _c);
+    var utiles = 0, retrouves = 0;
+    for (final (cx, cy) in _carreaux) {
+      if (xs[cx] < 0 ||
+          ys[cy] < 0 ||
+          xs[cx + _c - 1] >= _f ||
+          ys[cy + _c - 1] >= _f) {
+        continue; // hors de l'autre image
+      }
+      utiles++;
+      for (var y = 0; y < _c; y++) {
+        for (var x = 0; x < _c; x++) {
+          a[y * _c + x] = _fin[(cy + y) * _f + cx + x].toDouble();
+        }
+      }
+      if (_present(a, b, autre._fin, xs, ys, cx, cy)) retrouves++;
+    }
+    return utiles >= _carreauxMin && retrouves > .55 * utiles;
+  }
+
+  static bool _present(
+    Float64List a,
+    Float64List b,
+    Uint8List fin,
+    List<int> xs,
+    List<int> ys,
+    int cx,
+    int cy,
+  ) {
+    for (var v = -_jeu; v <= _jeu; v++) {
+      if (ys[cy] + v < 0 || ys[cy + _c - 1] + v >= _f) continue;
+      for (var u = -_jeu; u <= _jeu; u++) {
+        if (xs[cx] + u < 0 || xs[cx + _c - 1] + u >= _f) continue;
+        for (var y = 0; y < _c; y++) {
+          final ligne = (ys[cy + y] + v) * _f + u;
+          for (var x = 0; x < _c; x++) {
+            b[y * _c + x] = fin[ligne + xs[cx + x]].toDouble();
+          }
+        }
+        if (_correlation(a, b, _c * _c) > .8) return true;
+      }
+    }
+    return false;
+  }
+
+  /// Coins des carreaux qui ont du détail dans les deux sens. Un ciel uni ou un
+  /// horizon droit se retrouvent partout : ils ne prouvent rien.
+  late final List<(int, int)> _carreaux = [
+    for (var cy = 0; cy < _f; cy += _c)
+      for (var cx = 0; cx < _f; cx += _c)
+        if (_varie(cx, cy, 1, 0) && _varie(cx, cy, 0, 1)) (cx, cy),
+  ];
+
+  bool _varie(int cx, int cy, int dx, int dy) {
+    var somme = 0;
+    for (var y = cy; y < cy + _c - dy; y++) {
+      for (var x = cx; x < cx + _c - dx; x++) {
+        final d = _fin[y * _f + x] - _fin[(y + dy) * _f + x + dx];
+        somme += d * d;
+      }
+    }
+    return somme > 4 * _c * (_c - 1);
+  }
+
+  /// Zoom et déplacement (en cases de [_n]) qui superposent le mieux les deux
+  /// images, ou nul si aucun ne convient.
+  (double, int, int)? _aligner(Signature autre) {
+    final a = _relief, b = autre._relief;
+    (double, int, int)? trouve;
+    var meilleur = .4;
+    final xs = Int32List(_n), ys = Int32List(_n);
+    for (final zoom in _zooms) {
+      for (var dy = -4; dy <= 4; dy++) {
+        for (var dx = -4; dx <= 4; dx++) {
+          for (var i = 0; i < _n; i++) {
+            final p = ((i + .5) / _n - .5) * zoom * _n + _n / 2 - .5;
+            xs[i] = (p + dx).round();
+            ys[i] = (p + dy).round();
+          }
+          var ab = 0, aa = 0, bb = 0;
+          for (var y = 0; y < _n; y++) {
+            if (ys[y] < 0 || ys[y] >= _n) continue;
+            // Un point sur deux, en quinconce : assez pour aligner.
+            for (var x = y & 1; x < _n; x += 2) {
+              if (xs[x] < 0 || xs[x] >= _n) continue;
+              final p = a[y * _n + x], q = b[ys[y] * _n + xs[x]];
+              ab += p * q;
+              aa += p * p;
+              bb += q * q;
+            }
+          }
+          if (ab <= 0) continue;
+          final s = ab / math.sqrt(aa.toDouble() * bb);
+          if (s > meilleur) {
+            meilleur = s;
+            trouve = (zoom, dx, dy);
+          }
+        }
+      }
+    }
+    return trouve;
+  }
+
+  /// [_gris] sans les grandes zones claires ou sombres : l'écart de chaque case
+  /// à la moyenne des cases voisines.
+  late final Int16List _relief = () {
+    const r = 4;
+    final relief = Int16List(_n * _n);
+    for (var y = 0; y < _n; y++) {
+      for (var x = 0; x < _n; x++) {
+        var somme = 0, n = 0;
+        for (var j = math.max(0, y - r); j <= math.min(_n - 1, y + r); j++) {
+          for (var i = math.max(0, x - r); i <= math.min(_n - 1, x + r); i++) {
+            somme += _gris[j * _n + i];
+            n++;
+          }
+        }
+        relief[y * _n + x] = _gris[y * _n + x] - (somme / n).round();
+      }
+    }
+    return relief;
+  }();
+
+  bool _teinteProche(Signature autre, double ecart) {
+    for (var i = 0; i < 3; i++) {
+      if ((_teinte[i] - autre._teinte[i]).abs() > ecart) return false;
+    }
+    return true;
+  }
+
+  /// Une ressemblance d'ensemble, plus large que [memeVue] : dans le doute, oui.
+  /// Sert à ne pas suggérer seule une photo qui a peut-être une jumelle.
+  ///
   /// [strict] pour les captures : deux conversations se ressemblent de loin.
   bool ressembleA(Signature autre, {bool strict = false}) {
-    for (var i = 0; i < 3; i++) {
-      final ecart = (_teinte[i] - autre._teinte[i]).abs();
-      if (ecart > (strict ? .05 : .1)) return false;
-    }
+    if (!_teinteProche(autre, strict ? .05 : .1)) return false;
     if (strict) {
       final a = Float64List.fromList([for (final g in _gris) g.toDouble()]);
       final b = Float64List.fromList([
@@ -112,7 +300,7 @@ class Signature {
   /// Pour chaque zoom, puis chaque décalage de -2 à 2 : où lire chaque case.
   /// Une valeur hors de l'image est à ignorer.
   static final List<List<List<int>>> _cadrages = [
-    for (final zoom in const [.84, .92, 1.0, 1.09, 1.19])
+    for (final zoom in _zooms)
       [
         for (var decalage = -2; decalage <= 2; decalage++)
           [

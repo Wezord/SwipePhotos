@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:swipe_photos/semblables.dart';
@@ -39,6 +41,7 @@ Signature scene(
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test('la même scène un peu déplacée, zoomée ou éclaircie', () {
     for (var g = 0; g < 20; g++) {
       final a = scene(g);
@@ -47,6 +50,72 @@ void main() {
       expect(a.ressembleA(scene(g, lumiere: .8)), isTrue, reason: '$g');
       expect(a.ressembleA(scene(g, teinte: [1.2, 1, .8])), isFalse);
     }
+  });
+
+  /// Une photo de la maquette, ou la bande allant de [de] à [a] de sa largeur.
+  Future<Signature> photo(String nom, [double de = 0, double a = 1]) async {
+    final octets = File('../design/maquette/img/$nom.jpg').readAsBytesSync();
+    final image = (await (await ui.instantiateImageCodec(
+      octets,
+    )).getNextFrame()).image;
+    final rgba = (await image.toByteData())!.buffer.asUint8List();
+    final debut = (de * image.width).round();
+    final l = (a * image.width).round() - debut;
+    return Signature.depuisRgba(
+      l,
+      image.height,
+      Uint8List.fromList([
+        for (var y = 0; y < image.height; y++)
+          ...rgba.sublist(
+            (y * image.width + debut) * 4,
+            (y * image.width + debut + l) * 4,
+          ),
+      ]),
+    );
+  }
+
+  test('la même vue : les séries sont retrouvées, même floues', () async {
+    for (final serie in ['s1', 's2']) {
+      final s = [for (final x in 'abc'.split('')) await photo('$serie-$x')];
+      for (final a in s) {
+        for (final b in s) {
+          expect(a.memeVue(b), isTrue, reason: serie);
+        }
+      }
+    }
+  });
+
+  test(
+    'deux paysages, ou deux côtés d’un paysage, ne sont pas groupés',
+    () async {
+      final noms = [
+        'montagne',
+        'lac',
+        'riviere',
+        'barque',
+        'couchant',
+        'v-neige-2',
+      ];
+      final entiers = [for (final n in noms) await photo(n)];
+      for (var a = 0; a < noms.length; a++) {
+        for (var b = 0; b < a; b++) {
+          expect(
+            entiers[a].memeVue(entiers[b]),
+            isFalse,
+            reason: '${noms[a]} ${noms[b]}',
+          );
+        }
+        final gauche = await photo(noms[a], 0, .55);
+        final droite = await photo(noms[a], .45, 1);
+        expect(gauche.memeVue(droite), isFalse, reason: noms[a]);
+        expect(gauche.memeVue(gauche), isTrue, reason: noms[a]);
+      }
+    },
+  );
+
+  test('une image très allongée se compare sans erreur', () {
+    final bande = Signature.depuisRgba(512, 40, Uint8List(512 * 40 * 4));
+    expect(bande.memeVue(bande), isFalse, reason: 'unie');
   });
 
   test('une image unie ne ressemble à rien', () {

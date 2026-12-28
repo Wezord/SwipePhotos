@@ -143,6 +143,30 @@ Le détecteur dit seulement s'il y a un visage. Il ne reconnaît personne.
 - **Dans un groupe de photos semblables, la mesure actuelle convient.** Avec la marge de l'application (1,2 fois plus de détails), elle conseille la nette dans 98,6 % des paires et jamais la floue.
 - **Limites :** RealBlur montre surtout du flou de bougé, de nuit. COCO contient aussi quelques vraies photos floues, donc une partie des « erreurs » n'en sont pas. À reprendre avec un modèle qui reconnaît le sujet, si l'essai de la ressemblance visuelle en apporte un.
 
+### Photos semblables : comparer les détails, pas seulement les masses
+
+Retour du 26 décembre sur un vrai téléphone : des paysages de montagne différents étaient réunis comme « semblables ». Jusqu'à la version 0.3.12, la règle ne comparait que la répartition du clair et du sombre, en 16 x 16 cases. Avec le ciel en haut et le sol en bas, deux vues différentes suffisaient.
+
+Depuis la 0.3.13, les images sont superposées sans leurs grandes masses claires et sombres, puis découpées en 64 carreaux. Plus de 55 % des carreaux détaillés doivent se retrouver au même endroit, dans les deux sens. Un ciel uni ou un horizon droit ne compte pas.
+
+Mesure avec le code de l'application (`simulation/paires_semblables.py`, puis `mesure_semblables.dart`), réglages choisis sur une moitié des photos, résultats sur l'autre :
+
+| Paires de l'autre moitié | Réunies, 0.3.12 | Réunies, 0.3.13 |
+|---|---|---|
+| **À ne pas réunir** : deux vues d'un même paysage, un tiers en commun ou moins (544) | 93 | 1 |
+| Deux photos de montagne (496) | 8 | 0 |
+| Deux photos de mer, de neige, de champ ou de lac (11 656) | 144 | 0 |
+| Deux photos au hasard (8 000) | 33 | 0 |
+| **À réunir** : rafales réelles, RealBlur (1 063) | 95 % | 98 % |
+| Les mêmes, dont une photo floue (1 063) | 92 % | 96 % |
+| Paysages repris à main levée, simulés (136) | 96 % | 91 % |
+| Autres photos à main levée, simulées (106) | 97 % | 98 % |
+| Sujet qui se déplace, simulé (242) | 64 % | 57 % |
+
+- **Le résumé d'image de l'IA ne suffit pas.** Ajouté à l'ancienne règle, même avec un seuil sévère (0,8), il laisse encore 8 % des vues différentes d'un même paysage réunies, au lieu de 15 % (deux moitiés ensemble). Il reconnaît le sujet, pas l'endroit. Il n'est donc pas utilisé ici.
+- **L'ancienne règle, plus large, sert encore à protéger :** une photo qui a peut-être une jumelle n'est pas suggérée seule.
+- **Limites :** les vues différentes d'un même lieu sont les deux côtés d'une même photo de COCO, pas deux vraies prises de vue. Les rafales réelles sont des scènes de nuit en ville. Des personnes qui bougent beaucoup donnent plus de groupes manqués. À confirmer sur la vraie galerie.
+
 ### Doublons : une copie reste toujours
 
 « Doublon » n'augmente plus le score d'une photo. Le groupe devient l'unité affichée.

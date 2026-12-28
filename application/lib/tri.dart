@@ -850,7 +850,7 @@ class Tri extends ChangeNotifier {
   /// Nul : image illisible, donc jamais groupée ni suggérée.
   final _signatures = <String, Signature?>{};
 
-  /// Environ 2 Ko par résumé.
+  /// Environ 8 Ko par résumé, soit 20 Mo au plus.
   static const signaturesMax = 2500;
 
   @visibleForTesting
@@ -948,12 +948,37 @@ class Tri extends ChangeNotifier {
     }
   }
 
-  bool _proches(Photo a, Photo b) {
+  /// Pour les proposer ensemble. Mieux vaut manquer un groupe qu'en montrer un
+  /// faux, où l'on pourrait supprimer plusieurs photos différentes.
+  bool _proches(Photo a, Photo b) =>
+      _comparer(a, b, (sa, sb) => _memeVue(a, b, sa, sb));
+
+  /// Pour ne pas suggérer seule une photo qui a peut-être une jumelle.
+  bool _peutEtreProches(Photo a, Photo b) =>
+      _comparer(a, b, (sa, sb) => sa.ressembleA(sb) || _memeVue(a, b, sa, sb));
+
+  /// Gardé : la recherche de suggestions refait souvent les mêmes comparaisons,
+  /// sur le fil de l'écran.
+  final _memesVues = <(String, String), bool>{};
+
+  bool _memeVue(Photo a, Photo b, Signature sa, Signature sb) {
+    if (_memesVues.length > 20000) _memesVues.clear();
+    final cle = a.version.compareTo(b.version) < 0
+        ? (a.version, b.version)
+        : (b.version, a.version);
+    return _memesVues[cle] ??= sa.memeVue(sb);
+  }
+
+  bool _comparer(Photo a, Photo b, bool Function(Signature, Signature) photos) {
     final sa = _signatures[a.version], sb = _signatures[b.version];
-    return sa != null &&
-        sb != null &&
-        a.date.difference(b.date).abs() <= ecartMaximal &&
-        sa.ressembleA(sb, strict: a.type == TypePhoto.capture);
+    if (sa == null ||
+        sb == null ||
+        a.date.difference(b.date).abs() > ecartMaximal) {
+      return false;
+    }
+    return a.type == TypePhoto.capture
+        ? sa.ressembleA(sb, strict: true)
+        : photos(sa, sb);
   }
 
   /// La première photo à analyser pour comparer [photo] à ses [voisines].
@@ -982,7 +1007,7 @@ class Tri extends ChangeNotifier {
         voisines.any((p) => _signatures[p.version] == null)) {
       return null;
     }
-    return voisines.any((p) => _proches(photo, p));
+    return voisines.any((p) => _peutEtreProches(photo, p));
   }
 
   final _momentsSupprimes = <int>{};

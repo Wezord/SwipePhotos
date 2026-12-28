@@ -69,12 +69,12 @@ Photo range(Photo p, String dossier) => Photo(
 /// Une image de test : même [scene], même dessin. [flou] adoucit les détails.
 Signature image(int scene, {bool flou = false}) {
   final h = Random(scene);
-  final blocs = [for (var i = 0; i < 64; i++) h.nextInt(200)];
+  final blocs = [for (var i = 0; i < 81; i++) h.nextInt(200)];
   final rgba = Uint8List(64 * 64 * 4);
   for (var i = 0; i < 64 * 64; i++) {
     final x = i % 64, y = i ~/ 64;
-    final bruit = flou ? 0 : ((x + y).isEven ? 20 : 0);
-    final v = blocs[(y ~/ 8) * 8 + x ~/ 8] + bruit;
+    final grain = h.nextBool() ? 20 : 0; // propre à la scène
+    final v = blocs[(y + 4) ~/ 8 * 9 + (x + 4) ~/ 8] + (flou ? 0 : grain);
     rgba.setAll(i * 4, [v, v, v, 255]);
   }
   return Signature.depuisRgba(64, 64, rgba);
