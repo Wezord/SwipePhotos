@@ -1,6 +1,6 @@
 # Images de la fiche Google Play
 
-Prêtes à envoyer, dans `pret/`. Textes tirés de `marketing/fiche-store.md`, écrans tirés de l'application 0.3.12 (commit `767da63`). La fiche doit accompagner cette version ou une plus récente.
+Prêtes à envoyer, dans `pret/`. Textes tirés de `marketing/fiche-store.md`, écrans tirés de l'application 0.3.15 (commit `e7943c3`). La fiche doit accompagner cette version ou une plus récente.
 
 | Fichier | Format demandé par Google | Titre | Texte alternatif |
 |---|---|---|---|
@@ -22,7 +22,7 @@ Tout est dans `textes.json`. Le nom « Photolège », provisoire, n'apparaît su
 
 ## Refaire les captures
 
-`captures_play.dart` dessine les vrais écrans de l'application avec des photos d'exemple. Le mode d'emploi est en tête du fichier. Il demande l'application 0.3.12 ou plus récente. Les modèles d'image ne tournent pas dans ce banc d'essai : ils sont remplacés, et aucune suggestion affichée n'en dépend. Les captures anglaises attendent la validation des textes anglais. L'icône de lancement de l'application reprend `icone.svg`.
+`captures_play.dart` dessine les vrais écrans de l'application avec des photos d'exemple. Le mode d'emploi est en tête du fichier. Il demande l'application 0.3.12 ou plus récente. Pour la 0.3.15, sans Playwright, les nouveaux écrans ont été posés dans les images existantes, au même endroit : `faire.js` donne la même mise en page. Les modèles d'image ne tournent pas dans ce banc d'essai : ils sont remplacés, et aucune suggestion affichée n'en dépend. Les captures anglaises attendent la validation des textes anglais. L'icône de lancement de l'application reprend `icone.svg`.
 
 ## Crédits, à recopier dans la description de la fiche
 
