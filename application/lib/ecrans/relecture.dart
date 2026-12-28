@@ -61,7 +61,8 @@ class _EcranRelectureState extends State<EcranRelecture> {
   }
 
   /// Google : supprimer depuis la galerie du téléphone « peut » supprimer aussi
-  /// la copie sauvegardée. https://support.google.com/photos/answer/6128858
+  /// la copie sauvegardée. https://support.google.com/photos/answer/14216276
+  /// Rien n'y est dit des autres applications ; des testeurs voient la copie rester.
   Future<bool> _prevenir() async =>
       tri.dejaSupprime ||
       (await showDialog<bool>(
@@ -261,6 +262,7 @@ class EcranBilan extends StatelessWidget {
           : t.bilanAVerifier,
       textes: [
         if (bilan.nombre > 0) t.bilanCorbeille(tri.media, bilan.nombre),
+        if (bilan.nombre > 0) t.copieEnLigne(tri.media),
         if (bilan.incertaines > 0)
           t.bilanIncertaines(tri.media, bilan.incertaines),
         if (bilan.restees > 0) t.bilanRestees(tri.media, bilan.restees),

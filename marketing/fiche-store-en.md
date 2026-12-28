@@ -36,7 +36,7 @@ WHERE YOUR PHOTOS GO
 They stay on your phone, and so does the analysis. There is no account and no advertising, and no photo or video is sent anywhere.
 
 BEFORE YOU START
-The space comes back when your phone's trash is emptied. The app can also permanently delete, right away, what it put there. This needs your consent and can't be undone. If Google Photos or another service backs up your gallery, deleting a photo here may also remove its copy there.
+The space comes back when your phone's trash is emptied. The app can also permanently delete, right away, what it put there. This needs your consent and can't be undone. If Google Photos or another service backs up your gallery, deleting a photo here may leave its copy there or remove it too. The app has no access to it.
 
 Sorting, suggestions and comparison are free, with no daily limit. Paid options may come later.
 

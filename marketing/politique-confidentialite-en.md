@@ -49,7 +49,7 @@ Nothing goes without your confirmation in the Android window. A photo or video f
 
 If you move photos to a folder, they only change folders after you confirm in the Android window.
 
-If Google Photos or another service backs up your gallery, deleting something on the phone may also remove that service’s copy. The app does not control this behavior.
+If Google Photos or another service backs up your gallery, deleting something on the phone may leave that service’s copy in place or remove it too. The app does not control this behavior.
 
 ## Google Play and testing
 

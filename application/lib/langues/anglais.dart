@@ -546,8 +546,9 @@ class Anglais extends Textes {
   @override
   String sauvegardeTexte(Media m) =>
       'If Google Photos or another service backs up your gallery, a ${_un(m)} '
-      'deleted here may also disappear from your account. The app can’t check '
-      'this. If in doubt, start with a single ${_un(m)}.';
+      'deleted here may stay in your account and still show up there, or '
+      'disappear from it too. The app can’t check this. If in doubt, start '
+      'with a single ${_un(m)}.';
   @override
   String get sauvegardeCompris => 'I understand, continue';
   @override
@@ -574,6 +575,11 @@ class Anglais extends Textes {
   String bilanCorbeille(Media m, int n) =>
       '${nombre(m, n)} you can still get back. The space is not free yet: it '
       'will be once your phone’s trash is emptied.';
+  @override
+  String copieEnLigne(Media m) =>
+      'Still seeing a ${_un(m)} in Google Photos? It is probably the online '
+      'copy, which the app can’t remove. Deleting it in Google Photos also '
+      'removes it from your account and your other devices.';
   @override
   String bilanIncertaines(Media m, int n) =>
       '${nombre(m, n)}: the phone accepted, but the app couldn’t check. Look '
@@ -935,8 +941,8 @@ class Anglais extends Textes {
         'If you move photos to a folder, they only change folders after you '
             'confirm in the Android window.',
         'If Google Photos or another service backs up your gallery, deleting '
-            'something on the phone may also remove that service’s copy. The '
-            'app does not control this behavior.',
+            'something on the phone may leave that service’s copy in place or '
+            'remove it too. The app does not control this behavior.',
       ],
     ),
   ];

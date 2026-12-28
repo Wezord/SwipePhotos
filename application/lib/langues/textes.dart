@@ -256,6 +256,9 @@ abstract class Textes {
   String get bilanRien;
   String get bilanAVerifier;
   String bilanCorbeille(Media m, int n);
+
+  /// Une photo supprimée du téléphone peut rester visible dans Google Photos.
+  String copieEnLigne(Media m);
   String bilanIncertaines(Media m, int n);
   String bilanRestees(Media m, int n);
   String bilanDernieres(Media m, int n);

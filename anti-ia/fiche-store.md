@@ -27,7 +27,7 @@ Elles ont leur propre liste, les plus lourdes en premier. Vous pouvez les lire a
 Nulle part. L'analyse se fait sur votre téléphone. Il n'y a ni compte ni publicité, et aucune photo ni vidéo n'est envoyée.
 
 **À savoir avant de commencer**
-La place revient quand la corbeille du téléphone est vidée. L'application peut le faire tout de suite pour ce qu'elle y a mis, si vous le confirmez. Si Google Photos ou un autre service sauvegarde votre galerie, supprimer une photo ici peut aussi retirer sa copie là-bas.
+La place revient quand la corbeille du téléphone est vidée. L'application peut le faire tout de suite pour ce qu'elle y a mis, si vous le confirmez. Si Google Photos ou un autre service sauvegarde votre galerie, supprimer une photo ici peut laisser sa copie là-bas ou la retirer aussi. L'application n'y a pas accès.
 
 Le tri, les suggestions et la comparaison sont gratuits, sans limite par jour. Des options payantes viendront peut-être plus tard.
 

@@ -59,7 +59,7 @@ Photos, puis vidéos si la personne les ajoute. Glisser à gauche met la photo d
 16. Photos et vidéos ont chacune leur liste, leur corbeille et leur mémoire : une demande ne mélange jamais les deux. Aucune vidéo n'est lue avant « Ajouter mes vidéos », car Android accorde les vidéos sans rien demander à qui a déjà accepté les photos. Aucune suggestion sur les vidéos.
 17. Une vidéo que le lecteur n'a pas pu lire est signalée dans la relecture et dans la corbeille.
 18. « Écarté » se dit d'une photo mise dans la liste ; « supprimé », seulement quand le téléphone l'a confirmé.
-19. Avant la première suppression réussie de photos, puis de vidéos, l'application prévient qu'un service comme Google Photos peut supprimer aussi sa copie.
+19. Avant la première suppression réussie de photos, puis de vidéos, l'application prévient qu'un service comme Google Photos peut garder sa copie ou la supprimer aussi. Le bilan et la corbeille vide le rappellent.
 20. Hors captures, une photo n'est suggérée que si l'apprentissage a fait ses preuves sur les choix passés, si la personne a dit oui, et si au moins 5 des 8 photos triées les plus ressemblantes ont été écartées. Jamais un favori, ni une photo où l'un des deux modèles voit un visage. Photo pas encore regardée, ou modèle en panne : pas de suggestion.
 21. L'écran « Celles-ci aussi ? » (`suggestions.dart`) ne coche rien. Ses choix vont dans la liste à vérifier et n'apprennent rien.
 22. « Ranger » ne supprime rien et ne compte pas dans les habitudes. Rien ne change de dossier avant la confirmation d'Android ; ensuite, seules les photos relues dans le bon dossier sont dites déplacées. Android n'accepte des images que sous `DCIM` et `Pictures`.

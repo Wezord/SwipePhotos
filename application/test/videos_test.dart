@@ -398,6 +398,8 @@ void main() {
     await t.tap(find.textContaining('continuer'));
     await images(t);
     expect(find.textContaining('Et vos vidéos ?'), findsOneWidget);
+    await t.ensureVisible(find.text('Ajouter mes vidéos'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Ajouter mes vidéos'));
     await images(t);
     expect(find.text('Trier aussi vos vidéos ?'), findsOneWidget);

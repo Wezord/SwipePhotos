@@ -141,6 +141,10 @@ class _EcranCorbeilleState extends State<EcranCorbeille> {
                           ? t.corbeilleAide(n, _effacement(contenu))
                           : t.corbeilleVide(tri.media),
                     ),
+                    if (n == 0 && tri.dejaSupprime) ...[
+                      const SizedBox(height: 10),
+                      Text(t.copieEnLigne(tri.media)),
+                    ],
                     if (n > 1)
                       Align(
                         alignment: Alignment.centerLeft,

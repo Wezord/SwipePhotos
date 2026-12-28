@@ -570,9 +570,9 @@ class Francais extends Textes {
   @override
   String sauvegardeTexte(Media m) =>
       'Si Google Photos ou un autre service sauvegarde votre galerie, une '
-      '${_un(m)} supprimée ici peut aussi disparaître de votre compte. '
-      'L’application ne peut pas le vérifier. En cas de doute, commencez par '
-      'une seule ${_un(m)}.';
+      '${_un(m)} supprimée ici peut rester dans votre compte et s’y afficher '
+      'encore, ou en disparaître aussi. L’application ne peut pas le vérifier. '
+      'En cas de doute, commencez par une seule ${_un(m)}.';
   @override
   String get sauvegardeCompris => 'J’ai compris, continuer';
   @override
@@ -600,6 +600,12 @@ class Francais extends Textes {
       '${nombre(m, n)} que vous pouvez encore récupérer. La place n’est pas '
       'encore libérée : elle le sera quand la corbeille du téléphone sera '
       'vidée.';
+  @override
+  String copieEnLigne(Media m) =>
+      'Vous voyez encore une ${_un(m)} dans Google Photos ? C’est sans doute '
+      'sa copie en ligne : l’application ne peut pas la retirer. La supprimer '
+      'dans Google Photos l’enlève aussi de votre compte et de vos autres '
+      'appareils.';
   @override
   String bilanIncertaines(Media m, int n) =>
       '${nombre(m, n)} : le téléphone a accepté, mais l’application n’a pas pu '
@@ -979,8 +985,9 @@ class Francais extends Textes {
         'Si vous rangez des photos, elles changent de dossier seulement après '
             'votre confirmation dans la fenêtre d’Android.',
         'Si Google Photos ou un autre service sauvegarde votre galerie, une '
-            'suppression sur le téléphone peut aussi retirer la copie de ce '
-            'service. L’application ne contrôle pas ce comportement.',
+            'suppression sur le téléphone peut laisser la copie de ce service '
+            'ou la retirer aussi. L’application ne contrôle pas ce '
+            'comportement.',
       ],
     ),
   ];

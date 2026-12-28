@@ -2141,6 +2141,7 @@ void main() {
     await t.tap(find.textContaining('continuer'));
     await t.pumpAndSettle();
     expect(find.text('Environ 2,0\u00a0Mo dans la corbeille'), findsOneWidget);
+    expect(find.textContaining('dans Google Photos ?'), findsOneWidget);
     expect(ids(galerie.contenu), isNot(contains(a)));
   });
 

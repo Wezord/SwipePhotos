@@ -15,7 +15,7 @@
 > **Il vous faut** Android 11 ou plus récent, un compte Google et une galerie qui déborde.
 > **Je vous demande** de trier vos photos au moins deux fois, de rester inscrit 14 jours de suite (Google l'exige) et de répondre à un questionnaire de 5 minutes.
 >
-> **À savoir avant :** c'est une version d'essai. Rien ne part sans votre confirmation, et les photos passent par la corbeille du téléphone. Si vous utilisez Google Photos, une suppression peut aussi retirer la photo de votre compte Google. Ayez une copie de vos photos importantes et commencez par une dizaine de photos sans valeur.
+> **À savoir avant :** c'est une version d'essai. Rien ne part sans votre confirmation, et les photos passent par la corbeille du téléphone. Si vous utilisez Google Photos, la photo supprimée peut rester visible dans votre compte, ou en disparaître aussi. Ayez une copie de vos photos importantes et commencez par une dizaine de photos sans valeur.
 >
 > Intéressé ? [lien d'inscription]
 

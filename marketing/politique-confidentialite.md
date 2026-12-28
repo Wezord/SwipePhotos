@@ -51,7 +51,7 @@ Rien ne part sans votre confirmation dans la fenêtre d’Android. Une photo ou 
 
 Si vous rangez des photos, elles changent de dossier seulement après votre confirmation dans la fenêtre d’Android.
 
-Si Google Photos ou un autre service sauvegarde votre galerie, une suppression sur le téléphone peut aussi retirer la copie de ce service. L’application ne contrôle pas ce comportement.
+Si Google Photos ou un autre service sauvegarde votre galerie, une suppression sur le téléphone peut laisser la copie de ce service ou la retirer aussi. L’application ne contrôle pas ce comportement.
 
 ## Google Play et les tests
 

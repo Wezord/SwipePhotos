@@ -36,7 +36,7 @@ OÙ VONT VOS PHOTOS
 Elles restent sur votre téléphone, et l'analyse s'y fait aussi. Il n'y a ni compte ni publicité, et aucune photo ni vidéo n'est envoyée.
 
 À SAVOIR AVANT DE COMMENCER
-La place revient quand la corbeille du téléphone est vidée. L'application peut aussi supprimer définitivement, tout de suite, ce qu'elle y a mis. Cela demande votre accord et ne s'annule pas. Si Google Photos ou un autre service sauvegarde votre galerie, supprimer une photo ici peut aussi retirer sa copie là-bas.
+La place revient quand la corbeille du téléphone est vidée. L'application peut aussi supprimer définitivement, tout de suite, ce qu'elle y a mis. Cela demande votre accord et ne s'annule pas. Si Google Photos ou un autre service sauvegarde votre galerie, supprimer une photo ici peut laisser sa copie là-bas ou la retirer aussi. L'application n'y a pas accès.
 
 Le tri, les suggestions et la comparaison sont gratuits, sans limite par jour. Des options payantes viendront peut-être plus tard.
 
