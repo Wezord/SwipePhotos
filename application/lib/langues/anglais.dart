@@ -71,7 +71,7 @@ class Anglais extends Textes {
   String get essaiPasser => 'Skip';
   @override
   (String, String) get essaiFloue =>
-      ('This one is blurry.', 'Swipe left to mark it for deletion.');
+      ('This one is blurry.', 'Swipe left to set it aside.');
   @override
   (String, String) get essaiNette =>
       ('This one is sharp.', 'Swipe right to keep it.');
@@ -79,7 +79,7 @@ class Anglais extends Textes {
   (String, String) essaiVers(String dossier) =>
       ('Swipe right', 'to put it in “$dossier”.');
   @override
-  String get essaiErreurFloue => 'To the left, to mark it for deletion.';
+  String get essaiErreurFloue => 'To the left, to set it aside.';
   @override
   String get essaiErreurNette => 'To the right, to keep it.';
   @override
@@ -129,8 +129,8 @@ class Anglais extends Textes {
       'A note may say which is sharpest. You choose.',
     ),
     Conseil.suggestion => (
-      'It looks like what you mark for deletion.',
-      'Nothing is marked without you.',
+      'It looks like what you set aside.',
+      'Nothing is set aside without you.',
     ),
     Conseil.ranger => ('Photos to organize?', 'Choose a folder first.'),
   };
@@ -140,7 +140,7 @@ class Anglais extends Textes {
   String get commentTrierDetail => 'Try the swipe, and see the options';
   @override
   String get commentTrierAide =>
-      'Swipe left to mark for deletion, right to keep. To try it:';
+      'Swipe left to set aside, right to keep. To try it:';
   @override
   String get essaiTrier => 'Sort';
   @override
@@ -426,8 +426,7 @@ class Anglais extends Textes {
   @override
   String photosSemblables(int n) => '$n similar photos';
   @override
-  String get glisserChacune =>
-      'Tap the ones to keep. Swiping left marks for deletion.';
+  String get glisserChacune => 'Tap the ones to keep. Swiping left sets aside.';
   @override
   String get uneParUne => 'See them one by one';
   @override
@@ -441,12 +440,12 @@ class Anglais extends Textes {
     false => 'Photo $numero, kept',
   };
   @override
-  String supprimerLes(int n) => 'Delete all $n';
+  String ecarterLes(int n) => 'Set all $n aside';
   @override
   String garderLes(int n) => 'Keep all $n';
   @override
-  String garderEtSupprimer(int gardees, int supprimees) =>
-      'Keep $gardees, delete $supprimees';
+  String garderEtEcarter(int gardees, int ecartees) =>
+      'Keep $gardees, set $ecartees aside';
   @override
   String agrandirNumero(int numero) => 'Enlarge photo $numero';
   String _remarque(Remarque r) => switch (r) {
@@ -506,8 +505,8 @@ class Anglais extends Textes {
   @override
   String garderDu(Media m, DateTime d) => 'Keep the ${_un(m)} from ${jour(d)}';
   @override
-  String supprimerDu(Media m, DateTime d) =>
-      'Delete the ${_un(m)} from ${jour(d)} after all';
+  String ecarterDu(Media m, DateTime d) =>
+      'Set aside the ${_un(m)} from ${jour(d)} after all';
   @override
   String get apercuImpossible => 'No preview';
 
@@ -706,15 +705,15 @@ class Anglais extends Textes {
   @override
   String get suggestions => 'These too?';
   @override
-  String get suggestionsDetail => 'What the app suggests you mark';
+  String get suggestionsDetail => 'What the app suggests you set aside';
   @override
   String get suggestionsAide =>
-      'They look like what you mark for deletion. Nothing is chosen in '
+      'They look like what you set aside. Nothing is chosen in '
       'advance.';
   @override
-  String get ecarter => 'Mark';
+  String get ecarter => 'Set aside';
   @override
-  String get ecartee => 'Marked';
+  String get ecartee => 'In the list';
   @override
   String rechercheEnCours(int vues, int total) =>
       'Searching: $vues of $total photos looked at. Keep this screen open.';

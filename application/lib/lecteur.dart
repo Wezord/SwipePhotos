@@ -177,7 +177,7 @@ class _EcranLecteurState extends State<EcranLecteur>
                           couleur: supprimer ? Colors.white : encreClaire,
                           fond: supprimer ? _neutre : _ciel,
                         ),
-                        label: Text(supprimer ? t.supprimer : t.garder),
+                        label: Text(supprimer ? t.ecarter : t.garder),
                       ),
                     ),
                 ],

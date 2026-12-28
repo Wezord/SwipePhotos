@@ -44,6 +44,8 @@ abstract class Textes {
   String get dureeInconnue;
 
   // Boutons communs.
+  /// Pour une vraie suppression. Pendant le tri, c'est [ecarter] : la photo va
+  /// seulement dans la liste à vérifier.
   String get supprimer;
   String get garder;
   String get annuler;
@@ -212,9 +214,9 @@ abstract class Textes {
   String voirEnsemble(int n);
   String photoSur(int numero, int total);
   String vignette(int numero, {bool? supprimer});
-  String supprimerLes(int n);
+  String ecarterLes(int n);
   String garderLes(int n);
-  String garderEtSupprimer(int gardees, int supprimees);
+  String garderEtEcarter(int gardees, int ecartees);
   String agrandirNumero(int numero);
 
   /// Sur une photo du groupe.
@@ -230,7 +232,7 @@ abstract class Textes {
   String lireDu(DateTime d);
   String agrandirDu(DateTime d);
   String garderDu(Media m, DateTime d);
-  String supprimerDu(Media m, DateTime d);
+  String ecarterDu(Media m, DateTime d);
   String get apercuImpossible;
 
   // Relecture.

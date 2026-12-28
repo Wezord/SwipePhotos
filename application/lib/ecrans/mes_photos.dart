@@ -73,7 +73,7 @@ class EcranMesPhotos extends StatelessWidget {
     entouree: true,
     octets: tri.poidsConnu(video),
     icone: const Marque(supprimer: false, couleur: bleu, fond: Colors.white),
-    action: Textes.de(context).supprimerDu(Media.video, video.date),
+    action: Textes.de(context).ecarterDu(Media.video, video.date),
     quandTouchee: () => tri.changer(video, supprimer: true),
     quandOuverte: () => lireVideo(
       context,

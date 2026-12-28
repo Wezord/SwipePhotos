@@ -310,7 +310,7 @@ class Tri extends ChangeNotifier {
   }
 
   /// Au moins une suppression a abouti. D'ici là, on prévient qu'un service de
-  /// sauvegarde peut supprimer aussi sa copie.
+  /// sauvegarde peut garder sa copie ou la supprimer aussi.
   bool get dejaSupprime => _dejaSupprime;
   bool _dejaSupprime = false;
 

@@ -141,8 +141,8 @@ void main() {
     expect(find.text('Your photos'), findsOneWidget);
     await t.tap(find.byType(BackButton));
     await images(t);
-    expect(find.text('Delete'), findsOneWidget);
-    expect(find.text('Supprimer'), findsNothing);
+    expect(find.text('Set aside'), findsOneWidget);
+    expect(find.text('Écarter'), findsNothing);
   });
 
   testWidgets('sans choix, la langue du téléphone', (t) async {
@@ -153,10 +153,10 @@ void main() {
     addTearDown(t.platformDispatcher.clearLocalesTestValue);
     await t.pumpWidget(application(photos, null, Langue()));
     await images(t);
-    expect(find.text('Supprimer'), findsOneWidget);
+    expect(find.text('Écarter'), findsOneWidget);
     t.platformDispatcher.localesTestValue = const [Locale('de')];
     await images(t);
-    expect(find.text('Delete'), findsOneWidget);
+    expect(find.text('Set aside'), findsOneWidget);
   });
 
   for (final l in langues) {
@@ -193,13 +193,13 @@ void main() {
           i < 10 && find.text(l.questionOui).evaluate().isEmpty;
           i++
         ) {
-          await toucher(find.text(l.supprimer));
+          await toucher(find.text(l.ecarter));
           await t.pump(const Duration(milliseconds: 300));
         }
         await toucher(find.text(l.questionOui));
         final conseil = find.textContaining(l.suggestion, findRichText: true);
         for (var i = 0; i < 30 && conseil.evaluate().isEmpty; i++) {
-          await toucher(find.text(l.supprimer));
+          await toucher(find.text(l.ecarter));
           await t.pump(const Duration(milliseconds: 300));
         }
         expect(conseil, findsOneWidget);

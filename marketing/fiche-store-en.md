@@ -1,10 +1,10 @@
 # Photolège: sort your photos
 
-*Version anglaise de `fiche-store.md`, d'après la version 0.3.12, sans publicité. Ébauche : à faire relire par une personne dont l'anglais est la langue maternelle. Nom provisoire, marque à vérifier. Les mots des boutons sont ceux de l'application en anglais.*
+*Version anglaise de `fiche-store.md`, d'après la version 0.3.15, sans publicité. Ébauche : à faire relire par une personne dont l'anglais est la langue maternelle. Nom provisoire, marque à vérifier. Les mots des boutons sont ceux de l'application en anglais.*
 
 **Description courte :** Keep it or toss it? Sort photos and screenshots to free up space.
 
-*Longueurs vérifiées le 26 décembre 2026 : titre 27 caractères sur 30, description courte 65 sur 80, description environ 2900 sur 4 000.*
+*Longueurs vérifiées le 28 décembre 2026 : titre 27 caractères sur 30, description courte 65 sur 80, description environ 2900 sur 4 000.*
 
 ---
 
@@ -12,7 +12,7 @@
 
 Forty screenshots, the same photo of the dog three times, a video of the inside of your coat pocket. That is often where your phone's space goes.
 
-Photolège shows you your photos one by one. Swipe left to put a photo in the list to delete, right to keep it. Not sure? “Skip” leaves it for later. Made a mistake? You can undo it.
+Photolège shows you your photos one by one. Swipe left to set a photo aside in the list to delete, right to keep it. Not sure? “Skip” leaves it for later. Made a mistake? You can undo it.
 
 Before anything is deleted, you review the list. Tap a photo to enlarge it, or “Keep” to take it off the list. Nothing is deleted without your consent. Photos then go to your phone's trash, where you can still get them back for a while.
 

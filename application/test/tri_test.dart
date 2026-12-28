@@ -776,12 +776,12 @@ void main() {
       telephone(t);
       await t.pumpWidget(application(tri));
       await images(t);
-      await t.tap(find.text('Supprimer'));
+      await t.tap(find.text('Écarter'));
       await t.pump(const Duration(milliseconds: 80));
-      await t.tap(find.text('Supprimer'));
+      await t.tap(find.text('Écarter'));
       await t.pumpAndSettle();
       expect(tri.liste, hasLength(1));
-      await t.tap(find.text('Supprimer'));
+      await t.tap(find.text('Écarter'));
       await t.pumpAndSettle();
       expect(tri.liste, hasLength(2));
     });
@@ -1227,13 +1227,13 @@ void main() {
       );
       await t.pumpWidget(application(tri));
       await images(t);
-      final bouton = t.getCenter(find.text('Supprimer'));
+      final bouton = t.getCenter(find.text('Écarter'));
       await t.tapAt(bouton);
       await t.pump(const Duration(milliseconds: 400));
       expect(tri.groupe, hasLength(3));
       await t.tap(find.text('Voir les 3 ensemble'));
       await t.pump();
-      final tout = find.text('Supprimer les 3');
+      final tout = find.text('Écarter les 3');
       expect(t.getRect(tout).contains(bouton), isFalse);
       await t.tapAt(bouton);
       await t.tap(tout);
@@ -1266,7 +1266,7 @@ void main() {
         expect(find.bySemanticsLabel('Photo 1, à supprimer'), findsOneWidget);
         await glisser(200);
         expect(find.bySemanticsLabel('Photo 2, gardée'), findsOneWidget);
-        await t.tap(find.text('Supprimer'));
+        await t.tap(find.text('Écarter'));
         await t.pumpAndSettle();
         expect(ids(tri.liste), unorderedEquals([ordre[0], ordre[2]]));
 
@@ -1305,8 +1305,8 @@ void main() {
       await glisser(1, -150);
       expect(find.bySemanticsLabel('Photo 1, à supprimer'), findsOneWidget);
       // Les photos sans choix sont gardées.
-      expect(find.text('Garder 2, supprimer 1'), findsOneWidget);
-      expect(find.text('Supprimer les 3'), findsNothing);
+      expect(find.text('Garder 2, écarter 1'), findsOneWidget);
+      expect(find.text('Écarter les 3'), findsNothing);
       await glisser(1, 150); // on peut se raviser
       expect(find.bySemanticsLabel('Photo 1, gardée'), findsOneWidget);
       // Le geste peut commencer sur le bouton qui agrandit.
@@ -1343,7 +1343,7 @@ void main() {
       await grille(t, 4);
       await t.drag(tuile(1), const Offset(-150, 0));
       await t.pumpAndSettle();
-      expect(find.text('Garder 3, supprimer 1'), findsOneWidget);
+      expect(find.text('Garder 3, écarter 1'), findsOneWidget);
       await t.drag(tuile(1), const Offset(150, 0));
       await t.pumpAndSettle();
       expect(find.text('Garder les 4'), findsOneWidget);
@@ -1378,14 +1378,10 @@ void main() {
       await t.pumpAndSettle();
       expect(tri.liste, isEmpty);
       expect(tri.groupe, hasLength(2));
-      expect(
-        find.text('Supprimer les 2'),
-        findsOneWidget,
-        reason: 'aucun choix',
-      );
+      expect(find.text('Écarter les 2'), findsOneWidget, reason: 'aucun choix');
       await t.drag(tuile(1), const Offset(-150, 0)); // un doigt : ça marche
       await t.pumpAndSettle();
-      expect(find.text('Garder 1, supprimer 1'), findsOneWidget);
+      expect(find.text('Garder 1, écarter 1'), findsOneWidget);
     });
 
     testWidgets('un geste interrompu par le téléphone ne choisit rien', (
@@ -1578,7 +1574,7 @@ void main() {
         );
         await t.tap(find.bySemanticsLabel(RegExp('^Photo 1')));
         await t.pump(const Duration(seconds: 1));
-        await t.tap(find.text('Garder 1, supprimer 2'));
+        await t.tap(find.text('Garder 1, écarter 2'));
         await t.pump(const Duration(milliseconds: 300));
         await t.pumpAndSettle();
         expect(tri.liste, hasLength(2));
@@ -2179,7 +2175,7 @@ void main() {
     await t.pumpWidget(application(tri));
     await t.pumpAndSettle();
     final a = tri.courante!.id;
-    await t.tap(find.text('Supprimer'));
+    await t.tap(find.text('Écarter'));
     await t.pump(const Duration(milliseconds: 60));
     await t.tap(find.text('Passer'));
     await t.pump(const Duration(milliseconds: 60));
@@ -2197,7 +2193,7 @@ void main() {
     await t.pumpWidget(application(tri));
     await t.pumpAndSettle();
     final a = tri.courante!.id;
-    await t.tap(find.text('Supprimer'));
+    await t.tap(find.text('Écarter'));
     await t.pumpAndSettle();
     await t.tap(find.text('Vérifier'));
     await images(t);
@@ -2220,7 +2216,7 @@ void main() {
     await t.pumpWidget(application(tri));
     await t.pumpAndSettle();
     for (var i = 0; i < 8; i++) {
-      await t.tap(find.text('Supprimer'));
+      await t.tap(find.text('Écarter'));
       await t.pumpAndSettle();
     }
     // Un geste pendant la question ne trie rien et ne la ferme pas.
@@ -2233,7 +2229,7 @@ void main() {
     await t.tap(find.text('Oui, me les signaler'));
     await t.pumpAndSettle();
     while (tri.suggestion == null) {
-      await t.tap(find.text('Supprimer'));
+      await t.tap(find.text('Écarter'));
       await t.pumpAndSettle();
     }
     expect(

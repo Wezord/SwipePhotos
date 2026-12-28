@@ -145,12 +145,12 @@ class _VueGroupeState extends State<VueGroupe> {
               onPressed: () => _decider(widget.quandSepare),
               child: Text(t.uneParUne),
             ),
-            // Loin de la place du bouton « Supprimer » d'une photo seule.
+            // Loin de la place du bouton « Écarter » d'une photo seule.
             if (n == 0)
               TextButton(
                 onPressed: () => _decider(() => widget.quandChoisi(const {})),
                 child: Text(
-                  t.supprimerLes(total),
+                  t.ecarterLes(total),
                   style: const TextStyle(color: rouge),
                 ),
               ),
@@ -164,7 +164,7 @@ class _VueGroupeState extends State<VueGroupe> {
                   child: Text(
                     n == total
                         ? t.garderLes(total)
-                        : t.garderEtSupprimer(n, total - n),
+                        : t.garderEtEcarter(n, total - n),
                   ),
                 )
               : FilledButton(

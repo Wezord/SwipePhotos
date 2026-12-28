@@ -382,7 +382,7 @@ void main() {
     await photos.demarrer();
     await t.pumpWidget(application(photos, tri));
     await images(t);
-    await t.tap(find.text('Supprimer'));
+    await t.tap(find.text('Écarter'));
     await images(t);
     await t.tap(find.text('Vérifier'));
     await images(t);
@@ -414,7 +414,7 @@ void main() {
     await images(t);
     expect(find.byType(EcranLecteur), findsOneWidget);
     expect(find.textContaining('Lecture impossible'), findsOneWidget);
-    await t.tap(find.text('Supprimer'));
+    await t.tap(find.text('Écarter'));
     await images(t);
     expect(find.byType(EcranLecteur), findsNothing);
     expect(ids(tri.liste), ['v3']);
@@ -451,7 +451,7 @@ void main() {
     await t.drag(find.text('Dans la corbeille'), const Offset(0, -500));
     await images(t);
     await t.tap(
-      find.byTooltip('Supprimer finalement la vidéo du 28 janvier 2026'),
+      find.byTooltip('Écarter finalement la vidéo du 28 janvier 2026'),
     );
     await images(t);
     expect(ids(tri.liste), ['v1']);

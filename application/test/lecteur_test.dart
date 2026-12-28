@@ -226,7 +226,7 @@ void main() {
     lecteur.prete();
     await avancer(t);
     expect(choix, isEmpty);
-    await t.tap(find.text('Supprimer'));
+    await t.tap(find.text('Écarter'));
     await avancer(t);
     expect(choix, [true]);
     expect(find.byType(EcranLecteur), findsNothing);
@@ -251,7 +251,7 @@ void main() {
   ) async {
     await ouvrir(t);
     await toucher(t);
-    await t.tap(find.text('Supprimer'));
+    await t.tap(find.text('Écarter'));
     await avancer(t);
     expect(choix, [true]);
     lecteur.prete();

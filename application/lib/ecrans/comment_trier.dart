@@ -377,7 +377,7 @@ class _EcranEssaiState extends State<EcranEssai> {
                         couleur: couleurs.onSurface,
                         fond: couleurs.surfaceContainerHighest,
                       ),
-                label: Text(rangement ? t.laisserIci : t.supprimer),
+                label: Text(rangement ? t.laisserIci : t.ecarter),
               ),
             ),
             Expanded(

@@ -1,10 +1,10 @@
 # Photolège : trier ses photos
 
-*Ébauche de fiche pour Google Play, d'après la version 0.3.12, sans publicité. Nom recommandé, marque à vérifier : voir `inspirations.md`, section 8.*
+*Ébauche de fiche pour Google Play, d'après la version 0.3.15, sans publicité. Nom recommandé, marque à vérifier : voir `inspirations.md`, section 8.*
 
 **Description courte :** On garde ou on jette ? Triez photos et captures pour faire de la place.
 
-*Longueurs vérifiées le 26 décembre 2026 : titre 28 caractères sur 30, description courte 71 sur 80, description environ 3200 sur 4 000 ([limites de Google](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en)).*
+*Longueurs vérifiées le 28 décembre 2026 : titre 28 caractères sur 30, description courte 71 sur 80, description environ 3200 sur 4 000 ([limites de Google](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en)).*
 
 ---
 
@@ -12,7 +12,7 @@
 
 Quarante captures d'écran, trois fois la même photo du chien, une vidéo de la poche de votre manteau. C'est souvent là que part la place du téléphone.
 
-Photolège vous montre vos photos une par une. Glissez à gauche pour mettre une photo dans la liste à supprimer, à droite pour la garder. Si vous hésitez, « Passer » la remet à plus tard. Si vous vous trompez, vous pouvez annuler.
+Photolège vous montre vos photos une par une. Glissez à gauche pour écarter une photo dans la liste à supprimer, à droite pour la garder. Si vous hésitez, « Passer » la remet à plus tard. Si vous vous trompez, vous pouvez annuler.
 
 Avant toute suppression, vous relisez la liste. Touchez une photo pour l'agrandir, ou « Garder » pour la retirer de la liste. Rien n'est supprimé sans votre accord. Les photos vont alors dans la corbeille du téléphone, où elles restent récupérables un temps.
 

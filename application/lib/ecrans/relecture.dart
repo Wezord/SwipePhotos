@@ -228,7 +228,7 @@ class _EcranRelectureState extends State<EcranRelecture> {
       mot: supprimer ? t.garder : majuscule(t.gardees(1)),
       action: supprimer
           ? t.garderDu(tri.media, photo.date)
-          : t.supprimerDu(tri.media, photo.date),
+          : t.ecarterDu(tri.media, photo.date),
       quandAffichee: () {
         if (_affichees.add(photo.id)) setState(() {});
       },

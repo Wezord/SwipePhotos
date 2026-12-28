@@ -543,7 +543,7 @@ class _EcranTriState extends State<EcranTri> {
                           couleur: couleurs.onSurface,
                           fond: couleurs.surfaceContainerHighest,
                         ),
-                        label: Text(t.supprimer),
+                        label: Text(t.ecarter),
                       ),
                     ),
                     Expanded(

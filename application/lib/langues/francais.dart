@@ -463,12 +463,12 @@ class Francais extends Textes {
     false => 'Photo $numero, gardée',
   };
   @override
-  String supprimerLes(int n) => 'Supprimer les $n';
+  String ecarterLes(int n) => 'Écarter les $n';
   @override
   String garderLes(int n) => 'Garder les $n';
   @override
-  String garderEtSupprimer(int gardees, int supprimees) =>
-      'Garder $gardees, supprimer $supprimees';
+  String garderEtEcarter(int gardees, int ecartees) =>
+      'Garder $gardees, écarter $ecartees';
   @override
   String agrandirNumero(int numero) => 'Agrandir la photo $numero';
   String _remarque(Remarque r) => switch (r) {
@@ -526,8 +526,8 @@ class Francais extends Textes {
   @override
   String garderDu(Media m, DateTime d) => 'Garder la ${_un(m)} du ${jour(d)}';
   @override
-  String supprimerDu(Media m, DateTime d) =>
-      'Supprimer finalement la ${_un(m)} du ${jour(d)}';
+  String ecarterDu(Media m, DateTime d) =>
+      'Écarter finalement la ${_un(m)} du ${jour(d)}';
   @override
   String get apercuImpossible => 'Aperçu impossible';
 

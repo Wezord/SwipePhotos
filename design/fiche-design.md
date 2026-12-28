@@ -102,7 +102,7 @@ Mêmes gestes, mêmes écrans, mot « vidéo ». **La file, la liste à vérifie
 | Refus | « Continuer avec les photos » d'abord, « Ouvrir les réglages » ensuite. Rien ne change pour les photos |
 | Accès partiel | Seules les vidéos choisies sont triées. « Choisir d'autres vidéos » reste dans « Vos vidéos » |
 | Tri | Poids et durée en titre, les plus lourdes d'abord. Image fixe avec un bouton de lecture |
-| Lecteur | Plein écran au toucher. Pause, position, son coupé au départ, « Supprimer » et « Garder » sur place |
+| Lecteur | Plein écran au toucher. Pause, position, son coupé au départ, « Écarter » et « Garder » sur place |
 | Relecture et corbeille | Durée et poids sur chaque vignette, toujours deux colonnes, lecture au toucher |
 | Vos vidéos | Compteur, liste en attente, reprise du tri, vidéos gardées que l'on peut changer |
 
